@@ -5,7 +5,7 @@ A 3D WebGL Light Cycle combat arena built with Three.js, GLSL shaders, Cloudflar
 ## Modes
 - **Solo vs. AI (4 Cycles):** Battle Veteran, Apex, or Rookie AI across 3 arenas (Open Grid, 4-Pillar Foundry, Reactor Core).
 - **2-Player Local Split-Screen:** Dual 3D viewports (`1v1 Duel` or `2P + 2 AI`) with independent cameras, vignettes, and P2 Cycle Garage livery.
-- **4-Player Online PvP (Free Cloudflare WebSocket Relay):** Host a `GRID-XXXX` room for up to 4 players across any Wi-Fi or 5G/LTE network with a live 4-slot roster, **Fill Empty Slots with AI** toggle, Ready-Up checkmarks, and live Ping (ms).
+- **4-Player Online PvP (Free Cloudflare WebSocket Relay):** Host a 4-character room for up to 4 players across any Wi-Fi or 5G/LTE network with a live 4-slot roster, **Fill Empty Slots with AI** toggle, Ready-Up checkmarks, and live Ping (ms).
 
 ## Controls
 - **Player 1 / Solo / Online:** `A`/`D` (or `Z`/`X` double-binds) to turn • `Space` Nitro • `Left Shift` Brake-Bait • `C` Camera (Low / High / Iso / First-Person Visor)

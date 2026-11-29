@@ -1994,7 +1994,7 @@
     lobbySlots[0].name = playerName || 'HOST';
     lobbySlots[0].color = playerColor;
     const wsUrl = normalizeRelayWsUrl(base, netRoomCode, 'host');
-    setNetStatus('Connecting to Cloudflare Relay for room GRID-' + netRoomCode + '...', '');
+    setNetStatus('Connecting to Cloudflare Relay for room ' + netRoomCode + '...', '');
 
     try {
       const ws = new WebSocket(wsUrl);
@@ -2014,14 +2014,14 @@
 
         if (env.t === 'relay_ready') {
           clearJoinTimeout();
-          document.getElementById('room-code-display').textContent = 'GRID-' + netRoomCode;
+          document.getElementById('room-code-display').textContent = netRoomCode;
           document.getElementById('host-code-row').style.display = 'flex';
           document.getElementById('host-launch-row').style.display = 'flex';
           document.getElementById('online-start-btn').style.display = 'inline-block';
           document.getElementById('online-start-btn').disabled = !allOnlineGuestsReady();
           document.getElementById('ready-btn').style.display = 'none';
           renderLobbyRoster();
-          setNetStatus('Room live! Share code GRID-' + netRoomCode + ' (works across Wi-Fi & 5G).', 'ok');
+          setNetStatus('Room live! Share code ' + netRoomCode + ' (works across Wi-Fi & 5G).', 'ok');
         } else if (env.t === 'peer_join' && env.peerId) {
           const peerId = String(env.peerId);
           if (hostPeerMap.has(peerId)) return;
@@ -2120,7 +2120,7 @@
     disconnectOnline();
     netRole = 'guest'; netRoomCode = raw; guestReady = false;
     const wsUrl = normalizeRelayWsUrl(base, raw, 'guest');
-    setNetStatus('Connecting to room GRID-' + raw + ' via Cloudflare Relay...', '');
+    setNetStatus('Connecting to room ' + raw + ' via Cloudflare Relay...', '');
 
     try {
       const ws = new WebSocket(wsUrl);
@@ -2128,7 +2128,7 @@
       let rejectedMsg = '';
       joinTimeout = setTimeout(() => {
         if (netSocket === ws && (!netConn || !netConn.open)) {
-          setNetStatus('Timed out (10s) joining GRID-' + raw + '. Verify the room code and Cloudflare Relay URL.', 'err');
+          setNetStatus('Timed out (10s) joining ' + raw + '. Verify the room code and Cloudflare Relay URL.', 'err');
           try { ws.close(); } catch (e) {}
         }
       }, 10000);
@@ -2155,7 +2155,7 @@
           document.getElementById('ready-btn').style.display = 'inline-block';
           document.getElementById('ready-btn').textContent = 'READY UP';
           netSendTo(netConn, { t: 'hello', name: playerName || 'GUEST', color: playerColor });
-          setNetStatus('Connected to GRID-' + raw + '! Click READY UP and wait for Host.', 'ok');
+          setNetStatus('Connected to ' + raw + '! Click READY UP and wait for Host.', 'ok');
         } else if (env.t === 'peer_msg') {
           handleGuestMessage(env.data);
         } else if (env.t === 'relay_error') {
@@ -3589,7 +3589,7 @@
       });
     });
     document.getElementById('copy-code-btn').addEventListener('click', () => {
-      const code = 'GRID-' + netRoomCode;
+      const code = netRoomCode;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(code).catch(() => {});
       } else {
