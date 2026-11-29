@@ -158,6 +158,18 @@
   #banner { position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%); font-size: 52px; font-weight: 900; letter-spacing: 0.22em; color: #facc15; text-shadow: 0 0 32px rgba(250,204,21,0.85); pointer-events: none; opacity: 0; transition: opacity 0.12s; text-align: center; z-index: 7; }
   #banner.show { opacity: 1; }
   #banner.danger { color: #f43f5e; text-shadow: 0 0 32px rgba(244,63,94,0.9); }
+  #victory-banner {
+    position: absolute; top: 18%; left: 50%; transform: translate(-50%, -50%) scale(0.94);
+    text-align: center; pointer-events: none; z-index: 8; opacity: 0;
+    transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    padding: 12px 26px; border-radius: 12px;
+    background: rgba(4, 9, 20, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(250, 204, 21, 0.18);
+  }
+  #victory-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #victory-sub { font-size: 11px; font-weight: 800; letter-spacing: 0.34em; color: #facc15; text-transform: uppercase; margin-bottom: 4px; }
+  #victory-name { font-size: clamp(24px, 5vw, 44px); font-weight: 900; letter-spacing: 0.18em; color: #ffffff; text-shadow: 0 0 26px rgba(56, 189, 248, 0.85); }
 
   /* Official AAA Studio Main Menu & Post-Match Debrief */
   #overlay {
@@ -267,6 +279,7 @@
   <div id="vignette"></div>
   <div id="callout">TAKEDOWN +500</div>
   <div id="banner">3</div>
+  <div id="victory-banner"><div id="victory-sub">ARENA CHAMPION</div><div id="victory-name">PLAYER 1</div></div>
   <div id="toast"></div>
 
   <!-- Clean Streamlined In-Game HUD -->
@@ -566,6 +579,8 @@
   let guestReady = false, netTickAcc = 0, pingAcc = 0, currentPing = 0, lastHostPong = 0;
   let lookTarget = new THREE.Vector3();
   let wasBurning = false, calloutTimer = 0, bannerTimer = 0;
+  let celebrating = false, celebrateTimer = 0, celebrateDuration = 4.2, celebrateWinnerIdx = -1;
+  let celebrateAngle = 0, celebrateRingGroup = null, celebratePendingVictory = false;
   let lastTime = 0, lastCountInt = 0;
 
   const fxCanvas = document.getElementById('fx-canvas');
@@ -1043,6 +1058,136 @@
       o.connect(g); g.connect(audioCtx.destination);
       o.start(t); o.stop(t + dur);
     } catch (e) {}
+  }
+
+  function playVictoryFanfare() {
+    if (muted || !audioCtx) return;
+    const vol = Math.max(sfxVol, bgmVol * 0.85);
+    if (vol <= 0.01) return;
+    try {
+      const t0 = audioCtx.currentTime + 0.02;
+      // 1. Shimmering plasma ring chime (crystalline fifth harmonic sweep)
+      [523.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * 0.98, t0 + i * 0.05);
+        osc.frequency.exponentialRampToValueAtTime(freq, t0 + i * 0.05 + 0.25);
+        g.gain.setValueAtTime(0.0001, t0 + i * 0.05);
+        g.gain.linearRampToValueAtTime(0.055 * vol, t0 + i * 0.05 + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.05 + 1.45);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t0 + i * 0.05); osc.stop(t0 + i * 0.05 + 1.5);
+      });
+      // 2. Triumphant dark-synth heroic arpeggio (A3 -> C#4 -> E4 -> A4)
+      const notes = [220, 277.18, 329.63, 440, 554.37, 659.25];
+      notes.forEach((f, idx) => {
+        const st = t0 + 0.14 + idx * 0.14;
+        const dur = idx >= 4 ? 1.55 : 0.42;
+        const osc = audioCtx.createOscillator();
+        const flt = audioCtx.createBiquadFilter();
+        const g = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, st);
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(idx >= 4 ? 2200 : 1400, st);
+        flt.frequency.exponentialRampToValueAtTime(420, st + dur);
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.linearRampToValueAtTime((idx >= 4 ? 0.065 : 0.048) * vol, st + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+        osc.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+        osc.start(st); osc.stop(st + dur + 0.05);
+      });
+      // 3. Warm sub-bass victory chord bed (A1 + E2)
+      [55, 82.41].forEach(bf => {
+        const sub = audioCtx.createOscillator();
+        const sg = audioCtx.createGain();
+        sub.type = 'triangle';
+        sub.frequency.setValueAtTime(bf, t0 + 0.15);
+        sg.gain.setValueAtTime(0.0001, t0 + 0.15);
+        sg.gain.linearRampToValueAtTime(0.09 * vol, t0 + 0.35);
+        sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.8);
+        sub.connect(sg); sg.connect(audioCtx.destination);
+        sub.start(t0 + 0.15); sub.stop(t0 + 2.85);
+      });
+    } catch (e) {}
+  }
+
+  function clearCelebration() {
+    celebrating = false;
+    celebrateTimer = 0;
+    celebrateWinnerIdx = -1;
+    if (celebrateRingGroup && scene) {
+      scene.remove(celebrateRingGroup);
+      celebrateRingGroup = null;
+    }
+    const vb = document.getElementById('victory-banner');
+    if (vb) vb.classList.remove('show');
+  }
+
+  function spawnCelebrationRing(x, z, colorHex) {
+    if (celebrateRingGroup && scene) { scene.remove(celebrateRingGroup); celebrateRingGroup = null; }
+    const g = new THREE.Group();
+    const col = sanitizeColor(colorHex, 0xfacc15);
+    const outerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(4.4, 0.11, 14, 72),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    outerRing.rotation.x = Math.PI / 2;
+    outerRing.position.y = 0.25;
+    g.add(outerRing);
+    const innerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(3.2, 0.06, 12, 64),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    innerRing.rotation.x = Math.PI / 2 + 0.28;
+    innerRing.position.y = 1.4;
+    g.add(innerRing);
+    const aura = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.2, 4.4, 7.5, 48, 1, true),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.11, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    aura.position.y = 3.75;
+    g.add(aura);
+    g.position.set(x, 0, z);
+    g.userData = { outerRing, innerRing, aura };
+    scene.add(g);
+    celebrateRingGroup = g;
+  }
+
+  function startWinnerCelebration(winIdx, winnerText, localWon) {
+    clearCelebration();
+    running = false;
+    celebrating = true;
+    celebrateWinnerIdx = winIdx;
+    celebratePendingVictory = !!localWon;
+    celebrateDuration = (winIdx >= 0 && cycles[winIdx]) ? 4.2 : 2.2;
+    celebrateTimer = celebrateDuration;
+    celebrateAngle = 0;
+    splitWinnerText = winnerText || (winIdx >= 0 && cycles[winIdx] ? `${cycles[winIdx].id} WINS` : 'ARENA DRAW');
+    bannerTimer = 0;
+    document.getElementById('banner').classList.remove('show', 'danger');
+    document.getElementById('spec-bar').classList.remove('on');
+    document.getElementById('vignette').classList.remove('danger', 'grind');
+    if (engGain) engGain.gain.value = 0;
+    if (grindGain) grindGain.gain.value = 0;
+    if (sparkGain) sparkGain.gain.value = 0;
+
+    const wc = (winIdx >= 0 && cycles[winIdx]) ? cycles[winIdx] : null;
+    const vb = document.getElementById('victory-banner');
+    const vSub = document.getElementById('victory-sub');
+    const vName = document.getElementById('victory-name');
+    if (vb && vSub && vName) {
+      vSub.textContent = wc ? 'ARENA CHAMPION' : 'MATCH COMPLETE';
+      vName.textContent = splitWinnerText;
+      const hex = wc ? ('#' + sanitizeColor(wc.color, 0xfacc15).toString(16).padStart(6, '0')) : '#facc15';
+      vName.style.color = '#ffffff';
+      vName.style.textShadow = `0 0 26px ${hex}, 0 0 8px ${hex}`;
+      vb.style.borderColor = hex;
+      vb.classList.add('show');
+    }
+    if (wc) spawnCelebrationRing(wc.x, wc.z, wc.color);
+    playVictoryFanfare();
   }
 
   function showCallout(text, isGold) {
@@ -1673,6 +1818,7 @@
     shards.forEach(s => scene.remove(s.mesh)); shards = [];
     sparks.forEach(s => scene.remove(s.mesh)); sparks = [];
     rings.forEach(r => scene.remove(r.mesh)); rings = [];
+    clearCelebration();
     cycles.forEach(c => { if (c.mesh) scene.remove(c.mesh); }); cycles = [];
     removeDisc();
   }
@@ -2000,7 +2146,7 @@
     disconnectOnline();
     netRole = 'host'; mySlot = 0;
     netRoomCode = code;
-    lobbySlots[0].name = playerName || 'HOST';
+    lobbySlots[0].name = sanitizeCallsign(playerName, 'PLAYER 1');
     lobbySlots[0].color = playerColor;
     const wsUrl = normalizeRelayWsUrl(base, netRoomCode, 'host');
     setNetStatus('Connecting to Cloudflare Relay for room ' + netRoomCode + '...', '');
@@ -2378,7 +2524,17 @@
         c.alive = !!st[6]; c.grinding = !!st[7]; c.burningRubber = !!st[8];
         if (!c.alive) c.mesh.visible = false;
       });
+    } else if (msg.t === 'celebrate') {
+      score = msg.sc;
+      guestReady = false;
+      const rBtn = document.getElementById('ready-btn');
+      if (rBtn) rBtn.textContent = 'READY UP';
+      const me = cycles.find(c => c.slotIdx === mySlot);
+      const winIdx = (typeof msg.winnerIdx === 'number' && cycles[msg.winnerIdx]) ? msg.winnerIdx : -1;
+      const cleanWinText = String(msg.winnerText || 'ARENA CHAMPION').replace(/[<>]/g, '').slice(0, 40);
+      startWinnerCelebration(winIdx, cleanWinText, !!(me && me.alive));
     } else if (msg.t === 'end') {
+      if (celebrating) return;
       running = false; postMatchLockout = 0.8;
       score = msg.sc; splitWinnerText = msg.winnerText;
       if (engGain) engGain.gain.value = 0;
@@ -2871,6 +3027,57 @@
       if (s.life <= 0) { scene.remove(s.mesh); sparks.splice(i, 1); }
     }
 
+    if (celebrating) {
+      celebrateTimer -= rawDt;
+      celebrateAngle += rawDt * 0.72;
+      const wc = (celebrateWinnerIdx >= 0 && cycles[celebrateWinnerIdx]) ? cycles[celebrateWinnerIdx] : null;
+      if (wc) {
+        const d = DIRS[wc.dir];
+        const slowStep = wc.speed * 0.24 * rawDt;
+        const nx = wc.x + d.x * slowStep, nz = wc.z + d.z * slowStep;
+        if (Math.abs(nx) < HALF - 6 && Math.abs(nz) < HALF - 6) {
+          wc.x = nx; wc.z = nz;
+          wc.mesh.position.set(wc.x, 0, wc.z);
+          if (wc.mesh.userData.frontWheel) {
+            wc.mesh.userData.frontWheel.rotation.x -= slowStep * 1.4;
+            wc.mesh.userData.rearWheel.rotation.x -= slowStep * 1.4;
+          }
+          if (wc.segments.length > 0) {
+            const curSeg = wc.segments[wc.segments.length - 1];
+            curSeg.x2 = wc.x; curSeg.z2 = wc.z;
+            updateSegmentMesh(curSeg);
+          }
+        }
+        if (celebrateRingGroup) {
+          celebrateRingGroup.position.set(wc.x, 0, wc.z);
+          const pulse = 1.0 + Math.sin(performance.now() * 0.006) * 0.06;
+          celebrateRingGroup.userData.outerRing.scale.set(pulse, pulse, 1);
+          celebrateRingGroup.userData.innerRing.rotation.z += rawDt * 1.9;
+          celebrateRingGroup.userData.innerRing.rotation.y += rawDt * 1.1;
+          celebrateRingGroup.userData.aura.rotation.y -= rawDt * 0.6;
+        }
+        const orbitR = 14.5;
+        const cx = Math.max(-HALF + 4, Math.min(HALF - 4, wc.x + Math.cos(celebrateAngle) * orbitR));
+        const cz = Math.max(-HALF + 4, Math.min(HALF - 4, wc.z + Math.sin(celebrateAngle) * orbitR));
+        camera.position.lerp(new THREE.Vector3(cx, 5.4, cz), Math.min(1, rawDt * 4.5));
+        lookTarget.lerp(new THREE.Vector3(wc.x, 1.35, wc.z), Math.min(1, rawDt * 6.0));
+        camera.lookAt(lookTarget);
+        if (isSplitScreen() && camera2) {
+          camera2.position.copy(camera.position);
+          camera2.lookAt(lookTarget);
+        }
+        if (gfxMode !== 'clean' && Math.random() < 0.3) spawnSpark(wc.x, wc.z, wc.color);
+      }
+      renderSpeedLines(0);
+      if (celebrateTimer <= 0) {
+        const won = celebratePendingVictory;
+        clearCelebration();
+        postMatchLockout = 0.6;
+        openMenu(false, true, won);
+      }
+      return;
+    }
+
     if (!running) return;
     if (!attractMode) {
       score += Math.round(dt * 120);
@@ -3193,26 +3400,33 @@
         }
         document.getElementById('p1-wins').textContent = p1Wins;
         document.getElementById('p2-wins').textContent = p2Wins;
+        const winIdx = winCyc ? cycles.indexOf(winCyc) : -1;
         if (isOnlineGame() && netRole === 'host') {
-          netBroadcast({ t: 'end', winnerText: splitWinnerText, sc: score, kills: takedowns });
+          netBroadcast({ t: 'celebrate', winnerIdx: winIdx, winnerText: splitWinnerText, sc: score, kills: takedowns });
           for (let i = 1; i < 4; i++) {
             if (lobbySlots[i].type === 'guest') lobbySlots[i].ready = false;
           }
           renderLobbyRoster();
           broadcastRoster();
         }
-      } else if (myCyc.alive) { wins++; }
-      try {
-        localStorage.setItem('gc_obsidian_best', String(bestScore));
-        localStorage.setItem('gc_obsidian_wins', String(wins));
-      } catch (e) {}
-      document.getElementById('wins').textContent = wins;
-      if (engGain) engGain.gain.value = 0;
-      if (grindGain) grindGain.gain.value = 0;
-      if (sparkGain) sparkGain.gain.value = 0;
-      banner.classList.remove('show');
-      vig.classList.remove('danger', 'grind');
-      openMenu(false, true, myCyc.alive);
+        try {
+          localStorage.setItem('gc_obsidian_best', String(bestScore));
+          localStorage.setItem('gc_obsidian_wins', String(wins));
+        } catch (e) {}
+        document.getElementById('wins').textContent = wins;
+        startWinnerCelebration(winIdx, splitWinnerText, myCyc.alive);
+      } else {
+        const soloWinCyc = aliveList.length === 1 ? aliveList[0] : null;
+        const soloWinIdx = soloWinCyc ? cycles.indexOf(soloWinCyc) : -1;
+        if (myCyc.alive) wins++;
+        try {
+          localStorage.setItem('gc_obsidian_best', String(bestScore));
+          localStorage.setItem('gc_obsidian_wins', String(wins));
+        } catch (e) {}
+        document.getElementById('wins').textContent = wins;
+        const soloText = myCyc.alive ? `${myCyc.id} VICTORY` : (soloWinCyc ? `${soloWinCyc.id} WINS` : 'CYCLE SHATTERED');
+        startWinnerCelebration(soloWinIdx, soloText, myCyc.alive);
+      }
     }
     drawRadar();
   }
