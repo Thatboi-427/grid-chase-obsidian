@@ -195,24 +195,41 @@
   }
   #toast.show { opacity: 1; }
   @media (max-width: 768px), (max-height: 520px) {
-    #hud { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
-    .hud-card { padding: 5px 8px; }
+    #hud { padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+    .hud-card { padding: 4px 8px; }
     .hud-brand { font-size: 10px; }
-    .hud-stats { gap: 8px; font-size: 10px; flex-wrap: wrap; }
-    .quick-actions button { padding: 4px 7px; font-size: 10px; }
+    .hud-stats { gap: 7px; font-size: 10px; flex-wrap: wrap; }
+    .quick-actions { gap: 4px; }
+    .quick-actions button { padding: 6px 9px; font-size: 10px; min-height: 32px; }
+    #music-btn, #mute-btn, #pause-btn, #restart-btn { display: none; }
     .bottom-bar { flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 6px; }
-    #radar { width: 72px; height: 72px; }
-    .gauges { min-width: 132px; gap: 3px; }
-    .meter-big { font-size: 14px; }
-    .touch-pad { order: 3; width: 100%; justify-content: space-between; gap: 6px; }
-    .touch-btn { flex: 1; padding: 13px 6px; font-size: 11px; text-align: center; touch-action: manipulation; }
+    #radar { width: 62px; height: 62px; }
+    .gauges { min-width: 118px; gap: 2px; padding: 4px 7px; }
+    .gauge-head { font-size: 8.5px; }
+    .bar-wrap { height: 4px; }
+    .meter-big { font-size: 12px; }
+    .touch-pad {
+      order: 3; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      margin-top: 2px;
+    }
+    .touch-btn {
+      padding: 10px 8px; text-align: center; touch-action: none; border-radius: 10px;
+      transition: transform 0.06s, background 0.08s, box-shadow 0.08s;
+    }
+    .touch-btn:active { transform: scale(0.97); background: rgba(56, 189, 248, 0.22); }
+    #btn-boost { grid-column: 1; grid-row: 1; min-height: 44px; font-size: 12px; border-color: rgba(34, 211, 238, 0.65); color: #22d3ee; }
+    #btn-brake { grid-column: 2; grid-row: 1; min-height: 44px; font-size: 12px; border-color: rgba(244, 63, 94, 0.65); color: #fda4af; }
+    #btn-left { grid-column: 1; grid-row: 2; min-height: 58px; font-size: 14px; font-weight: 900; border-color: rgba(250, 204, 21, 0.7); color: #facc15; background: rgba(10, 18, 34, 0.82); }
+    #btn-right { grid-column: 2; grid-row: 2; min-height: 58px; font-size: 14px; font-weight: 900; border-color: rgba(250, 204, 21, 0.7); color: #facc15; background: rgba(10, 18, 34, 0.82); }
     .studio-shell { padding: 14px 14px; border-radius: 12px; }
     .studio-title { font-size: 20px; }
     .tabs { flex-wrap: wrap; gap: 4px; margin-bottom: 10px; padding-bottom: 8px; }
-    .tab-btn { padding: 5px 9px; font-size: 10px; }
+    .tab-btn { padding: 7px 10px; font-size: 10.5px; min-height: 36px; }
     .cfg-grid { grid-template-columns: 1fr; gap: 8px; }
     .telemetry-grid { grid-template-columns: repeat(2, 1fr); }
     .swatches { gap: 5px; }
+    .net-input, input[type="text"], select { font-size: 16px !important; min-height: 42px; }
+    .net-row button, .primary-btn { min-height: 44px; }
   }
   .studio-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.28em; color: #38bdf8; text-transform: uppercase; margin-bottom: 4px; text-align: center; }
   .studio-title { font-size: 28px; font-weight: 900; letter-spacing: 0.18em; color: #facc15; text-align: center; text-shadow: 0 0 18px rgba(250, 204, 21, 0.45); }
@@ -557,7 +574,9 @@
   let activeDisc = null, discSpawnTimer = 5.0;
   let running = false, paused = false, attractMode = true, countdown = 0, viewportHidden = false, contextLost = false;
   let score = 0, wins = 0, bestScore = 0, takedowns = 0, clutches = 0, discsGrabbed = 0, peakKmh = 0, matchTime = 0;
-  let muted = false, musicOn = true, gfxMode = 'ultra', discsEnabled = true;
+  const isMobileViewport = () => window.matchMedia('(max-width: 768px)').matches || (navigator.maxTouchPoints > 0 && window.innerWidth <= 900);
+  function haptic(pat) { if (navigator.vibrate) { try { navigator.vibrate(pat); } catch (e) {} } }
+  let muted = false, musicOn = true, gfxMode = isMobileViewport() ? 'high' : 'ultra', discsEnabled = true;
   let playerColor = 0xfacc15, player2Color = 0x38bdf8, playerName = 'PLAYER 1';
   let camMode = 'low', camMode2 = 'low', camSnap = 22, trailMode = 'forever', arenaMode = 'open', aiDiff = 'veteran', speedMult = 1;
   let seriesTarget = 1, spawnPattern = 'offset', showTags = true;
@@ -2465,7 +2484,7 @@
       trimTrail(c);
     } else if (msg.t === 'disc_grab') {
       removeDisc();
-      if (msg.slotIdx === mySlot) { discsGrabbed++; showCallout('ENERGY CORE +300 • FULL NITRO', false); }
+      if (msg.slotIdx === mySlot) { discsGrabbed++; haptic(25); showCallout('ENERGY CORE +300 • FULL NITRO', false); }
       playTone(660, 0.16, 'triangle', 0.09, 1320);
     } else if ((msg.t === 'shatter' || msg.t === 'derez') && cycles[msg.idx]) {
       const c = cycles[msg.idx];
@@ -2477,10 +2496,10 @@
       const hasKiller = killerId && killerId !== c.id;
       addFeed(hasKiller ? `${killerId} SHATTERED ${c.id}` : `${c.id} SHATTERED`, c.color);
       if (c.slotIdx === mySlot) {
-        showElimBanner(hasKiller ? `${killerId} SHATTERED YOU` : 'YOU SHATTERED', true, 1.8);
+        haptic([40, 30, 60]); showElimBanner(hasKiller ? `${killerId} SHATTERED YOU` : 'YOU SHATTERED', true, 1.8);
       } else if (msg.killerSlot === mySlot) {
         takedowns++; roundKills++;
-        const ks = roundKills >= 3 ? 'TRIPLE TAKEDOWN! +500' : roundKills === 2 ? 'DOUBLE TAKEDOWN! +500' : `TAKEDOWN! ${c.id} +500`;
+        haptic(35); const ks = roundKills >= 3 ? 'TRIPLE TAKEDOWN! +500' : roundKills === 2 ? 'DOUBLE TAKEDOWN! +500' : `TAKEDOWN! ${c.id} +500`;
         showCallout(ks, true);
       } else {
         showCallout(hasKiller ? `${killerId} SHATTERED ${c.id}!` : `${c.id} SHATTERED!`, false);
@@ -3179,7 +3198,7 @@
         c.nitro = 100; c.rubber = c.maxRubber;
         if (c.isPlayer && !attractMode) {
           score += 300; discsGrabbed++;
-          if (c.playerNum === 1 || !isOnlineGame()) showCallout(`${c.id}: ENERGY CORE +300!`, false);
+          if (c.playerNum === 1 || !isOnlineGame()) { haptic(25); showCallout(`${c.id}: ENERGY CORE +300!`, false); }
           playTone(660, 0.16, 'triangle', 0.09, 1320);
         }
         if (isOnlineGame() && netRole === 'host') netBroadcast({ t: 'disc_grab', slotIdx: c.slotIdx });
@@ -3227,7 +3246,7 @@
           }
           if (!attractMode) {
             if (hitOwner && hitOwner.isPlayer && hitOwner !== c) {
-              if (hitOwner.playerNum === 1) { takedowns++; score += 500; roundKills++; }
+              if (hitOwner.playerNum === 1) { takedowns++; score += 500; roundKills++; haptic(35); }
               const ks = (hitOwner.playerNum === 1 && roundKills >= 3) ? 'TRIPLE TAKEDOWN! UNSTOPPABLE!' : (hitOwner.playerNum === 1 && roundKills === 2) ? 'DOUBLE TAKEDOWN! +500' : `${hitOwner.id} SHATTERED ${c.id}!`;
               showCallout(ks, true);
               addFeed(`${hitOwner.id} SHATTERED ${c.id} (+500)`, c.color);
@@ -3238,7 +3257,7 @@
               if (c.playerNum !== 1) showCallout(deathMsg + '!', false);
             }
             if (c.playerNum === 1 && !isSplitScreen()) {
-              showElimBanner(killerId ? `${killerId} SHATTERED YOU` : 'YOU SHATTERED', true, 1.8);
+              haptic([40, 30, 60]); showElimBanner(killerId ? `${killerId} SHATTERED YOU` : 'YOU SHATTERED', true, 1.8);
             }
           }
           return;
@@ -3751,7 +3770,9 @@
     document.getElementById('pause-btn').addEventListener('click', togglePause);
     document.getElementById('menu-btn').addEventListener('click', () => { if (!paused && running && !attractMode) togglePause(); else openMenu(false, false, false); });
     document.getElementById('cam-cycle-btn').addEventListener('click', cycleCamera);
-    document.getElementById('gfx-select').addEventListener('change', e => { gfxMode = e.target.value; applyGfxMode(); });
+    const gfxSel = document.getElementById('gfx-select');
+    if (gfxSel) gfxSel.value = gfxMode;
+    gfxSel.addEventListener('change', e => { gfxMode = e.target.value; applyGfxMode(); });
     document.getElementById('cam-select').addEventListener('change', e => {
       camMode = e.target.value;
       const labels = { low: 'Cam: Low (C)', high: 'Cam: High (C)', iso: 'Cam: Iso (C)', fpv: 'Cam: Visor (C)' };
@@ -3853,35 +3874,59 @@
       if (engGain) engGain.gain.value = (muted || !running || paused || attractMode) ? 0 : 0.04 * sfxVol;
       if (window.updateLobbyAudioBadge) window.updateLobbyAudioBadge();
     });
-    document.getElementById('btn-left').addEventListener('pointerdown', () => {
+    function triggerLocalTurn(dir) {
       if (!running || paused || attractMode || countdown > 0) return;
-      if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'turn', d: -1 });
-      else queueTurn(cycles[0], -1);
-    });
-    document.getElementById('btn-right').addEventListener('pointerdown', () => {
-      if (!running || paused || attractMode || countdown > 0) return;
-      if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'turn', d: 1 });
-      else queueTurn(cycles[0], 1);
-    });
-    document.getElementById('btn-boost').addEventListener('pointerdown', () => {
-      boostHeld = true;
-      if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'ctrl', b: true, k: brakeHeld });
-    });
-    document.getElementById('btn-boost').addEventListener('pointerup', () => {
-      boostHeld = false;
-      if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'ctrl', b: false, k: brakeHeld });
-    });
-    document.getElementById('btn-boost').addEventListener('pointerleave', () => {
-      boostHeld = false;
-      if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'ctrl', b: false, k: brakeHeld });
-    });
+      haptic(12);
+      if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'turn', d: dir });
+      else if (cycles[0]) queueTurn(cycles[0], dir);
+    }
+    document.getElementById('btn-left').addEventListener('pointerdown', e => { e.preventDefault(); triggerLocalTurn(-1); });
+    document.getElementById('btn-right').addEventListener('pointerdown', e => { e.preventDefault(); triggerLocalTurn(1); });
+    const setBoostTouch = val => {
+      boostHeld = val;
+      if (val) haptic(10);
+      if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'ctrl', b: val, k: brakeHeld });
+    };
+    document.getElementById('btn-boost').addEventListener('pointerdown', e => { e.preventDefault(); setBoostTouch(true); });
+    document.getElementById('btn-boost').addEventListener('pointerup', () => setBoostTouch(false));
+    document.getElementById('btn-boost').addEventListener('pointerleave', () => setBoostTouch(false));
+    document.getElementById('btn-boost').addEventListener('pointercancel', () => setBoostTouch(false));
     const setBrakeTouch = val => {
       brakeHeld = val;
+      if (val) haptic(10);
       if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'ctrl', b: boostHeld, k: val });
     };
-    document.getElementById('btn-brake').addEventListener('pointerdown', () => setBrakeTouch(true));
+    document.getElementById('btn-brake').addEventListener('pointerdown', e => { e.preventDefault(); setBrakeTouch(true); });
     document.getElementById('btn-brake').addEventListener('pointerup', () => setBrakeTouch(false));
     document.getElementById('btn-brake').addEventListener('pointerleave', () => setBrakeTouch(false));
+    document.getElementById('btn-brake').addEventListener('pointercancel', () => setBrakeTouch(false));
+
+    // Swipe-to-turn anywhere on the 3D arena (works alongside the thumb buttons)
+    let swipeId = null, swipeX = 0, swipeY = 0;
+    const vpEl = document.getElementById('viewport');
+    vpEl.addEventListener('touchstart', e => {
+      if (!running || paused || attractMode || countdown > 0) return;
+      if (e.target && e.target.closest('#overlay, button, input, select, summary, .touch-pad')) return;
+      if (swipeId !== null || !e.changedTouches.length) return;
+      const t = e.changedTouches[0];
+      swipeId = t.identifier; swipeX = t.clientX; swipeY = t.clientY;
+    }, { passive: true });
+    vpEl.addEventListener('touchmove', e => {
+      if (swipeId === null) return;
+      for (const t of e.changedTouches) {
+        if (t.identifier !== swipeId) continue;
+        const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+        if (Math.abs(dx) >= 28 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          triggerLocalTurn(dx > 0 ? 1 : -1);
+          swipeX = t.clientX; swipeY = t.clientY;
+        }
+      }
+    }, { passive: true });
+    const clearSwipe = e => {
+      for (const t of e.changedTouches) { if (t.identifier === swipeId) swipeId = null; }
+    };
+    vpEl.addEventListener('touchend', clearSwipe, { passive: true });
+    vpEl.addEventListener('touchcancel', clearSwipe, { passive: true });
 
     let toastTimer = null;
     function showToast(msg) {
