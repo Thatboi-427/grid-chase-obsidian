@@ -565,7 +565,7 @@
   ];
   let guestReady = false, netTickAcc = 0, pingAcc = 0, currentPing = 0, lastHostPong = 0;
   let lookTarget = new THREE.Vector3();
-  let wasBurning = false, calloutTimer = 0;
+  let wasBurning = false, calloutTimer = 0, bannerTimer = 0;
   let lastTime = 0, lastCountInt = 0;
 
   const fxCanvas = document.getElementById('fx-canvas');
@@ -1050,7 +1050,16 @@
     el.textContent = text;
     el.classList.toggle('gold', !!isGold);
     el.classList.add('show');
-    calloutTimer = 1.25;
+    calloutTimer = 1.8;
+  }
+
+  function showElimBanner(text, isDanger, duration = 1.8) {
+    const b = document.getElementById('banner');
+    if (!b) return;
+    b.textContent = text;
+    b.classList.toggle('danger', !!isDanger);
+    b.classList.add('show');
+    bannerTimer = duration;
   }
 
   function addFeed(msg, colorHex) {
@@ -2154,7 +2163,7 @@
           document.getElementById('online-start-btn').style.display = 'none';
           document.getElementById('ready-btn').style.display = 'inline-block';
           document.getElementById('ready-btn').textContent = 'READY UP';
-          netSendTo(netConn, { t: 'hello', name: playerName || 'GUEST', color: playerColor });
+          netSendTo(netConn, { t: 'hello', name: (playerName && playerName !== 'PLAYER 1') ? playerName : '', color: playerColor });
           setNetStatus('Connected to ' + raw + '! Click READY UP and wait for Host.', 'ok');
         } else if (env.t === 'peer_msg') {
           handleGuestMessage(env.data);
@@ -2200,7 +2209,11 @@
   function handleHostMessage(slotIdx, conn, msg) {
     if (!msg || typeof msg !== 'object') return;
     if (msg.t === 'hello') {
-      if (msg.name) lobbySlots[slotIdx].name = sanitizeCallsign(msg.name, 'PLAYER ' + (slotIdx + 1));
+      const rawName = sanitizeCallsign(msg.name, '');
+      let assignedName = (!rawName || rawName === 'PLAYER 1') ? ('PLAYER ' + (slotIdx + 1)) : rawName;
+      const nameTaken = lobbySlots.some((sl, idx) => idx !== slotIdx && sl.type !== 'open' && sl.name === assignedName);
+      if (nameTaken) assignedName = assignedName.slice(0, 8).trim() + ' ' + (slotIdx + 1);
+      lobbySlots[slotIdx].name = assignedName;
       if (typeof msg.color === 'number' && Number.isFinite(msg.color)) {
         const col = sanitizeColor(msg.color, lobbySlots[slotIdx].color);
         const taken = lobbySlots.some((sl, idx) => idx !== slotIdx && sl.type !== 'open' && sl.color === col);
@@ -2270,7 +2283,7 @@
       attractMode = false; specIdx = -1; roundKills = 0;
       clearArena(); rebuildPillars();
       score = 0; takedowns = 0; clutches = 0; discsGrabbed = 0; peakKmh = 0; matchTime = 0;
-      slowMo = 0; shake = 0; paused = false; camBank = 0; wasBurning = false; calloutTimer = 0;
+      slowMo = 0; shake = 0; paused = false; camBank = 0; wasBurning = false; calloutTimer = 0; bannerTimer = 0; document.getElementById('banner').classList.remove('show', 'danger');
     boostHeld = false; brakeHeld = false; boostHeld2 = false; brakeHeld2 = false;
     lobbySlots.forEach(sl => { sl.boost = false; sl.brake = false; });
       document.getElementById('killfeed').innerHTML = '';
@@ -2314,11 +2327,17 @@
       c.segments.forEach(seg => { if (seg.mesh) dissolvingWalls.push({ mesh: seg.mesh, life: 0.55 }); });
       c.segments = [];
       spawnShatter(msg.x, msg.z, c.color);
-      addFeed(`${c.id} SHATTERED`, c.color);
-      if (msg.killerSlot === mySlot) {
+      const killerId = msg.killerId ? sanitizeCallsign(msg.killerId, '') : '';
+      const hasKiller = killerId && killerId !== c.id;
+      addFeed(hasKiller ? `${killerId} SHATTERED ${c.id}` : `${c.id} SHATTERED`, c.color);
+      if (c.slotIdx === mySlot) {
+        showElimBanner(hasKiller ? `${killerId} SHATTERED YOU` : 'YOU SHATTERED', true, 1.8);
+      } else if (msg.killerSlot === mySlot) {
         takedowns++; roundKills++;
         const ks = roundKills >= 3 ? 'TRIPLE TAKEDOWN! +500' : roundKills === 2 ? 'DOUBLE TAKEDOWN! +500' : `TAKEDOWN! ${c.id} +500`;
         showCallout(ks, true);
+      } else {
+        showCallout(hasKiller ? `${killerId} SHATTERED ${c.id}!` : `${c.id} SHATTERED!`, false);
       }
     } else if (msg.t === 'go') {
       countdown = 0;
@@ -2422,7 +2441,7 @@
     attractMode = false;
     clearArena(); rebuildPillars();
     score = 0; takedowns = 0; clutches = 0; discsGrabbed = 0; peakKmh = 0; matchTime = 0;
-    slowMo = 0; shake = 0; paused = false; camBank = 0; wasBurning = false; calloutTimer = 0;
+    slowMo = 0; shake = 0; paused = false; camBank = 0; wasBurning = false; calloutTimer = 0; bannerTimer = 0; document.getElementById('banner').classList.remove('show', 'danger');
     discSpawnTimer = 5.5;
     document.getElementById('pause-btn').textContent = 'Pause (P)';
     document.getElementById('killfeed').innerHTML = '';
@@ -2995,21 +3014,25 @@
           });
           c.segments = [];
           spawnShatter(c.x, c.z, c.color);
+          const killerId = (hitOwner && hitOwner !== c) ? hitOwner.id : '';
           if (isOnlineGame() && netRole === 'host') {
-            netBroadcast({ t: 'shatter', idx: cycles.indexOf(c), killerSlot: hitOwner ? hitOwner.slotIdx : -1, x: c.x, z: c.z });
+            netBroadcast({ t: 'shatter', idx: cycles.indexOf(c), killerSlot: hitOwner ? hitOwner.slotIdx : -1, killerId, x: c.x, z: c.z });
           }
           if (!attractMode) {
             if (hitOwner && hitOwner.isPlayer && hitOwner !== c) {
-              takedowns++; score += 500;
-              if (hitOwner.playerNum === 1) roundKills++;
+              if (hitOwner.playerNum === 1) { takedowns++; score += 500; roundKills++; }
               const ks = (hitOwner.playerNum === 1 && roundKills >= 3) ? 'TRIPLE TAKEDOWN! UNSTOPPABLE!' : (hitOwner.playerNum === 1 && roundKills === 2) ? 'DOUBLE TAKEDOWN! +500' : `${hitOwner.id} SHATTERED ${c.id}!`;
               showCallout(ks, true);
               addFeed(`${hitOwner.id} SHATTERED ${c.id} (+500)`, c.color);
               playTone(520 + roundKills * 110, 0.22, 'square', 0.09, 880 + roundKills * 120);
             } else {
-              addFeed(`${c.id} SHATTERED`, c.color);
+              const deathMsg = killerId ? `${killerId} SHATTERED ${c.id}` : `${c.id} SHATTERED`;
+              addFeed(deathMsg, c.color);
+              if (c.playerNum !== 1) showCallout(deathMsg + '!', false);
             }
-            if (c.isPlayer && !isSplitScreen()) { banner.classList.add('danger', 'show'); banner.textContent = 'CYCLE SHATTERED'; }
+            if (c.playerNum === 1 && !isSplitScreen()) {
+              showElimBanner(killerId ? `${killerId} SHATTERED YOU` : 'YOU SHATTERED', true, 1.8);
+            }
           }
           return;
         }
@@ -3121,6 +3144,12 @@
     if (calloutTimer > 0) {
       calloutTimer -= rawDt;
       if (calloutTimer <= 0) document.getElementById('callout').classList.remove('show');
+    }
+    if (bannerTimer > 0) {
+      bannerTimer -= rawDt;
+      if (bannerTimer <= 0 && countdown <= 0) {
+        banner.classList.remove('show', 'danger');
+      }
     }
 
     renderSpeedLines(p.speed);
@@ -3466,7 +3495,7 @@
           capEl.appendChild(document.createTextNode(' — Rival colors auto-balance for contrast.'));
         }
         if (netRole === 'host') { lobbySlots[0].color = playerColor; renderLobbyRoster(); broadcastRoster(); }
-        else if (netRole === 'guest' && netConn) { netSendTo(netConn, { t: 'hello', name: playerName, color: playerColor }); }
+        else if (netRole === 'guest' && netConn) { netSendTo(netConn, { t: 'hello', name: (playerName && playerName !== 'PLAYER 1') ? playerName : '', color: playerColor }); }
         if (attractMode) startAttractDemo();
       });
     });
@@ -3575,7 +3604,7 @@
     csInput.addEventListener('input', e => {
       playerName = sanitizeCallsign(e.target.value, 'PLAYER 1');
       if (netRole === 'host') { lobbySlots[0].name = playerName; renderLobbyRoster(); broadcastRoster(); }
-      else if (netRole === 'guest' && netConn) { netSendTo(netConn, { t: 'hello', name: playerName, color: playerColor }); }
+      else if (netRole === 'guest' && netConn) { netSendTo(netConn, { t: 'hello', name: (playerName && playerName !== 'PLAYER 1') ? playerName : '', color: playerColor }); }
       try { localStorage.setItem('gc_obsidian_callsign', playerName); } catch (err) {}
     });
     document.querySelectorAll('#livery-p2-swatches .swatch').forEach(sw => {
