@@ -53,7 +53,7 @@ export class GameRoom extends DurableObject {
       server.send(JSON.stringify({
         t: "relay_error",
         code: "no_host",
-        msg: `Room GRID-${room} not found (Host has not created this room or disconnected).`
+        msg: `Room ${room} not found (Host has not created this room or disconnected).`
       }));
       server.close(1000, "No host");
       return new Response(null, { status: 101, webSocket: client });
