@@ -237,7 +237,9 @@
     }
     .touch-btn:active { transform: scale(0.97); background: rgba(56, 189, 248, 0.22); }
     #btn-boost { grid-column: 1; grid-row: 1; min-height: 44px; font-size: 12px; border-color: rgba(34, 211, 238, 0.65); color: #22d3ee; }
+    #btn-boost.toggled { background: rgba(34, 211, 238, 0.28); border-color: #22d3ee; color: #ffffff; box-shadow: 0 0 18px rgba(34, 211, 238, 0.55); }
     #btn-brake { grid-column: 2; grid-row: 1; min-height: 44px; font-size: 12px; border-color: rgba(244, 63, 94, 0.65); color: #fda4af; }
+    #btn-brake.toggled { background: rgba(244, 63, 94, 0.3); border-color: #f43f5e; color: #ffffff; box-shadow: 0 0 18px rgba(244, 63, 94, 0.55); }
     #btn-left { grid-column: 1; grid-row: 2; min-height: 58px; font-size: 14px; font-weight: 900; border-color: rgba(250, 204, 21, 0.7); color: #facc15; background: rgba(10, 18, 34, 0.82); }
     #btn-right { grid-column: 2; grid-row: 2; min-height: 58px; font-size: 14px; font-weight: 900; border-color: rgba(250, 204, 21, 0.7); color: #facc15; background: rgba(10, 18, 34, 0.82); }
     .studio-shell { padding: 14px 14px; border-radius: 12px; }
@@ -1153,6 +1155,19 @@
     } catch (e) {}
   }
 
+  function syncTouchToggleUI() {
+    const bBtn = document.getElementById('btn-boost');
+    const kBtn = document.getElementById('btn-brake');
+    if (bBtn) {
+      bBtn.classList.toggle('toggled', !!boostHeld);
+      bBtn.textContent = boostHeld ? '⚡ NITRO: ON' : '⚡ NITRO';
+    }
+    if (kBtn) {
+      kBtn.classList.toggle('toggled', !!brakeHeld);
+      kBtn.textContent = brakeHeld ? '■ BRAKE: ON' : '■ BRAKE';
+    }
+  }
+
   function clearCelebration() {
     celebrating = false;
     celebrateTimer = 0;
@@ -1208,6 +1223,7 @@
     bannerTimer = 0;
     document.getElementById('banner').classList.remove('show', 'danger');
     document.getElementById('spec-bar').classList.remove('on');
+    boostHeld = false; brakeHeld = false; syncTouchToggleUI();
     document.getElementById('vignette').classList.remove('danger', 'grind');
     if (engGain) engGain.gain.value = 0;
     if (grindGain) grindGain.gain.value = 0;
@@ -2470,7 +2486,7 @@
       clearArena(); rebuildPillars();
       score = 0; takedowns = 0; clutches = 0; discsGrabbed = 0; peakKmh = 0; matchTime = 0;
       slowMo = 0; shake = 0; paused = false; camBank = 0; wasBurning = false; calloutTimer = 0; bannerTimer = 0; document.getElementById('banner').classList.remove('show', 'danger');
-    boostHeld = false; brakeHeld = false; boostHeld2 = false; brakeHeld2 = false;
+    boostHeld = false; brakeHeld = false; boostHeld2 = false; brakeHeld2 = false; syncTouchToggleUI();
     lobbySlots.forEach(sl => { sl.boost = false; sl.brake = false; });
       document.getElementById('killfeed').innerHTML = '';
       document.getElementById('callout').classList.remove('show');
@@ -2638,6 +2654,7 @@
     clearArena(); rebuildPillars();
     score = 0; takedowns = 0; clutches = 0; discsGrabbed = 0; peakKmh = 0; matchTime = 0;
     slowMo = 0; shake = 0; paused = false; camBank = 0; wasBurning = false; calloutTimer = 0; bannerTimer = 0; document.getElementById('banner').classList.remove('show', 'danger');
+    boostHeld = false; brakeHeld = false; boostHeld2 = false; brakeHeld2 = false; syncTouchToggleUI();
     discSpawnTimer = 5.5;
     document.getElementById('pause-btn').textContent = 'Pause (P)';
     document.getElementById('killfeed').innerHTML = '';
@@ -3910,24 +3927,26 @@
     }
     document.getElementById('btn-left').addEventListener('pointerdown', e => { e.preventDefault(); triggerLocalTurn(-1); });
     document.getElementById('btn-right').addEventListener('pointerdown', e => { e.preventDefault(); triggerLocalTurn(1); });
-    const setBoostTouch = val => {
-      boostHeld = val;
-      if (val) haptic(10);
-      if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'ctrl', b: val, k: brakeHeld });
+    const syncOnlineCtrl = () => {
+      syncTouchToggleUI();
+      if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'ctrl', b: boostHeld, k: brakeHeld });
     };
-    document.getElementById('btn-boost').addEventListener('pointerdown', e => { e.preventDefault(); setBoostTouch(true); });
-    document.getElementById('btn-boost').addEventListener('pointerup', () => setBoostTouch(false));
-    document.getElementById('btn-boost').addEventListener('pointerleave', () => setBoostTouch(false));
-    document.getElementById('btn-boost').addEventListener('pointercancel', () => setBoostTouch(false));
-    const setBrakeTouch = val => {
-      brakeHeld = val;
-      if (val) haptic(10);
-      if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'ctrl', b: boostHeld, k: val });
-    };
-    document.getElementById('btn-brake').addEventListener('pointerdown', e => { e.preventDefault(); setBrakeTouch(true); });
-    document.getElementById('btn-brake').addEventListener('pointerup', () => setBrakeTouch(false));
-    document.getElementById('btn-brake').addEventListener('pointerleave', () => setBrakeTouch(false));
-    document.getElementById('btn-brake').addEventListener('pointercancel', () => setBrakeTouch(false));
+    document.getElementById('btn-boost').addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (!running || paused || attractMode || countdown > 0) return;
+      boostHeld = !boostHeld;
+      if (boostHeld) brakeHeld = false;
+      haptic(boostHeld ? 16 : 8);
+      syncOnlineCtrl();
+    });
+    document.getElementById('btn-brake').addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (!running || paused || attractMode || countdown > 0) return;
+      brakeHeld = !brakeHeld;
+      if (brakeHeld) boostHeld = false;
+      haptic(brakeHeld ? 16 : 8);
+      syncOnlineCtrl();
+    });
 
     // Swipe-to-turn anywhere on the 3D arena (works alongside the thumb buttons)
     let swipeId = null, swipeX = 0, swipeY = 0;
