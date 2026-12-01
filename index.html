@@ -81,8 +81,10 @@
   .roster-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
   .roster-slot {
     background: rgba(2, 6, 16, 0.9); border: 1px solid rgba(148, 163, 184, 0.25);
-    border-radius: 6px; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 11px;
+    border-radius: 6px; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; min-width: 0;
   }
+  .roster-slot > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .roster-slot .slot-badge { flex-shrink: 0; }
   .roster-slot.filled { border-color: rgba(56, 189, 248, 0.55); }
   .roster-slot.ready { border-color: #10b981; }
   .slot-badge { font-size: 9.5px; font-weight: 900; padding: 1px 5px; border-radius: 3px; background: #1e293b; color: #94a3b8; }
@@ -390,7 +392,7 @@
 
       <div class="username-bar">
         <label for="callsign-input">Username</label>
-        <input id="callsign-input" type="text" maxlength="10" placeholder="Enter username (optional)" autocomplete="off" />
+        <input id="callsign-input" type="text" maxlength="50" placeholder="Enter username (max 50 chars)" autocomplete="off" />
       </div>
 
       <div class="tabs" id="menu-tabs">
@@ -981,7 +983,7 @@
 
 
   function sanitizeCallsign(raw, fallback = 'PLAYER') {
-    const clean = String(raw == null ? '' : raw).replace(/[^A-Za-z0-9 _\-\.\[\]]/g, '').trim().slice(0, 10).toUpperCase();
+    const clean = String(raw == null ? '' : raw).replace(/[^A-Za-z0-9 _\-\.\[\]]/g, '').trim().slice(0, 50).toUpperCase();
     return clean || fallback;
   }
   function sanitizeColor(val, fallback = 0x38bdf8) {
@@ -2414,7 +2416,7 @@
       const rawName = sanitizeCallsign(msg.name, '');
       let assignedName = (!rawName || rawName === 'PLAYER 1') ? ('PLAYER ' + (slotIdx + 1)) : rawName;
       const nameTaken = lobbySlots.some((sl, idx) => idx !== slotIdx && sl.type !== 'open' && sl.name === assignedName);
-      if (nameTaken) assignedName = assignedName.slice(0, 8).trim() + ' ' + (slotIdx + 1);
+      if (nameTaken) assignedName = assignedName.slice(0, 48).trim() + ' ' + (slotIdx + 1);
       lobbySlots[slotIdx].name = assignedName;
       if (typeof msg.color === 'number' && Number.isFinite(msg.color)) {
         const col = sanitizeColor(msg.color, lobbySlots[slotIdx].color);
@@ -2587,7 +2589,7 @@
       if (rBtn) rBtn.textContent = 'READY UP';
       const me = cycles.find(c => c.slotIdx === mySlot);
       const winIdx = (typeof msg.winnerIdx === 'number' && cycles[msg.winnerIdx]) ? msg.winnerIdx : -1;
-      const cleanWinText = String(msg.winnerText || 'ARENA CHAMPION').replace(/[<>]/g, '').slice(0, 40);
+      const cleanWinText = String(msg.winnerText || 'ARENA CHAMPION').replace(/[<>]/g, '').slice(0, 80);
       startWinnerCelebration(winIdx, cleanWinText, !!(me && me.alive));
     } else if (msg.t === 'end') {
       if (celebrating) return;
