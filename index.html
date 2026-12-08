@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>GRID CHASE: OBSIDIAN</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #010206; color: #e2e8f0; font-family: 'Inter', system-ui, -apple-system, sans-serif; touch-action: manipulation; }
@@ -48,6 +48,7 @@
     position: absolute; transform: translate(-50%, -100%);
     font-size: 10px; font-weight: 900; letter-spacing: 0.08em; padding: 2px 6px;
     border-radius: 4px; background: rgba(3, 6, 14, 0.78); border: 1px solid currentColor;
+    max-width: 140px; overflow: hidden; text-overflow: ellipsis;
     white-space: nowrap; text-shadow: 0 0 6px rgba(0,0,0,0.9);
   }
   /* G1: Spectator Banner */
@@ -55,8 +56,9 @@
     position: absolute; top: 72px; left: 50%; transform: translateX(-50%); z-index: 7;
     background: rgba(5, 10, 22, 0.9); border: 1px solid #38bdf8; color: #38bdf8;
     padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em;
-    display: none; align-items: center; gap: 8px; pointer-events: auto; white-space: nowrap;
+    max-width: 92vw; display: none; align-items: center; gap: 8px; pointer-events: auto; white-space: nowrap;
   }
+  #spec-bar > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   #spec-bar.on { display: flex; }
   #spec-skip-btn {
     padding: 3px 9px; font-size: 10px; border-radius: 999px; border: 1px solid #facc15;
@@ -149,7 +151,7 @@
   .badge.on { opacity: 1; }
 
   #killfeed { position: absolute; top: 76px; left: 14px; display: flex; flex-direction: column; gap: 5px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em; pointer-events: none; }
-  .kf-line { background: rgba(4, 8, 18, 0.84); border-left: 3px solid #facc15; padding: 4px 10px; border-radius: 3px; color: #f8fafc; text-transform: uppercase; }
+  .kf-line { background: rgba(4, 8, 18, 0.84); border-left: 3px solid #facc15; padding: 4px 10px; border-radius: 3px; color: #f8fafc; text-transform: uppercase; max-width: min(320px, 74vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
   #radar {
@@ -181,16 +183,16 @@
   #banner.danger { color: #f43f5e; text-shadow: 0 0 32px rgba(244,63,94,0.9); }
   #victory-banner {
     position: absolute; top: 18%; left: 50%; transform: translate(-50%, -50%) scale(0.94);
-    text-align: center; pointer-events: none; z-index: 8; opacity: 0;
+    max-width: 92vw; text-align: center; pointer-events: none; z-index: 8; opacity: 0;
     transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    padding: 12px 26px; border-radius: 12px;
+    padding: 12px 22px; border-radius: 12px;
     background: rgba(4, 9, 20, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(250, 204, 21, 0.45);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(250, 204, 21, 0.18);
   }
   #victory-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   #victory-sub { font-size: 11px; font-weight: 800; letter-spacing: 0.34em; color: #facc15; text-transform: uppercase; margin-bottom: 4px; }
-  #victory-name { font-size: clamp(24px, 5vw, 44px); font-weight: 900; letter-spacing: 0.18em; color: #ffffff; text-shadow: 0 0 26px rgba(56, 189, 248, 0.85); }
+  #victory-name { font-size: clamp(20px, 5vw, 40px); font-weight: 900; letter-spacing: 0.14em; color: #ffffff; text-shadow: 0 0 26px rgba(56, 189, 248, 0.85); overflow-wrap: anywhere; word-break: break-word; }
 
   /* Official AAA Studio Main Menu & Post-Match Debrief */
   #overlay {
@@ -613,7 +615,7 @@
   let specIdx = -1, mySlot = 0;
   function isSplitScreen() { return gameMode === 'split_1v1' || gameMode === 'split_ai'; }
   function isOnlineGame() { return gameMode === 'online_1v1' || gameMode === 'online_4p'; }
-  let netSocket = null, netConn = null, netConns = [], hostPeerMap = new Map(), netRole = 'none', netRoomCode = '', onlineMode = 'online_4p', fillEmptyWithAI = true;
+  let netSocket = null, netConn = null, netConns = [], hostPeerMap = new Map(), netRole = 'none', netRoomCode = '', netHostToken = '', onlineMode = 'online_4p', fillEmptyWithAI = true;
   let lobbySlots = [
     { type: 'host', name: 'PLAYER 1', color: 0xfacc15, ready: true, conn: null, lastPong: 0, boost: false, brake: false },
     { type: 'open', name: 'OPEN SLOT', color: 0x38bdf8, ready: false, conn: null, lastPong: 0, boost: false, brake: false },
@@ -2050,13 +2052,18 @@
     if (savedRelay) relayBaseUrl = savedRelay.trim();
   } catch (e) {}
 
-  function normalizeRelayWsUrl(base, roomCode, role) {
+  function genHostToken() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
+    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
+  function normalizeRelayWsUrl(base, roomCode, role, token) {
     let clean = (base || '').trim().replace(/\/+$/, '');
     if (!clean) return '';
     if (clean.startsWith('https://')) clean = 'wss://' + clean.slice(8);
     else if (clean.startsWith('http://')) clean = 'ws://' + clean.slice(7);
     else if (!clean.startsWith('wss://') && !clean.startsWith('ws://')) clean = 'wss://' + clean;
-    return `${clean}/room/${encodeURIComponent(roomCode)}?role=${encodeURIComponent(role)}`;
+    const tok = token ? `&token=${encodeURIComponent(token)}` : '';
+    return `${clean}/room/${encodeURIComponent(roomCode)}?role=${encodeURIComponent(role)}${tok}`;
   }
 
   function relaySend(obj) {
@@ -2182,7 +2189,7 @@
   function genRoomCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let out = '';
-    for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
     return out;
   }
 
@@ -2192,7 +2199,7 @@
     return typed || relayBaseUrl || DEFAULT_RELAY_URL;
   }
 
-  function hostOnlineRoom(existingCode) {
+  function hostOnlineRoom(existingCode, retryCount = 0) {
     const base = getActiveRelayBase();
     if (!base) {
       const det = document.getElementById('relay-details');
@@ -2200,13 +2207,16 @@
       setNetStatus('Enter your free Cloudflare Worker URL below (see relay/README.md) and click Save.', 'err');
       return;
     }
+    const isReconnect = !!existingCode;
+    const savedToken = isReconnect && netHostToken ? netHostToken : genHostToken();
     const code = existingCode || genRoomCode();
     disconnectOnline();
     netRole = 'host'; mySlot = 0;
     netRoomCode = code;
+    netHostToken = savedToken;
     lobbySlots[0].name = sanitizeCallsign(playerName, 'PLAYER 1');
     lobbySlots[0].color = playerColor;
-    const wsUrl = normalizeRelayWsUrl(base, netRoomCode, 'host');
+    const wsUrl = normalizeRelayWsUrl(base, netRoomCode, 'host', netHostToken);
     setNetStatus('Connecting to Cloudflare Relay for room ' + netRoomCode + '...', '');
 
     try {
@@ -2296,6 +2306,10 @@
           }
           if (netConns.length === 0) setNetStatus('All guests disconnected. Waiting for players...', 'err');
         } else if (env.t === 'relay_error') {
+          if (env.code === 'room_taken' && !isReconnect && retryCount < 3) {
+            setTimeout(() => hostOnlineRoom(null, retryCount + 1), 80);
+            return;
+          }
           setNetStatus(env.msg || 'Relay error.', 'err');
         }
       };
@@ -2303,7 +2317,7 @@
       ws.onerror = () => {
         if (netSocket !== ws) return;
         clearJoinTimeout();
-        setNetStatus('Could not reach Cloudflare Relay URL. Verify your Worker is deployed.', 'err');
+        setNetStatus('Online servers are busy or at free-tier capacity — Solo & Split-Screen still work offline!', 'err');
       };
 
       ws.onclose = () => {
@@ -2390,7 +2404,7 @@
       ws.onerror = () => {
         if (netSocket !== ws) return;
         clearJoinTimeout();
-        if (!rejectedMsg) setNetStatus('Could not reach Cloudflare Relay URL.', 'err');
+        if (!rejectedMsg) setNetStatus('Online servers are busy or at free-tier capacity — Solo & Split-Screen still work offline!', 'err');
       };
 
       ws.onclose = () => {
@@ -2448,6 +2462,9 @@
       lobbySlots[slotIdx].boost = !!msg.b;
       lobbySlots[slotIdx].brake = !!msg.k;
     } else if (msg.t === 'rematch_req') {
+      const nowMs = performance.now();
+      if (lobbySlots[slotIdx].lastRematch && nowMs - lobbySlots[slotIdx].lastRematch < 3000) return;
+      lobbySlots[slotIdx].lastRematch = nowMs;
       showCallout(`${lobbySlots[slotIdx].name} REQUESTS REMATCH!`, true);
       addFeed(`${lobbySlots[slotIdx].name} REQUESTED REMATCH`, lobbySlots[slotIdx].color);
     }
@@ -2482,24 +2499,38 @@
       currentPing = Math.max(1, Math.round(performance.now() - msg.ts));
       document.getElementById('ping-ms').textContent = currentPing + 'ms';
     } else if (msg.t === 'start') {
-      gameMode = msg.mode; arenaMode = msg.arena; trailMode = msg.trail; speedMult = msg.speed;
-      seriesTarget = msg.series || 1;
+      if (!Array.isArray(msg.spawns) || msg.spawns.length < 1) return;
+      const safeSpawns = msg.spawns.slice(0, 4);
+      const validModes = ['online_1v1', 'online_4p'];
+      const validArenas = ['open', 'pillars', 'reactor'];
+      const validTrails = ['forever', 'long', 'short'];
+      gameMode = validModes.includes(msg.mode) ? msg.mode : 'online_4p';
+      arenaMode = validArenas.includes(msg.arena) ? msg.arena : 'open';
+      trailMode = validTrails.includes(msg.trail) ? msg.trail : 'forever';
+      speedMult = (typeof msg.speed === 'number' && Number.isFinite(msg.speed)) ? Math.max(0.5, Math.min(2.5, msg.speed)) : 1;
+      seriesTarget = (typeof msg.series === 'number' && Number.isFinite(msg.series)) ? Math.max(1, Math.min(9, Math.round(msg.series))) : 1;
       attractMode = false; specIdx = -1; roundKills = 0;
       clearArena(); rebuildPillars();
       score = 0; takedowns = 0; clutches = 0; discsGrabbed = 0; peakKmh = 0; matchTime = 0;
       slowMo = 0; shake = 0; paused = false; camBank = 0; wasBurning = false; calloutTimer = 0; bannerTimer = 0; document.getElementById('banner').classList.remove('show', 'danger');
     boostHeld = false; brakeHeld = false; boostHeld2 = false; brakeHeld2 = false; syncTouchToggleUI();
     lobbySlots.forEach(sl => { sl.boost = false; sl.brake = false; });
-      document.getElementById('killfeed').innerHTML = '';
+      document.getElementById('killfeed').replaceChildren();
       document.getElementById('callout').classList.remove('show');
       document.getElementById('spec-bar').classList.remove('on');
       document.getElementById('hud').classList.remove('menu-mode', 'split-active');
       document.getElementById('overlay').classList.add('hidden');
-      cycles = msg.spawns.map((sp, i) => {
-        const safeId = sanitizeCallsign(msg.ids && msg.ids[i], 'PLAYER ' + (i + 1));
-        const safeCol = sanitizeColor(msg.colors && msg.colors[i], 0x38bdf8);
-        const c = createCycle(safeId, msg.slots[i] === mySlot, sp[0], sp[1], sp[2], safeCol, msg.slots[i] === mySlot ? 1 : 0);
-        c.slotIdx = msg.slots[i];
+      const clampPos = v => (typeof v === 'number' && Number.isFinite(v)) ? Math.max(-HALF, Math.min(HALF, v)) : 0;
+      const clampDir = v => (Number.isInteger(v) && v >= 0 && v <= 3) ? v : 0;
+      cycles = safeSpawns.map((sp, i) => {
+        const sx = Array.isArray(sp) ? clampPos(sp[0]) : 0;
+        const sz = Array.isArray(sp) ? clampPos(sp[1]) : 0;
+        const sd = Array.isArray(sp) ? clampDir(sp[2]) : 0;
+        const slotVal = (Array.isArray(msg.slots) && Number.isInteger(msg.slots[i])) ? msg.slots[i] : -1;
+        const safeId = sanitizeCallsign(Array.isArray(msg.ids) ? msg.ids[i] : '', 'PLAYER ' + (i + 1));
+        const safeCol = sanitizeColor(Array.isArray(msg.colors) ? msg.colors[i] : 0x38bdf8, 0x38bdf8);
+        const c = createCycle(safeId, slotVal === mySlot, sx, sz, sd, safeCol, slotVal === mySlot ? 1 : 0);
+        c.slotIdx = slotVal;
         return c;
       });
       cycles.forEach(c => startSegment(c));
@@ -2510,14 +2541,18 @@
       lookTarget.set(me.x + d.x * 16, 1.0, me.z + d.z * 16);
       camera.lookAt(lookTarget);
       lastHostPong = performance.now(); countdown = 2.0; lastCountInt = 4; running = true;
-    } else if (msg.t === 'turn_ev' && cycles[msg.idx]) {
+    } else if (msg.t === 'turn_ev' && Number.isInteger(msg.idx) && cycles[msg.idx]) {
       const c = cycles[msg.idx];
+      const nx = (typeof msg.x === 'number' && Number.isFinite(msg.x)) ? Math.max(-HALF, Math.min(HALF, msg.x)) : c.x;
+      const nz = (typeof msg.z === 'number' && Number.isFinite(msg.z)) ? Math.max(-HALF, Math.min(HALF, msg.z)) : c.z;
+      const nd = (Number.isInteger(msg.dir) && msg.dir >= 0 && msg.dir <= 3) ? msg.dir : c.dir;
+      const nDelta = msg.delta === -1 ? -1 : 1;
       if (c.segments.length > 0) {
         const cur = c.segments[c.segments.length - 1];
-        cur.x2 = msg.x; cur.z2 = msg.z; updateSegmentMesh(cur);
+        cur.x2 = nx; cur.z2 = nz; updateSegmentMesh(cur);
       }
-      c.x = msg.x; c.z = msg.z; c.dir = msg.dir;
-      c.bankAngle = msg.delta * 0.46;
+      c.x = nx; c.z = nz; c.dir = nd;
+      c.bankAngle = nDelta * 0.46;
       if (c.slotIdx === mySlot) { camBank = msg.delta * 0.09; playTone(msg.delta > 0 ? 640 : 520, 0.04, 'triangle', 0.07); }
       startSegment(c);
       trimTrail(c);
@@ -2556,32 +2591,45 @@
       if (paused) openMenu(true, false, false);
       else { document.getElementById('overlay').classList.add('hidden'); document.getElementById('hud').classList.remove('menu-mode'); }
     } else if (msg.t === 'state' && running) {
-      score = msg.sc;
+      if (typeof msg.sc === 'number' && Number.isFinite(msg.sc)) score = Math.max(0, Math.round(msg.sc));
       const wasCounting = countdown > 0;
-      countdown = msg.cd;
+      if (typeof msg.cd === 'number' && Number.isFinite(msg.cd)) countdown = Math.max(0, Math.min(10, msg.cd));
       if (wasCounting && countdown <= 0) {
         document.getElementById('banner').classList.remove('show');
         if (engGain && !muted) engGain.gain.value = 0.04 * sfxVol;
         playTone(880, 0.16, 'square', 0.08);
       }
-      if (msg.disc && !activeDisc) { spawnIdentityDisc(); if (activeDisc) { activeDisc.x = msg.disc[0]; activeDisc.z = msg.disc[1]; activeDisc.mesh.position.set(msg.disc[0], 0, msg.disc[1]); } }
-      else if (!msg.disc && activeDisc) { removeDisc(); }
-      msg.c.forEach((st, i) => {
-        const c = cycles[i]; if (!c) return;
-        const dirChanged = c.dir !== st[2];
-        const distErr = Math.hypot(st[0] - c.x, st[1] - c.z);
-        if (dirChanged || distErr > 4.5) {
-          c.x = st[0]; c.z = st[1];
-        } else {
-          // Axis-locked orthogonal correction (prevents diagonal trail drift!)
-          const d = DIRS[st[2]];
-          if (d.x !== 0) { c.x += (st[0] - c.x) * 0.5; c.z = st[1]; }
-          else { c.z += (st[1] - c.z) * 0.5; c.x = st[0]; }
+      if (Array.isArray(msg.disc) && Number.isFinite(msg.disc[0]) && Number.isFinite(msg.disc[1])) {
+        if (!activeDisc) spawnIdentityDisc();
+        if (activeDisc) {
+          const dx = Math.max(-HALF, Math.min(HALF, msg.disc[0]));
+          const dz = Math.max(-HALF, Math.min(HALF, msg.disc[1]));
+          activeDisc.x = dx; activeDisc.z = dz; activeDisc.mesh.position.set(dx, 0, dz);
         }
-        c.dir = st[2]; c.speed = st[3]; c.nitro = st[4]; c.rubber = st[5];
-        c.alive = !!st[6]; c.grinding = !!st[7]; c.burningRubber = !!st[8];
-        if (!c.alive) c.mesh.visible = false;
-      });
+      } else if (!msg.disc && activeDisc) { removeDisc(); }
+      if (Array.isArray(msg.c)) {
+        msg.c.slice(0, cycles.length).forEach((st, i) => {
+          const c = cycles[i]; if (!c || !Array.isArray(st) || st.length < 7) return;
+          const sx = (typeof st[0] === 'number' && Number.isFinite(st[0])) ? Math.max(-HALF, Math.min(HALF, st[0])) : c.x;
+          const sz = (typeof st[1] === 'number' && Number.isFinite(st[1])) ? Math.max(-HALF, Math.min(HALF, st[1])) : c.z;
+          const sDir = (Number.isInteger(st[2]) && st[2] >= 0 && st[2] <= 3) ? st[2] : c.dir;
+          const dirChanged = c.dir !== sDir;
+          const distErr = Math.hypot(sx - c.x, sz - c.z);
+          if (dirChanged || distErr > 4.5) {
+            c.x = sx; c.z = sz;
+          } else {
+            const d = DIRS[sDir];
+            if (d.x !== 0) { c.x += (sx - c.x) * 0.5; c.z = sz; }
+            else { c.z += (sz - c.z) * 0.5; c.x = sx; }
+          }
+          c.dir = sDir;
+          if (typeof st[3] === 'number' && Number.isFinite(st[3])) c.speed = Math.max(0, Math.min(200, st[3]));
+          if (typeof st[4] === 'number' && Number.isFinite(st[4])) c.nitro = Math.max(0, Math.min(100, st[4]));
+          if (typeof st[5] === 'number' && Number.isFinite(st[5])) c.rubber = Math.max(0, Math.min(10, st[5]));
+          c.alive = !!st[6]; c.grinding = !!st[7]; c.burningRubber = !!st[8];
+          if (!c.alive) c.mesh.visible = false;
+        });
+      }
     } else if (msg.t === 'celebrate') {
       score = msg.sc;
       guestReady = false;
@@ -3425,7 +3473,7 @@
 
     if (isOnlineGame() && netRole === 'host') {
       netTickAcc += rawDt;
-      if (netTickAcc >= 0.033) {
+      if (netTickAcc >= 0.066) {
         netTickAcc = 0;
         netBroadcast({
           t: 'state', sc: score, cd: countdown,
