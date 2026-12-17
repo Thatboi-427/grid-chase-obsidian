@@ -17,3 +17,6 @@ See [`relay/README.md`](relay/README.md) to deploy the included zero-cost Cloudf
 
 ## Live Game
 Play live on GitHub Pages: https://thatboi-427.github.io/grid-chase-obsidian/
+
+## Viral-Scale Static Hosting (Optional — $0 Unlimited Bandwidth)
+If traffic ever approaches GitHub Pages' 100 GB/month soft limit, connect this repo to **Cloudflare Pages** (Free Plan = unlimited static bandwidth) with no build command and output directory `.` — the relay Worker already allows `https://grid-chase-obsidian.pages.dev`.
