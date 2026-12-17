@@ -296,6 +296,61 @@
   .secondary-btn { background: rgba(15, 23, 42, 0.9); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.4); padding: 11px 18px; font-size: 12px; font-weight: 700; border-radius: 8px; }
   .controls-strip { margin-top: 14px; font-size: 11px; color: #64748b; text-align: center; line-height: 1.5; }
   .controls-strip kbd { background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 1px 5px; color: #cbd5e1; font-family: inherit; font-size: 10px; font-weight: 700; }
+  .career-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px;
+    background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.55);
+    color: #facc15; font-size: 10px; font-weight: 900; letter-spacing: 0.08em; white-space: nowrap; flex-shrink: 0;
+  }
+  .career-strip {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 12px;
+    padding: 7px 10px; border-radius: 8px; background: rgba(12, 20, 38, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.22); font-size: 10.5px; color: #cbd5e1;
+  }
+  .career-strip strong { color: #facc15; }
+  #buff-badge {
+    display: none; padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 900;
+    letter-spacing: 0.08em; margin-left: 6px; border: 1px solid #e879f9; color: #f5d0fe;
+    background: rgba(232, 121, 249, 0.22);
+  }
+  #buff-badge.on { display: inline-block; }
+  #storm-badge {
+    display: none; padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 900;
+    letter-spacing: 0.08em; margin-left: 6px; border: 1px solid #f43f5e; color: #fecdd3;
+    background: rgba(244, 63, 94, 0.28); animation: pulseStorm 1s infinite alternate;
+  }
+  #storm-badge.on { display: inline-block; }
+  @keyframes pulseStorm { from { opacity: 0.72; } to { opacity: 1; } }
+  .emote-row {
+    display: none; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px;
+    padding-top: 8px; border-top: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  .emote-row.on { display: flex; }
+  .emote-btn {
+    padding: 5px 10px; font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+    border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc; background: rgba(8, 20, 40, 0.85);
+  }
+  .emote-btn:hover { background: rgba(56, 189, 248, 0.2); color: #fff; }
+  .guide-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; text-align: left; }
+  .guide-card {
+    background: rgba(12, 20, 38, 0.82); border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 8px; padding: 9px 10px; font-size: 11px; color: #cbd5e1; line-height: 1.45;
+  }
+  .guide-card h4 { margin: 0 0 4px; font-size: 10.5px; font-weight: 900; letter-spacing: 0.1em; color: #facc15; text-transform: uppercase; }
+  .guide-card ul { margin: 0; padding-left: 15px; }
+  .guide-card li { margin-bottom: 3px; }
+  #portrait-tip {
+    display: none; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 25;
+    background: rgba(8, 16, 32, 0.94); border: 1px solid rgba(56, 189, 248, 0.7); color: #e0f2fe;
+    padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    align-items: center; gap: 8px; pointer-events: auto; max-width: 92%;
+  }
+  #portrait-tip button { padding: 2px 7px; font-size: 10px; min-height: 22px; border-color: rgba(148,163,184,0.45); color: #cbd5e1; }
+  @media (max-width: 540px) and (orientation: portrait) {
+    #portrait-tip:not(.dismissed) { display: flex; }
+  }
+  @media (max-width: 768px) {
+    .guide-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -323,12 +378,13 @@
   <div id="banner">3</div>
   <div id="victory-banner"><div id="victory-sub">ARENA CHAMPION</div><div id="victory-name">PLAYER 1</div></div>
   <div id="toast"></div>
+  <div id="portrait-tip"><span>Tip: Rotate to Landscape for wider 3D view</span><button id="portrait-tip-close" type="button">✕</button></div>
 
   <!-- Clean Streamlined In-Game HUD -->
   <div id="hud" class="menu-mode">
     <div class="top-bar">
       <div class="hud-card">
-        <div class="hud-brand">GRID CHASE: OBSIDIAN <span id="net-pill">ONLINE WS</span><span id="grind-badge" class="badge">SLIPSTREAM</span></div>
+        <div class="hud-brand">GRID CHASE: OBSIDIAN <span id="net-pill">ONLINE WS</span><span id="grind-badge" class="badge">SLIPSTREAM</span><span id="buff-badge">PHASE</span><span id="storm-badge">STORM</span></div>
         <div class="hud-stats">
           <span>SCORE <strong id="score">0</strong></span>
           <span>TAKEDOWNS <strong id="takedowns">0</strong></span>
@@ -395,6 +451,13 @@
       <div class="username-bar">
         <label for="callsign-input">Username</label>
         <input id="callsign-input" type="text" maxlength="50" placeholder="Enter username (max 50 chars)" autocomplete="off" />
+        <span id="career-badge" class="career-pill">ROOKIE</span>
+      </div>
+      <div class="career-strip" id="career-strip">
+        <span>WINS <strong id="c-wins">0</strong></span>
+        <span>STREAK <strong id="c-streak">0</strong> (BEST <strong id="c-best-streak">0</strong>)</span>
+        <span>TAKEDOWNS <strong id="c-kills">0</strong></span>
+        <span>TOP SPEED <strong id="c-topspd">0</strong> km/h</span>
       </div>
 
       <div class="tabs" id="menu-tabs">
@@ -402,11 +465,12 @@
         <button class="tab-btn" data-tab="online">Online PvP</button>
         <button class="tab-btn" data-tab="garage">Cycle Garage</button>
         <button class="tab-btn" data-tab="graphics">Display &amp; Cam</button>
+        <button class="tab-btn" data-tab="guide">How to Play</button>
       </div>
 
       <div class="tab-panel active" id="tab-play">
         <div class="cfg-item" style="margin-bottom:10px;">
-          <label for="mode-select">Game Mode</label>
+          <label for="mode-select">Players / Lobby Type</label>
           <select id="mode-select">
             <option value="solo">Solo vs. AI (4 Cycles)</option>
             <option value="split_1v1">2-Player Local Split-Screen (1v1 Duel)</option>
@@ -414,6 +478,23 @@
           </select>
         </div>
         <div class="cfg-grid">
+          <div class="cfg-item">
+            <label for="rules-select">Combat Rules Mode</label>
+            <select id="rules-select">
+              <option value="classic">Classic Pure (Standard)</option>
+              <option value="powerups">Power-Up Chaos (Orbs)</option>
+              <option value="storm">Sudden Death Storm (Shrinking)</option>
+              <option value="blitz">Hyper Blitz (Orbs + Storm)</option>
+            </select>
+          </div>
+          <div class="cfg-item">
+            <label for="theme-select">Arena Theme</label>
+            <select id="theme-select">
+              <option value="obsidian">Obsidian Storm (Cyan/Gold)</option>
+              <option value="crimson">Crimson Reactor (Red/Amber)</option>
+              <option value="arctic">Arctic Grid (Ice/White)</option>
+            </select>
+          </div>
           <div class="cfg-item">
             <label for="arena-select">Arena Sector</label>
             <select id="arena-select">
@@ -488,6 +569,13 @@
             <button id="online-start-btn" class="primary-btn" style="padding:8px 18px;font-size:11px;">LAUNCH ONLINE MATCH</button>
             <button id="ready-btn" style="display:none;background:#10b981;color:#020612;border:none;">READY ✓</button>
             <button id="net-disconnect-btn" style="border-color:#f43f5e;color:#fda4af;">Disconnect</button>
+          </div>
+          <div class="emote-row" id="emote-row">
+            <span style="font-size:9.5px;font-weight:800;color:#94a3b8;letter-spacing:0.1em;text-transform:uppercase;">Quick Emote:</span>
+            <button type="button" class="emote-btn" data-emote="glhf">GLHF</button>
+            <button type="button" class="emote-btn" data-emote="nice">NICE ONE</button>
+            <button type="button" class="emote-btn" data-emote="rematch">REMATCH!</button>
+            <button type="button" class="emote-btn" data-emote="gg">GG</button>
           </div>
         </div>
         <div class="net-box">
@@ -576,6 +664,45 @@
         </div>
       </div>
 
+      <div class="tab-panel" id="tab-guide">
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h4>PC / Keyboard Controls</h4>
+            <ul>
+              <li><strong>Turn:</strong> A / D (or Z / X) — 2P uses ← / →</li>
+              <li><strong>Nitro / Brake:</strong> Space / S — 2P uses ↑ / ↓</li>
+              <li><strong>Camera &amp; Audio:</strong> C / V cycles view, P pauses, M mutes</li>
+              <li><strong>Spectate:</strong> Tab switches live camera when eliminated</li>
+            </ul>
+          </div>
+          <div class="guide-card">
+            <h4>Phone / Touch Controls</h4>
+            <ul>
+              <li><strong>Steer:</strong> Tap bottom-left / bottom-right pads OR swipe left/right anywhere on the arena</li>
+              <li><strong>Nitro &amp; Brake:</strong> Tap once to toggle ON/OFF — both thumbs stay free to steer</li>
+              <li><strong>Best View:</strong> Rotate phone to Landscape + tap Fullscreen</li>
+            </ul>
+          </div>
+          <div class="guide-card">
+            <h4>Core Grid Mechanics</h4>
+            <ul>
+              <li><strong>Wall-Grinding:</strong> Hug light walls closely for slipstream speed &amp; rapid Nitro recharge</li>
+              <li><strong>Wall Rubber:</strong> Brief cushion before impact—turn away fast to earn a +250 Clutch Escape</li>
+              <li><strong>Energy Cores:</strong> Cyan rings refill 100% Nitro &amp; Rubber (+300 pts)</li>
+            </ul>
+          </div>
+          <div class="guide-card">
+            <h4>Modes: Power-Ups &amp; Storm</h4>
+            <ul>
+              <li><strong style="color:#e879f9;">Phase Shield:</strong> Pass through 1 light wall safely (4s)</li>
+              <li><strong style="color:#22d3ee;">EMP Pulse:</strong> Slows nearby rivals by 40% for 2.6s</li>
+              <li><strong style="color:#facc15;">Overdrive:</strong> +30% speed burst &amp; infinite Nitro (3.5s)</li>
+              <li><strong style="color:#f43f5e;">Sudden Death Storm:</strong> Walls shrink inward after 32s</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       <div class="cta-row">
         <button class="primary-btn" id="start-btn">LAUNCH CYCLE</button>
         <button class="secondary-btn" id="resume-btn" style="display:none;">RESUME MATCH</button>
@@ -599,8 +726,16 @@
   let directorsCutGroup = null;
   let cycles = [], wallMeshes = [], dissolvingWalls = [], pillarMeshes = [], pillars = [], shards = [], sparks = [], rings = [];
   let activeDisc = null, discSpawnTimer = 5.0;
+  let activePowerUp = null, powerUpSpawnTimer = 6.5;
+  let combatRules = 'classic', arenaTheme = 'obsidian';
+  let arenaHalf = HALF, stormActive = false, stormWarned = false, stormWallGroup = null;
+  const STORM_START_SEC = 32, STORM_MIN_HALF = 26, STORM_SHRINK_RATE = 1.85;
+  const EMOTE_MAP = { glhf: 'GLHF!', nice: 'NICE ONE!', rematch: 'REMATCH!', gg: 'GG!' };
+  let lastLocalEmote = 0;
+  let sceneAmbientLight = null, sceneDirLight = null, sceneFloorMat = null, sceneWallMat = null, sceneRailGoldMat = null, sceneRailCyanMat = null;
   let running = false, paused = false, attractMode = true, countdown = 0, viewportHidden = false, contextLost = false;
   let score = 0, wins = 0, bestScore = 0, takedowns = 0, clutches = 0, discsGrabbed = 0, peakKmh = 0, matchTime = 0;
+  let career = { wins: 0, matches: 0, streak: 0, bestStreak: 0, totalKills: 0, topSpeed: 0 };
   const isMobileViewport = () => window.matchMedia('(max-width: 768px)').matches || (navigator.maxTouchPoints > 0 && window.innerWidth <= 900);
   function haptic(pat) { if (navigator.vibrate) { try { navigator.vibrate(pat); } catch (e) {} } }
   let muted = false, musicOn = true, gfxMode = isMobileViewport() ? 'high' : 'ultra', discsEnabled = true;
@@ -643,7 +778,14 @@
     ribbonShader: true,
     cycleDetail: "ultra_5th_gen"
   };
-  let skyUniforms = { uTime: { value: 0 }, uFlash: { value: 0 } };
+  let skyUniforms = {
+    uTime: { value: 0 },
+    uFlash: { value: 0 },
+    uHorizon: { value: new THREE.Color(0.05, 0.14, 0.28) },
+    uZenith: { value: new THREE.Color(0.01, 0.03, 0.08) },
+    uCloud: { value: new THREE.Color(0.10, 0.26, 0.45) },
+    uLightning: { value: new THREE.Color(0.45, 0.78, 1.0) }
+  };
   let wallFieldUniforms = { uTime: { value: 0 }, uAlert: { value: 0 } };
   let ribbonMatCache = {};
   const SHARED_SEG_CURTAIN = new THREE.BoxGeometry(0.1, 1.95, 0.1);
@@ -723,6 +865,10 @@
       fragmentShader: `
         uniform float uTime;
         uniform float uFlash;
+        uniform vec3 uHorizon;
+        uniform vec3 uZenith;
+        uniform vec3 uCloud;
+        uniform vec3 uLightning;
         varying vec3 vWorldPos;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float noise(vec2 p) {
@@ -741,13 +887,13 @@
           float h = clamp(dir.y, 0.0, 1.0);
           vec2 uv = dir.xz / (h + 0.22) * 1.4 + vec2(uTime * 0.03, uTime * 0.015);
           float c = fbm(uv);
-          vec3 base = mix(vec3(0.05, 0.14, 0.28), vec3(0.01, 0.03, 0.08), pow(h, 0.65));
-          vec3 clouds = mix(base, vec3(0.10, 0.26, 0.45), smoothstep(0.38, 0.78, c) * (1.0 - h * 0.45));
+          vec3 base = mix(uHorizon, uZenith, pow(h, 0.65));
+          vec3 clouds = mix(base, uCloud, smoothstep(0.38, 0.78, c) * (1.0 - h * 0.45));
           // Horizon neon atmospheric glow band
           float horBand = exp(-abs(dir.y) * 9.0) * 0.45;
-          clouds += vec3(0.10, 0.26, 0.45) * horBand;
+          clouds += uCloud * horBand;
           // Periodic distant digital storm lightning
-          clouds += vec3(0.45, 0.78, 1.0) * uFlash * smoothstep(0.3, 0.85, c) * (1.0 - h * 0.3);
+          clouds += uLightning * uFlash * smoothstep(0.3, 0.85, c) * (1.0 - h * 0.3);
           gl_FragColor = vec4(clouds, 1.0);
         }
       `
@@ -1001,7 +1147,74 @@
     if (savedCol2) player2Color = parseInt(savedCol2, 16) || 0x38bdf8;
     const savedName = localStorage.getItem('gc_obsidian_callsign') || localStorage.getItem('tron_gc3d_callsign');
     if (savedName) playerName = sanitizeCallsign(savedName, 'PLAYER 1');
+    const savedRules = localStorage.getItem('gc_obsidian_rules');
+    if (['classic', 'powerups', 'storm', 'blitz'].includes(savedRules)) combatRules = savedRules;
+    const savedTheme = localStorage.getItem('gc_obsidian_theme');
+    if (['obsidian', 'crimson', 'arctic'].includes(savedTheme)) arenaTheme = savedTheme;
+    const rawCareer = localStorage.getItem('gc_obsidian_career');
+    if (rawCareer) {
+      const parsed = JSON.parse(rawCareer);
+      if (parsed && typeof parsed === 'object') {
+        career.wins = Math.max(wins, parseInt(parsed.wins, 10) || 0);
+        career.matches = parseInt(parsed.matches, 10) || 0;
+        career.streak = parseInt(parsed.streak, 10) || 0;
+        career.bestStreak = parseInt(parsed.bestStreak, 10) || 0;
+        career.totalKills = parseInt(parsed.totalKills, 10) || 0;
+        career.topSpeed = parseInt(parsed.topSpeed, 10) || 0;
+      }
+    } else {
+      career.wins = wins;
+    }
   } catch (e) {}
+
+  function getCareerRank(w) {
+    if (w >= 50) return 'OBSIDIAN LEGEND';
+    if (w >= 25) return 'VANGUARD';
+    if (w >= 10) return 'CYBER ACE';
+    if (w >= 3) return 'GRID RUNNER';
+    return 'ROOKIE';
+  }
+  function saveCareerStats() {
+    try { localStorage.setItem('gc_obsidian_career', JSON.stringify(career)); } catch (e) {}
+  }
+  function updateCareerUI() {
+    const badge = document.getElementById('career-badge');
+    if (badge) {
+      const rank = getCareerRank(career.wins);
+      badge.textContent = career.streak >= 2 ? `${rank} • ${career.streak} STREAK` : rank;
+    }
+    const cw = document.getElementById('c-wins'); if (cw) cw.textContent = career.wins;
+    const cs = document.getElementById('c-streak'); if (cs) cs.textContent = career.streak;
+    const cb = document.getElementById('c-best-streak'); if (cb) cb.textContent = career.bestStreak;
+    const ck = document.getElementById('c-kills'); if (ck) ck.textContent = career.totalKills;
+    const ct = document.getElementById('c-topspd'); if (ct) ct.textContent = career.topSpeed;
+  }
+  function recordMatchCareer(won, kills, topSpd) {
+    career.matches++;
+    if (won) {
+      career.wins++;
+      career.streak++;
+      if (career.streak > career.bestStreak) career.bestStreak = career.streak;
+    } else {
+      career.streak = 0;
+    }
+    career.totalKills += Math.max(0, kills || 0);
+    if ((topSpd || 0) > career.topSpeed) career.topSpeed = Math.round(topSpd);
+    saveCareerStats();
+    updateCareerUI();
+  }
+  function playLobbyChime(kind) {
+    if (muted || !audioCtx) return;
+    if (kind === 'join') {
+      playTone(523.25, 0.1, 'triangle', 0.08, 659.25);
+      setTimeout(() => playTone(783.99, 0.14, 'triangle', 0.08), 90);
+    } else if (kind === 'ready') {
+      playTone(659.25, 0.09, 'sine', 0.08, 880);
+      setTimeout(() => playTone(1046.5, 0.15, 'sine', 0.09), 80);
+    } else if (kind === 'emote') {
+      playTone(587.33, 0.07, 'triangle', 0.06, 740);
+    }
+  }
 
   // Procedural Dark-Synth + Arcade SFX
   let audioCtx = null, engOsc1 = null, engOsc2 = null, engFilter = null, engGain = null, grindGain = null, sparkGain = null;
@@ -1711,25 +1924,24 @@
     renderer.toneMappingExposure = 1.18;
     container.insertBefore(renderer.domElement, fxCanvas);
 
-    scene.add(new THREE.AmbientLight(0x1e3a5f, 1.45));
-    const dirLight = new THREE.DirectionalLight(0x7dd3fc, 1.35);
-    dirLight.position.set(40, 90, 30);
-    scene.add(dirLight);
+    sceneAmbientLight = new THREE.AmbientLight(0x1e3a5f, 1.45);
+    scene.add(sceneAmbientLight);
+    sceneDirLight = new THREE.DirectionalLight(0x7dd3fc, 1.35);
+    sceneDirLight.position.set(40, 90, 30);
+    scene.add(sceneDirLight);
 
     flashLight = new THREE.PointLight(0xffffff, 0, 95);
     flashLight.position.set(0, 8, 0);
     scene.add(flashLight);
 
     const gridTex = createGridTextures();
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(ARENA, ARENA),
-      new THREE.MeshStandardMaterial({
-        color: 0x030712, map: gridTex, roughnessMap: createWetRoughnessTexture(), bumpMap: createWetBumpTexture(), bumpScale: 0.09,
-        emissive: 0x0c2448, emissiveMap: gridTex, emissiveIntensity: 1.35,
-        metalness: 0.92, roughness: 0.15,
-        transparent: true, opacity: 0.84
-      })
-    );
+    sceneFloorMat = new THREE.MeshStandardMaterial({
+      color: 0x030712, map: gridTex, roughnessMap: createWetRoughnessTexture(), bumpMap: createWetBumpTexture(), bumpScale: 0.09,
+      emissive: 0x0c2448, emissiveMap: gridTex, emissiveIntensity: 1.35,
+      metalness: 0.92, roughness: 0.15,
+      transparent: true, opacity: 0.84
+    });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(ARENA, ARENA), sceneFloorMat);
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
 
@@ -1740,15 +1952,18 @@
     // Trial 1-3 Upgraded Arena Perimeter Fortress Walls: PBR Armor + 3D Crash Curb + Pilasters + GLSL Containment Field
     const perimTex = createPerimeterTexture();
     const perimBump = createPerimeterBumpTexture();
-    const wallMat = new THREE.MeshStandardMaterial({
+    sceneWallMat = new THREE.MeshStandardMaterial({
       color: 0x091428, map: perimTex, bumpMap: perimBump, bumpScale: 0.25,
       emissive: 0x1e40af, emissiveMap: perimTex, emissiveIntensity: 0.72,
       metalness: 0.88, roughness: 0.22
     });
+    const wallMat = sceneWallMat;
     const curbMat = new THREE.MeshStandardMaterial({ color: 0x050914, metalness: 0.92, roughness: 0.18 });
     const pilasterMat = new THREE.MeshStandardMaterial({ color: 0x070e1e, metalness: 0.9, roughness: 0.2 });
-    const railGold = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-    const railCyan = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    sceneRailGoldMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    sceneRailCyanMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const railGold = sceneRailGoldMat;
+    const railCyan = sceneRailCyanMat;
     const fieldMat = createContainmentFieldMaterial();
     const h = 17;
 
@@ -1843,6 +2058,171 @@
     });
   }
 
+  const ARENA_THEMES = {
+    obsidian: {
+      bg: 0x02040a, fog: 0x020610, amb: 0x1e3a5f, dir: 0x7dd3fc,
+      floorCol: 0x030712, floorEm: 0x0c2448, wallEm: 0x1e40af,
+      railA: 0xfacc15, railB: 0x38bdf8, dust: 0x38bdf8,
+      skyHor: [0.05, 0.14, 0.28], skyZen: [0.01, 0.03, 0.08], skyCloud: [0.10, 0.26, 0.45], skyLight: [0.45, 0.78, 1.0]
+    },
+    crimson: {
+      bg: 0x0d0306, fog: 0x140409, amb: 0x5c1a24, dir: 0xfb923c,
+      floorCol: 0x100408, floorEm: 0x4c0d19, wallEm: 0x991b1b,
+      railA: 0xf97316, railB: 0xf43f5e, dust: 0xfb7185,
+      skyHor: [0.28, 0.06, 0.10], skyZen: [0.06, 0.01, 0.02], skyCloud: [0.42, 0.11, 0.14], skyLight: [1.0, 0.55, 0.35]
+    },
+    arctic: {
+      bg: 0x030d16, fog: 0x071a2b, amb: 0x3b6e8c, dir: 0xe0f2fe,
+      floorCol: 0x071624, floorEm: 0x164e63, wallEm: 0x0284c7,
+      railA: 0xe0f2fe, railB: 0x22d3ee, dust: 0xbae6fd,
+      skyHor: [0.12, 0.30, 0.42], skyZen: [0.02, 0.09, 0.16], skyCloud: [0.24, 0.48, 0.62], skyLight: [0.85, 0.96, 1.0]
+    }
+  };
+
+  function applyArenaTheme(themeKey) {
+    const key = ARENA_THEMES[themeKey] ? themeKey : 'obsidian';
+    arenaTheme = key;
+    const t = ARENA_THEMES[key];
+    if (scene) {
+      scene.background = new THREE.Color(t.bg);
+      if (scene.fog) scene.fog.color.setHex(t.fog);
+    }
+    if (sceneAmbientLight) sceneAmbientLight.color.setHex(t.amb);
+    if (sceneDirLight) sceneDirLight.color.setHex(t.dir);
+    if (sceneFloorMat) { sceneFloorMat.color.setHex(t.floorCol); sceneFloorMat.emissive.setHex(t.floorEm); }
+    if (sceneWallMat) sceneWallMat.emissive.setHex(t.wallEm);
+    if (sceneRailGoldMat) sceneRailGoldMat.color.setHex(t.railA);
+    if (sceneRailCyanMat) sceneRailCyanMat.color.setHex(t.railB);
+    if (dustPoints && dustPoints.material) dustPoints.material.color.setHex(t.dust);
+    skyUniforms.uHorizon.value.setRGB(t.skyHor[0], t.skyHor[1], t.skyHor[2]);
+    skyUniforms.uZenith.value.setRGB(t.skyZen[0], t.skyZen[1], t.skyZen[2]);
+    skyUniforms.uCloud.value.setRGB(t.skyCloud[0], t.skyCloud[1], t.skyCloud[2]);
+    skyUniforms.uLightning.value.setRGB(t.skyLight[0], t.skyLight[1], t.skyLight[2]);
+  }
+
+  function ensureStormWalls() {
+    if (stormWallGroup) return;
+    stormWallGroup = new THREE.Group();
+    const wallMat = new THREE.MeshBasicMaterial({
+      color: 0xf43f5e, transparent: true, opacity: 0.28,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false
+    });
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0xfb7185 });
+    const sides = [];
+    for (let i = 0; i < 4; i++) {
+      const g = new THREE.Group();
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(2, 12), wallMat);
+      pane.position.y = 6;
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(2, 0.3, 0.3), beamMat);
+      topBar.position.y = 12;
+      const botBar = new THREE.Mesh(new THREE.BoxGeometry(2, 0.35, 0.35), beamMat);
+      botBar.position.y = 0.2;
+      g.add(pane, topBar, botBar);
+      if (i >= 2) g.rotation.y = Math.PI / 2;
+      stormWallGroup.add(g);
+      sides.push(g);
+    }
+    stormWallGroup.userData.sides = sides;
+    stormWallGroup.userData.wallMat = wallMat;
+    stormWallGroup.visible = false;
+    scene.add(stormWallGroup);
+  }
+
+  function updateStormWallsVisual() {
+    if (!stormWallGroup) return;
+    const show = stormActive && arenaHalf < HALF - 0.5;
+    stormWallGroup.visible = show;
+    if (!show) return;
+    const s = stormWallGroup.userData.sides;
+    const h = arenaHalf;
+    s[0].position.set(0, 0, -h); s[0].scale.set(h, 1, 1);
+    s[1].position.set(0, 0, h);  s[1].scale.set(h, 1, 1);
+    s[2].position.set(-h, 0, 0); s[2].scale.set(h, 1, 1);
+    s[3].position.set(h, 0, 0);  s[3].scale.set(h, 1, 1);
+    stormWallGroup.userData.wallMat.opacity = 0.22 + Math.sin(performance.now() * 0.008) * 0.09;
+  }
+
+  const POWERUP_META = {
+    phase: { color: 0xe879f9, hex: '#e879f9', label: 'PHASE SHIELD' },
+    emp: { color: 0x06b6d4, hex: '#22d3ee', label: 'EMP PULSE' },
+    overdrive: { color: 0xfacc15, hex: '#facc15', label: 'OVERDRIVE' }
+  };
+  function powerUpsEnabled() { return combatRules === 'powerups' || combatRules === 'blitz'; }
+  function stormModeEnabled() { return combatRules === 'storm' || combatRules === 'blitz'; }
+
+  function removePowerUp() {
+    if (activePowerUp) { scene.remove(activePowerUp.mesh); activePowerUp = null; }
+  }
+
+  function spawnPowerUp(forcedKind, fx, fz) {
+    if (activePowerUp) return;
+    const kinds = ['phase', 'emp', 'overdrive'];
+    const kind = (forcedKind && POWERUP_META[forcedKind]) ? forcedKind : kinds[Math.floor(Math.random() * kinds.length)];
+    const meta = POWERUP_META[kind];
+    let dx = fx, dz = fz;
+    if (typeof dx !== 'number' || typeof dz !== 'number') {
+      const lim = Math.max(18, arenaHalf - 16);
+      let tries = 0;
+      while (tries < 15) {
+        dx = (Math.random() * 2 - 1) * lim;
+        dz = (Math.random() * 2 - 1) * lim;
+        let ok = true;
+        for (const pl of pillars) if (Math.hypot(dx - pl.x, dz - pl.z) < pl.r + 7) ok = false;
+        if (activeDisc && Math.hypot(dx - activeDisc.x, dz - activeDisc.z) < 12) ok = false;
+        if (ok) break;
+        tries++;
+      }
+    }
+    const g = new THREE.Group();
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(1.15, 0),
+      new THREE.MeshBasicMaterial({ color: meta.color })
+    );
+    core.position.y = 1.9;
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(1.75, 0.16, 10, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
+    );
+    halo.rotation.x = Math.PI / 2; halo.position.y = 1.9;
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.16, 1.0, 26, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color: meta.color, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+    );
+    beam.position.y = 13;
+    g.add(core, halo, beam);
+    g.position.set(dx, 0, dz);
+    scene.add(g);
+    activePowerUp = { x: dx, z: dz, kind, color: meta.color, mesh: g, core, halo };
+  }
+
+  function applyPowerUpEffect(c, kind, bx, bz, isRemoteVisualOnly) {
+    const meta = POWERUP_META[kind];
+    if (!meta) return;
+    if (kind === 'phase') {
+      if (!isRemoteVisualOnly && c) { c.phaseTimer = 4.0; c.phaseGrace = 0; }
+      playTone(587.33, 0.14, 'sine', 0.1, 1174.66);
+    } else if (kind === 'emp') {
+      const empRing = new THREE.Mesh(
+        new THREE.RingGeometry(1.2, 2.6, 36),
+        new THREE.MeshBasicMaterial({ color: 0x06b6d4, side: THREE.DoubleSide, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      empRing.rotation.x = -Math.PI / 2; empRing.position.set(bx, 0.35, bz);
+      scene.add(empRing); rings.push({ mesh: empRing, scale: 1.5, life: 1.15 });
+      if (!isRemoteVisualOnly && c) {
+        cycles.forEach(o => {
+          if (o !== c && o.alive && Math.hypot(o.x - c.x, o.z - c.z) < 52) {
+            o.empTimer = 2.6;
+            for (let k = 0; k < 5; k++) spawnSpark(o.x, o.z, 0x06b6d4);
+          }
+        });
+      }
+      playTone(220, 0.32, 'sawtooth', 0.12, 85);
+    } else if (kind === 'overdrive') {
+      if (!isRemoteVisualOnly && c) { c.overdriveTimer = 3.5; c.nitro = 100; }
+      playTone(440, 0.18, 'triangle', 0.11, 880);
+    }
+  }
+
   function removeDisc() {
     if (activeDisc) { scene.remove(activeDisc.mesh); activeDisc = null; }
   }
@@ -1881,6 +2261,11 @@
     clearCelebration();
     cycles.forEach(c => { if (c.mesh) scene.remove(c.mesh); }); cycles = [];
     removeDisc();
+    removePowerUp();
+    arenaHalf = HALF; stormActive = false; stormWarned = false;
+    updateStormWallsVisual();
+    const sb = document.getElementById('storm-badge'); if (sb) sb.classList.remove('on');
+    const bb = document.getElementById('buff-badge'); if (bb) bb.classList.remove('on');
   }
 
   function createCycle(id, isPlayer, x, z, dirIdx, colorHex, playerNum) {
@@ -1891,6 +2276,7 @@
       id, isPlayer, playerNum: playerNum || (isPlayer ? 1 : 0), x, z, dir: dirIdx, color: colorHex,
       alive: true, speed: 36, baseSpeed: 36,
       nitro: 100, rubber: 3.2, maxRubber: 3.2, grinding: false, burningRubber: false,
+      phaseTimer: 0, phaseGrace: 0, empTimer: 0, overdriveTimer: 0,
       distSinceTurn: 10, bankAngle: 0,
       segments: [], turnQueue: [], aiCooldown: 0, mesh
     };
@@ -2088,6 +2474,8 @@
   function renderLobbyRoster() {
     const box = document.getElementById('lobby-roster');
     if (!box) return;
+    const emRow = document.getElementById('emote-row');
+    if (emRow) emRow.classList.toggle('on', netRole !== 'none');
     if (netRole === 'none') { box.style.display = 'none'; return; }
     box.style.display = 'grid';
     const maxS = maxOnlineSlots();
@@ -2277,6 +2665,7 @@
           netSendTo(conn, { t: 'welcome', slot: freeIdx, name: lobbySlots[freeIdx].name });
           renderLobbyRoster();
           broadcastRoster();
+          playLobbyChime('join');
           setNetStatus('Player ' + (freeIdx + 1) + ' connected! Waiting for all players to click READY UP...', 'ok');
         } else if (env.t === 'peer_msg' && env.from) {
           const entry = hostPeerMap.get(String(env.from));
@@ -2439,7 +2828,9 @@
       }
       renderLobbyRoster(); broadcastRoster();
     } else if (msg.t === 'ready') {
+      const wasReady = lobbySlots[slotIdx].ready;
       lobbySlots[slotIdx].ready = !!msg.val;
+      if (lobbySlots[slotIdx].ready && !wasReady) playLobbyChime('ready');
       renderLobbyRoster(); broadcastRoster();
       if (allOnlineGuestsReady()) {
         setNetStatus('All players READY! Click LAUNCH ONLINE MATCH to start.', 'ok');
@@ -2467,6 +2858,15 @@
       lobbySlots[slotIdx].lastRematch = nowMs;
       showCallout(`${lobbySlots[slotIdx].name} REQUESTS REMATCH!`, true);
       addFeed(`${lobbySlots[slotIdx].name} REQUESTED REMATCH`, lobbySlots[slotIdx].color);
+    } else if (msg.t === 'emote' && typeof msg.id === 'string' && EMOTE_MAP[msg.id]) {
+      const nowMs = performance.now();
+      if (lobbySlots[slotIdx].lastEmote && nowMs - lobbySlots[slotIdx].lastEmote < 2000) return;
+      lobbySlots[slotIdx].lastEmote = nowMs;
+      const txt = `${lobbySlots[slotIdx].name}: ${EMOTE_MAP[msg.id]}`;
+      addFeed(txt, lobbySlots[slotIdx].color);
+      showToast(txt);
+      playLobbyChime('emote');
+      netBroadcast({ t: 'emote', id: msg.id, from: lobbySlots[slotIdx].name, color: lobbySlots[slotIdx].color });
     }
   }
 
@@ -2504,9 +2904,13 @@
       const validModes = ['online_1v1', 'online_4p'];
       const validArenas = ['open', 'pillars', 'reactor'];
       const validTrails = ['forever', 'long', 'short'];
+      const validRules = ['classic', 'powerups', 'storm', 'blitz'];
+      const validThemes = ['obsidian', 'crimson', 'arctic'];
       gameMode = validModes.includes(msg.mode) ? msg.mode : 'online_4p';
       arenaMode = validArenas.includes(msg.arena) ? msg.arena : 'open';
       trailMode = validTrails.includes(msg.trail) ? msg.trail : 'forever';
+      combatRules = validRules.includes(msg.rules) ? msg.rules : 'classic';
+      if (validThemes.includes(msg.theme)) applyArenaTheme(msg.theme);
       speedMult = (typeof msg.speed === 'number' && Number.isFinite(msg.speed)) ? Math.max(0.5, Math.min(2.5, msg.speed)) : 1;
       seriesTarget = (typeof msg.series === 'number' && Number.isFinite(msg.series)) ? Math.max(1, Math.min(9, Math.round(msg.series))) : 1;
       attractMode = false; specIdx = -1; roundKills = 0;
@@ -2553,13 +2957,31 @@
       }
       c.x = nx; c.z = nz; c.dir = nd;
       c.bankAngle = nDelta * 0.46;
-      if (c.slotIdx === mySlot) { camBank = msg.delta * 0.09; playTone(msg.delta > 0 ? 640 : 520, 0.04, 'triangle', 0.07); }
+      if (gfxMode !== 'clean') { for (let k = 0; k < 5; k++) spawnSpark(c.x, c.z, c.color); }
+      if (c.slotIdx === mySlot) { camBank = nDelta * 0.09; playTone(nDelta > 0 ? 640 : 520, 0.04, 'triangle', 0.07); }
       startSegment(c);
       trimTrail(c);
     } else if (msg.t === 'disc_grab') {
       removeDisc();
       if (msg.slotIdx === mySlot) { discsGrabbed++; haptic(25); showCallout('ENERGY CORE +300 • FULL NITRO', false); }
       playTone(660, 0.16, 'triangle', 0.09, 1320);
+    } else if (msg.t === 'pu_grab' && typeof msg.kind === 'string' && POWERUP_META[msg.kind]) {
+      removePowerUp();
+      const meta = POWERUP_META[msg.kind];
+      const px = (typeof msg.x === 'number' && Number.isFinite(msg.x)) ? msg.x : 0;
+      const pz = (typeof msg.z === 'number' && Number.isFinite(msg.z)) ? msg.z : 0;
+      applyPowerUpEffect(null, msg.kind, px, pz, true);
+      const who = sanitizeCallsign(msg.by, 'RIDER');
+      if (msg.slotIdx === mySlot) { haptic(30); showCallout(`${meta.label} ACTIVATED!`, true); }
+      else { showCallout(`${who}: ${meta.label}!`, false); }
+      addFeed(`${who} GRABBED ${meta.label}`, meta.color);
+    } else if (msg.t === 'emote' && typeof msg.id === 'string' && EMOTE_MAP[msg.id]) {
+      const from = sanitizeCallsign(msg.from, 'PLAYER');
+      const col = sanitizeColor(msg.color, 0x38bdf8);
+      const txt = `${from}: ${EMOTE_MAP[msg.id]}`;
+      addFeed(txt, col);
+      showToast(txt);
+      playLobbyChime('emote');
     } else if ((msg.t === 'shatter' || msg.t === 'derez') && cycles[msg.idx]) {
       const c = cycles[msg.idx];
       c.alive = false; c.mesh.visible = false;
@@ -2607,6 +3029,29 @@
           activeDisc.x = dx; activeDisc.z = dz; activeDisc.mesh.position.set(dx, 0, dz);
         }
       } else if (!msg.disc && activeDisc) { removeDisc(); }
+      if (Array.isArray(msg.pu) && Number.isFinite(msg.pu[0]) && Number.isFinite(msg.pu[1]) && POWERUP_META[msg.pu[2]]) {
+        const px = Math.max(-HALF, Math.min(HALF, msg.pu[0]));
+        const pz = Math.max(-HALF, Math.min(HALF, msg.pu[1]));
+        if (!activePowerUp || activePowerUp.kind !== msg.pu[2]) {
+          removePowerUp();
+          spawnPowerUp(msg.pu[2], px, pz);
+        } else {
+          activePowerUp.x = px; activePowerUp.z = pz; activePowerUp.mesh.position.set(px, 0, pz);
+        }
+      } else if (!msg.pu && activePowerUp) { removePowerUp(); }
+      if (typeof msg.ah === 'number' && Number.isFinite(msg.ah)) {
+        const clampedAh = Math.max(STORM_MIN_HALF, Math.min(HALF, msg.ah));
+        if (clampedAh < HALF - 0.5 && !stormActive) {
+          stormActive = true;
+          ensureStormWalls();
+          showCallout('STORM CLOSING IN!', true);
+          playTone(180, 0.3, 'sawtooth', 0.1, 110);
+        }
+        arenaHalf = clampedAh;
+        updateStormWallsVisual();
+        const sb = document.getElementById('storm-badge');
+        if (sb) { sb.classList.toggle('on', stormActive); sb.textContent = `STORM ${Math.round(arenaHalf)}m`; }
+      }
       if (Array.isArray(msg.c)) {
         msg.c.slice(0, cycles.length).forEach((st, i) => {
           const c = cycles[i]; if (!c || !Array.isArray(st) || st.length < 7) return;
@@ -2638,7 +3083,10 @@
       const me = cycles.find(c => c.slotIdx === mySlot);
       const winIdx = (typeof msg.winnerIdx === 'number' && cycles[msg.winnerIdx]) ? msg.winnerIdx : -1;
       const cleanWinText = String(msg.winnerText || 'ARENA CHAMPION').replace(/[<>]/g, '').slice(0, 80);
-      startWinnerCelebration(winIdx, cleanWinText, !!(me && me.alive));
+      const guestWon = !!(me && me.alive);
+      if (guestWon) { wins++; try { localStorage.setItem('gc_obsidian_wins', String(wins)); } catch (e) {} }
+      recordMatchCareer(guestWon, takedowns, peakKmh);
+      startWinnerCelebration(winIdx, cleanWinText, guestWon);
     } else if (msg.t === 'end') {
       if (celebrating) return;
       running = false; postMatchLockout = 0.8;
@@ -2706,8 +3154,10 @@
     slowMo = 0; shake = 0; paused = false; camBank = 0; wasBurning = false; calloutTimer = 0; bannerTimer = 0; document.getElementById('banner').classList.remove('show', 'danger');
     boostHeld = false; brakeHeld = false; boostHeld2 = false; brakeHeld2 = false; syncTouchToggleUI();
     discSpawnTimer = 5.5;
+    powerUpSpawnTimer = 6.0;
+    ensureStormWalls();
     document.getElementById('pause-btn').textContent = 'Pause (P)';
-    document.getElementById('killfeed').innerHTML = '';
+    document.getElementById('killfeed').replaceChildren();
     document.getElementById('callout').classList.remove('show');
     document.getElementById('hud').classList.remove('menu-mode');
 
@@ -2784,6 +3234,7 @@
     if (isOnlineGame() && netRole === 'host') {
       netBroadcast({
         t: 'start', mode: gameMode, arena: arenaMode, trail: trailMode, speed: speedMult, series: seriesTarget,
+        rules: combatRules, theme: arenaTheme,
         colors: cycles.map(c => c.color), ids: cycles.map(c => c.id),
         slots: cycles.map(c => c.slotIdx),
         spawns: cycles.map(c => [c.x, c.z, c.dir])
@@ -2800,13 +3251,14 @@
     c.dir = (c.dir + delta + 4) % 4;
     c.distSinceTurn = 0;
     c.bankAngle = delta * 0.46;
-    // 90° Corner Plasma Seam Flash!
+    // 90° Corner Plasma Seam Flash + Tire/Turn Spark Burst!
     if (gfxMode !== 'clean') {
       const flashPost = new THREE.Mesh(SHARED_SEG_CURTAIN, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
       flashPost.scale.set(4.5, 1.35, 4.5);
       flashPost.position.set(c.x, 1.1, c.z);
       scene.add(flashPost);
       dissolvingWalls.push({ mesh: flashPost, life: 0.22 });
+      for (let k = 0; k < 6; k++) spawnSpark(c.x, c.z, k % 2 === 0 ? c.color : 0xffffff);
     }
     startSegment(c);
     if (c.isPlayer && !attractMode) {
@@ -2836,10 +3288,10 @@
   function rayClearance(x, z, dirIdx, selfCycle) {
     const d = DIRS[dirIdx];
     let best = ARENA;
-    if (d.x > 0) best = Math.min(best, HALF - x);
-    if (d.x < 0) best = Math.min(best, x + HALF);
-    if (d.z > 0) best = Math.min(best, HALF - z);
-    if (d.z < 0) best = Math.min(best, z + HALF);
+    if (d.x > 0) best = Math.min(best, arenaHalf - x);
+    if (d.x < 0) best = Math.min(best, x + arenaHalf);
+    if (d.z > 0) best = Math.min(best, arenaHalf - z);
+    if (d.z < 0) best = Math.min(best, z + arenaHalf);
     for (const pl of pillars) {
       const dx = pl.x - x, dz = pl.z - z;
       const proj = dx * d.x + dz * d.z;
@@ -2946,7 +3398,7 @@
   // C1: Keep Chase & Iso cameras strictly inside the arena walls so perimeter fortress & stadium ribs NEVER block view!
   function positionChaseCamera(cam, targetVec, bike, mode, bank, snapAlpha, rawDt, sx, sy) {
     const d = DIRS[bike.dir];
-    const desiredFov = 62 + Math.max(0, (bike.speed - 36) * 0.48);
+    const desiredFov = Math.min(76, 62 + Math.max(0, (bike.speed - 36) * 0.52) + (bike.overdriveTimer > 0 ? 4.5 : 0));
     cam.fov += (desiredFov - cam.fov) * Math.min(1, rawDt * 8);
     cam.updateProjectionMatrix();
 
@@ -3064,6 +3516,13 @@
     }
     if (flashLight && flashLight.intensity > 0) flashLight.intensity = Math.max(0, flashLight.intensity - rawDt * 18);
     if (activeDisc) { activeDisc.ring.rotation.z += rawDt * 3.5; activeDisc.ring.position.y = 1.6 + Math.sin(now * 8) * 0.25; }
+    if (activePowerUp) {
+      activePowerUp.core.rotation.y += rawDt * 2.8;
+      activePowerUp.core.rotation.x += rawDt * 1.4;
+      activePowerUp.core.position.y = 1.9 + Math.sin(now * 10) * 0.3;
+      activePowerUp.halo.rotation.z -= rawDt * 3.2;
+      activePowerUp.halo.position.y = activePowerUp.core.position.y;
+    }
     // Keep online Ping/Pong heartbeat running even while paused so Guests don't time out
     if (isOnlineGame() && netRole !== 'none') {
       pingAcc += rawDt;
@@ -3194,6 +3653,26 @@
         discSpawnTimer -= dt;
         if (discSpawnTimer <= 0) spawnIdentityDisc();
       }
+      if (!(isOnlineGame() && netRole === 'guest') && powerUpsEnabled() && !activePowerUp) {
+        powerUpSpawnTimer -= dt;
+        if (powerUpSpawnTimer <= 0) spawnPowerUp();
+      }
+      if (!(isOnlineGame() && netRole === 'guest') && stormModeEnabled() && matchTime >= STORM_START_SEC) {
+        if (!stormActive) {
+          stormActive = true;
+          ensureStormWalls();
+          if (!stormWarned) {
+            stormWarned = true;
+            showCallout('STORM CLOSING IN! MOVE TO CENTER!', true);
+            addFeed('SUDDEN DEATH STORM ACTIVATED', 0xf43f5e);
+            playTone(180, 0.34, 'sawtooth', 0.12, 110);
+          }
+        }
+        arenaHalf = Math.max(STORM_MIN_HALF, arenaHalf - STORM_SHRINK_RATE * dt);
+        updateStormWallsVisual();
+        const sb = document.getElementById('storm-badge');
+        if (sb) { sb.classList.add('on'); sb.textContent = `STORM ${Math.round(arenaHalf)}m`; }
+      }
     }
 
 
@@ -3257,15 +3736,20 @@
       c.grinding = nearWall;
       if (nearWall && Math.random() < 0.5) spawnSpark(c.x, c.z, 0x38bdf8);
 
+      if (c.phaseTimer > 0) c.phaseTimer = Math.max(0, c.phaseTimer - dt);
+      if (c.phaseGrace > 0) c.phaseGrace = Math.max(0, c.phaseGrace - dt);
+      if (c.empTimer > 0) c.empTimer = Math.max(0, c.empTimer - dt);
+      if (c.overdriveTimer > 0) c.overdriveTimer = Math.max(0, c.overdriveTimer - dt);
+
       // Skill-based Nitro energy: P1 uses Space/Shift, P2 uses Up/Enter + Down
       const cBoost = (isOnlineGame() && c.slotIdx > 0) ? lobbySlots[c.slotIdx].boost : (c.playerNum === 2 ? boostHeld2 : boostHeld);
       const cBrake = (isOnlineGame() && c.slotIdx > 0) ? lobbySlots[c.slotIdx].brake : (c.playerNum === 2 ? brakeHeld2 : brakeHeld);
-      const usingNitro = c.isPlayer && !attractMode && cBoost && c.nitro > 2;
-      if (usingNitro) {
-        c.nitro = Math.max(0, c.nitro - dt * 36);
-        if (gfxMode !== 'clean' && Math.random() < 0.75) {
+      const usingNitro = c.isPlayer && !attractMode && cBoost && (c.nitro > 2 || c.overdriveTimer > 0);
+      if (usingNitro || c.overdriveTimer > 0) {
+        if (c.overdriveTimer <= 0) c.nitro = Math.max(0, c.nitro - dt * 36);
+        if (gfxMode !== 'clean' && Math.random() < (c.overdriveTimer > 0 ? 0.92 : 0.78)) {
           const bd = DIRS[c.dir];
-          spawnSpark(c.x - bd.x * 1.8, c.z - bd.z * 1.8, c.color);
+          spawnSpark(c.x - bd.x * 1.8, c.z - bd.z * 1.8, c.overdriveTimer > 0 ? 0xfacc15 : c.color);
         }
       }
       else c.nitro = Math.min(100, c.nitro + dt * (nearWall ? 28 : 9));
@@ -3273,7 +3757,9 @@
       let targetSpeed = c.baseSpeed;
       if (usingNitro) targetSpeed = 59;
       else if (c.isPlayer && !attractMode && cBrake) targetSpeed = 20;
+      if (c.overdriveTimer > 0) targetSpeed = Math.max(targetSpeed, 64) * 1.15;
       if (nearWall) targetSpeed += 14;
+      if (c.empTimer > 0) targetSpeed *= 0.60;
       targetSpeed *= speedMult;
       c.speed += (targetSpeed - c.speed) * Math.min(1, dt * 11);
 
@@ -3295,8 +3781,26 @@
         if (isOnlineGame() && netRole === 'host') netBroadcast({ t: 'disc_grab', slotIdx: c.slotIdx });
       }
 
-      // Collision + Takedown owner tracking
-      let hit = Math.abs(nextX) >= HALF - 0.8 || Math.abs(nextZ) >= HALF - 0.8;
+      // Power-Up Orb pickup check
+      if (activePowerUp && Math.hypot(nextX - activePowerUp.x, nextZ - activePowerUp.z) < 3.6) {
+        const grabbedKind = activePowerUp.kind;
+        const gx = activePowerUp.x, gz = activePowerUp.z;
+        const meta = POWERUP_META[grabbedKind];
+        removePowerUp();
+        powerUpSpawnTimer = 8.0;
+        applyPowerUpEffect(c, grabbedKind, gx, gz, false);
+        if (!attractMode) {
+          if (c.isPlayer && c.playerNum === 1) score += 250;
+          if (c.playerNum === 1 || !isOnlineGame()) { haptic(30); showCallout(`${c.id}: ${meta.label}!`, true); }
+          addFeed(`${c.id} GRABBED ${meta.label}`, meta.color);
+        }
+        if (isOnlineGame() && netRole === 'host') {
+          netBroadcast({ t: 'pu_grab', slotIdx: c.slotIdx, kind: grabbedKind, x: gx, z: gz, by: c.id });
+        }
+      }
+
+      // Collision + Takedown owner tracking (uses dynamic arenaHalf for Storm mode)
+      let hit = Math.abs(nextX) >= arenaHalf - 0.8 || Math.abs(nextZ) >= arenaHalf - 0.8;
       let hitOwner = null;
       if (!hit) {
         for (const pl of pillars) {
@@ -3310,6 +3814,15 @@
             if (o === c && j >= o.segments.length - 2) continue;
             const s = o.segments[j];
             if (segmentsIntersect(c.x, c.z, nextX, nextZ, s.x1, s.z1, s.x2, s.z2, 0.6)) {
+              if (c.phaseGrace > 0) continue;
+              if (c.phaseTimer > 0) {
+                c.phaseTimer = 0;
+                c.phaseGrace = 0.35;
+                for (let k = 0; k < 8; k++) spawnSpark(c.x, c.z, 0xe879f9);
+                if (c.playerNum === 1 && !attractMode) { showCallout('PHASED THROUGH WALL!', true); haptic(28); }
+                playTone(880, 0.14, 'sine', 0.1, 1320);
+                continue;
+              }
               hit = true; hitOwner = o; break;
             }
           }
@@ -3368,7 +3881,7 @@
         c.mesh.userData.rearWheel.rotation.x -= stepDist * 1.4;
       }
       if (c.mesh.userData.jetL) {
-        const jf = usingNitro ? 2.1 : c.grinding ? 1.55 : 0.7;
+        const jf = c.overdriveTimer > 0 ? 2.65 : usingNitro ? 2.25 : c.grinding ? 1.55 : 0.7;
         c.mesh.userData.jetL.scale.set(1, jf, 1);
         c.mesh.userData.jetR.scale.set(1, jf, 1);
       }
@@ -3437,6 +3950,24 @@
     rEl.classList.toggle('danger', p.rubber < 1.1);
     document.getElementById('boost-txt').textContent = p.grinding ? 'GRIND +NITRO' : (boostHeld && p.nitro > 2) ? 'NITRO' : brakeHeld ? 'BRAKING' : 'READY';
     document.getElementById('grind-badge').classList.toggle('on', p.grinding && p.alive);
+    const buffEl = document.getElementById('buff-badge');
+    if (buffEl) {
+      if (p.alive && p.overdriveTimer > 0) {
+        buffEl.textContent = `OVERDRIVE ${p.overdriveTimer.toFixed(1)}s`;
+        buffEl.style.borderColor = '#facc15'; buffEl.style.color = '#fef08a';
+        buffEl.classList.add('on');
+      } else if (p.alive && p.phaseTimer > 0) {
+        buffEl.textContent = `PHASE SHIELD ${p.phaseTimer.toFixed(1)}s`;
+        buffEl.style.borderColor = '#e879f9'; buffEl.style.color = '#f5d0fe';
+        buffEl.classList.add('on');
+      } else if (p.alive && p.empTimer > 0) {
+        buffEl.textContent = `EMP SLOWED ${p.empTimer.toFixed(1)}s`;
+        buffEl.style.borderColor = '#06b6d4'; buffEl.style.color = '#a5f3fc';
+        buffEl.classList.add('on');
+      } else {
+        buffEl.classList.remove('on');
+      }
+    }
 
     document.getElementById('visor-hud').classList.toggle('on', camMode === 'fpv' && running && !attractMode && !paused);
     const vig = document.getElementById('vignette');
@@ -3477,8 +4008,10 @@
         netTickAcc = 0;
         netBroadcast({
           t: 'state', sc: score, cd: countdown,
-          disc: activeDisc ? [activeDisc.x, activeDisc.z] : null,
-          c: cycles.map(c => [c.x, c.z, c.dir, c.speed, c.nitro, c.rubber, c.alive ? 1 : 0, c.grinding ? 1 : 0, c.burningRubber ? 1 : 0])
+          disc: activeDisc ? [Math.round(activeDisc.x * 10) / 10, Math.round(activeDisc.z * 10) / 10] : null,
+          pu: activePowerUp ? [Math.round(activePowerUp.x * 10) / 10, Math.round(activePowerUp.z * 10) / 10, activePowerUp.kind] : null,
+          ah: stormModeEnabled() ? (Math.round(arenaHalf * 10) / 10) : HALF,
+          c: cycles.map(c => [Math.round(c.x * 10) / 10, Math.round(c.z * 10) / 10, c.dir, Math.round(c.speed * 10) / 10, Math.round(c.nitro), Math.round(c.rubber * 10) / 10, c.alive ? 1 : 0, c.grinding ? 1 : 0, c.burningRubber ? 1 : 0])
         });
       }
     }
@@ -3521,6 +4054,8 @@
           localStorage.setItem('gc_obsidian_best', String(bestScore));
           localStorage.setItem('gc_obsidian_wins', String(wins));
         } catch (e) {}
+        if (myCyc.alive) wins++;
+        recordMatchCareer(myCyc.alive, takedowns, peakKmh);
         document.getElementById('wins').textContent = wins;
         startWinnerCelebration(winIdx, splitWinnerText, myCyc.alive);
       } else {
@@ -3531,6 +4066,7 @@
           localStorage.setItem('gc_obsidian_best', String(bestScore));
           localStorage.setItem('gc_obsidian_wins', String(wins));
         } catch (e) {}
+        recordMatchCareer(myCyc.alive, takedowns, peakKmh);
         document.getElementById('wins').textContent = wins;
         const soloText = myCyc.alive ? `${myCyc.id} VICTORY` : (soloWinCyc ? `${soloWinCyc.id} WINS` : 'CYCLE SHATTERED');
         startWinnerCelebration(soloWinIdx, soloText, myCyc.alive);
@@ -3547,9 +4083,19 @@
       ctx.fillStyle = '#1e293b';
       ctx.beginPath(); ctx.arc((pl.x + HALF) * scale, (pl.z + HALF) * scale, pl.r * scale, 0, Math.PI * 2); ctx.fill();
     });
+    if (stormActive && arenaHalf < HALF - 0.5) {
+      const pad = (HALF - arenaHalf) * scale;
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(pad, pad, rc.width - pad * 2, rc.height - pad * 2);
+    }
     if (activeDisc) {
       ctx.fillStyle = '#22d3ee';
       ctx.beginPath(); ctx.arc((activeDisc.x + HALF) * scale, (activeDisc.z + HALF) * scale, 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+    if (activePowerUp && POWERUP_META[activePowerUp.kind]) {
+      ctx.fillStyle = POWERUP_META[activePowerUp.kind].hex;
+      ctx.beginPath(); ctx.arc((activePowerUp.x + HALF) * scale, (activePowerUp.z + HALF) * scale, 3.8, 0, Math.PI * 2); ctx.fill();
     }
     cycles.forEach(c => {
       ctx.strokeStyle = '#' + c.color.toString(16).padStart(6, '0');
@@ -3960,6 +4506,54 @@
       setNetStatus('Copied ' + code + ' to clipboard!', 'ok');
     });
     document.getElementById('arena-select').addEventListener('change', e => { arenaMode = e.target.value; if (attractMode) startAttractDemo(); });
+    const rulesSel = document.getElementById('rules-select');
+    if (rulesSel) {
+      rulesSel.value = combatRules;
+      rulesSel.addEventListener('change', e => {
+        combatRules = e.target.value;
+        try { localStorage.setItem('gc_obsidian_rules', combatRules); } catch (_) {}
+      });
+    }
+    const themeSel = document.getElementById('theme-select');
+    if (themeSel) {
+      themeSel.value = arenaTheme;
+      applyArenaTheme(arenaTheme);
+      themeSel.addEventListener('change', e => {
+        applyArenaTheme(e.target.value);
+        try { localStorage.setItem('gc_obsidian_theme', arenaTheme); } catch (_) {}
+      });
+    }
+    updateCareerUI();
+    const pTip = document.getElementById('portrait-tip');
+    const pTipBtn = document.getElementById('portrait-tip-close');
+    try { if (sessionStorage.getItem('gc_portrait_tip_dismissed') === '1' && pTip) pTip.classList.add('dismissed'); } catch (_) {}
+    if (pTipBtn && pTip) {
+      pTipBtn.addEventListener('click', () => {
+        pTip.classList.add('dismissed');
+        try { sessionStorage.setItem('gc_portrait_tip_dismissed', '1'); } catch (_) {}
+      });
+    }
+    document.querySelectorAll('.emote-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const eid = btn.dataset.emote;
+        if (!EMOTE_MAP[eid] || netRole === 'none') return;
+        const nowMs = performance.now();
+        if (nowMs - lastLocalEmote < 2000) { showToast('Wait 2s before sending another emote.'); return; }
+        lastLocalEmote = nowMs;
+        initAudio();
+        if (netRole === 'host') {
+          const txt = `${lobbySlots[0].name}: ${EMOTE_MAP[eid]}`;
+          addFeed(txt, lobbySlots[0].color);
+          showToast(txt);
+          playLobbyChime('emote');
+          netBroadcast({ t: 'emote', id: eid, from: lobbySlots[0].name, color: lobbySlots[0].color });
+        } else if (netRole === 'guest' && netConn) {
+          netSendTo(netConn, { t: 'emote', id: eid });
+          showToast(`Sent: ${EMOTE_MAP[eid]}`);
+          playLobbyChime('emote');
+        }
+      });
+    });
     document.getElementById('ai-select').addEventListener('change', e => { aiDiff = e.target.value; });
     document.getElementById('speed-select').addEventListener('change', e => { speedMult = parseFloat(e.target.value); });
     document.getElementById('disc-select').addEventListener('change', e => { discsEnabled = e.target.value === 'on'; if (!discsEnabled) removeDisc(); });
