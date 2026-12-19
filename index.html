@@ -490,9 +490,10 @@
           <div class="cfg-item">
             <label for="theme-select">Arena Theme</label>
             <select id="theme-select">
-              <option value="obsidian">Obsidian Storm (Cyan/Gold)</option>
-              <option value="crimson">Crimson Reactor (Red/Amber)</option>
-              <option value="arctic">Arctic Grid (Ice/White)</option>
+              <option value="obsidian">Obsidian Storm (Rain • Cyan/Gold)</option>
+              <option value="crimson">Crimson Reactor (Embers • Hex Steel)</option>
+              <option value="arctic">Arctic Grid (Snow • Aurora Ice)</option>
+              <option value="synthwave">Sunset Synthwave (Retro Sun • Neon)</option>
             </select>
           </div>
           <div class="cfg-item">
@@ -733,6 +734,8 @@
   const EMOTE_MAP = { glhf: 'GLHF!', nice: 'NICE ONE!', rematch: 'REMATCH!', gg: 'GG!' };
   let lastLocalEmote = 0;
   let sceneAmbientLight = null, sceneDirLight = null, sceneFloorMat = null, sceneWallMat = null, sceneRailGoldMat = null, sceneRailCyanMat = null;
+  let stadiumTierMat = null, stadiumStripAMat = null, stadiumStripBMat = null, stadiumRibEdgeMat = null, stadiumRayMat = null, stadiumBulbMat = null;
+  const gridTexCache = {}, perimTexCache = {};
   let running = false, paused = false, attractMode = true, countdown = 0, viewportHidden = false, contextLost = false;
   let score = 0, wins = 0, bestScore = 0, takedowns = 0, clutches = 0, discsGrabbed = 0, peakKmh = 0, matchTime = 0;
   let career = { wins: 0, matches: 0, streak: 0, bestStreak: 0, totalKills: 0, topSpeed: 0 };
@@ -781,12 +784,13 @@
   let skyUniforms = {
     uTime: { value: 0 },
     uFlash: { value: 0 },
+    uThemeMode: { value: 0.0 },
     uHorizon: { value: new THREE.Color(0.05, 0.14, 0.28) },
     uZenith: { value: new THREE.Color(0.01, 0.03, 0.08) },
     uCloud: { value: new THREE.Color(0.10, 0.26, 0.45) },
     uLightning: { value: new THREE.Color(0.45, 0.78, 1.0) }
   };
-  let wallFieldUniforms = { uTime: { value: 0 }, uAlert: { value: 0 } };
+  let wallFieldUniforms = { uTime: { value: 0 }, uAlert: { value: 0 }, uCalmColor: { value: new THREE.Color(0.18, 0.72, 1.0) } };
   let ribbonMatCache = {};
   const SHARED_SEG_CURTAIN = new THREE.BoxGeometry(0.1, 1.95, 0.1);
   const SHARED_SEG_RAIL = new THREE.BoxGeometry(0.1, 0.2, 0.1);
@@ -865,6 +869,7 @@
       fragmentShader: `
         uniform float uTime;
         uniform float uFlash;
+        uniform float uThemeMode;
         uniform vec3 uHorizon;
         uniform vec3 uZenith;
         uniform vec3 uCloud;
@@ -887,14 +892,41 @@
           float h = clamp(dir.y, 0.0, 1.0);
           vec2 uv = dir.xz / (h + 0.22) * 1.4 + vec2(uTime * 0.03, uTime * 0.015);
           float c = fbm(uv);
-          vec3 base = mix(uHorizon, uZenith, pow(h, 0.65));
-          vec3 clouds = mix(base, uCloud, smoothstep(0.38, 0.78, c) * (1.0 - h * 0.45));
-          // Horizon neon atmospheric glow band
-          float horBand = exp(-abs(dir.y) * 9.0) * 0.45;
-          clouds += uCloud * horBand;
-          // Periodic distant digital storm lightning
-          clouds += uLightning * uFlash * smoothstep(0.3, 0.85, c) * (1.0 - h * 0.3);
-          gl_FragColor = vec4(clouds, 1.0);
+          vec3 base = mix(uHorizon, uZenith, pow(h, 0.62));
+          vec3 col = mix(base, uCloud, smoothstep(0.38, 0.78, c) * (1.0 - h * 0.45));
+          float horBand = exp(-abs(dir.y) * 8.0) * 0.52;
+          col += uCloud * horBand;
+
+          if (uThemeMode < 0.5) {
+            // Obsidian Storm: distant blue-white digital lightning
+            col += uLightning * uFlash * smoothstep(0.3, 0.85, c) * (1.0 - h * 0.3);
+          } else if (uThemeMode < 1.5) {
+            // Crimson Reactor: molten furnace glow + reactor surge
+            float heat = exp(-abs(dir.y - 0.04) * 6.5) * 0.65;
+            col += vec3(1.0, 0.32, 0.08) * heat;
+            col += uLightning * uFlash * 0.65 * (1.0 - h * 0.5);
+          } else if (uThemeMode < 2.5) {
+            // Arctic Grid: starfield + animated Aurora Borealis ribbons
+            float star = step(0.994, hash(floor(dir.xz / (h + 0.12) * 65.0))) * smoothstep(0.18, 0.6, h);
+            col += vec3(0.85, 0.96, 1.0) * star * 0.85;
+            float wave = sin(dir.x * 5.0 + uTime * 0.45 + c * 3.0) * 0.14;
+            float aur = exp(-abs(dir.y - 0.34 - wave) * 11.0) * smoothstep(0.2, 0.85, fbm(vec2(dir.x * 3.5 + uTime * 0.08, dir.z * 2.5)));
+            vec3 aurCol = mix(vec3(0.10, 0.95, 0.72), vec3(0.45, 0.65, 1.0), sin(dir.x * 3.0 + uTime * 0.3) * 0.5 + 0.5);
+            col += aurCol * aur * 1.15;
+          } else {
+            // Sunset Synthwave: starfield + giant glowing striped Outrun sun on horizon
+            float star = step(0.995, hash(floor(dir.xz / (h + 0.15) * 60.0))) * smoothstep(0.28, 0.7, h);
+            col += vec3(1.0, 0.85, 1.0) * star * 0.75;
+            vec3 sunDir = normalize(vec3(0.0, 0.20, -1.0));
+            float ang = acos(clamp(dot(dir, sunDir), -1.0, 1.0));
+            float sunDisc = 1.0 - smoothstep(0.205, 0.215, ang);
+            float sunHalo = exp(-ang * 5.2) * 0.75;
+            vec3 sunGrad = mix(vec3(1.0, 0.14, 0.58), vec3(1.0, 0.88, 0.22), clamp((dir.y - 0.02) / 0.34, 0.0, 1.0));
+            float stripes = (dir.y < 0.22) ? smoothstep(0.15, 0.32, fract(dir.y * 34.0 - uTime * 0.18)) : 1.0;
+            col += vec3(1.0, 0.25, 0.65) * sunHalo;
+            col = mix(col, sunGrad * 1.35, sunDisc * stripes);
+          }
+          gl_FragColor = vec4(col, 1.0);
         }
       `
     });
@@ -951,9 +983,10 @@
 
     if (GFX_CFG.envType === 'storm_stadium') {
       // Towering Obsidian Stadium Glass Tiers + Spectator Glow Rows
-      const tierMat = new THREE.MeshStandardMaterial({ color: 0x050a18, metalness: 0.85, roughness: 0.18 });
-      const cyanStrip = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-      const goldStrip = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      stadiumTierMat = new THREE.MeshStandardMaterial({ color: 0x050a18, metalness: 0.85, roughness: 0.18 });
+      stadiumStripAMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      stadiumStripBMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      const tierMat = stadiumTierMat, cyanStrip = stadiumStripAMat, goldStrip = stadiumStripBMat;
       for (let t = 0; t < 3; t++) {
         const dist = HALF + 14 + t * 14;
         const elev = 12 + t * 11;
@@ -972,7 +1005,8 @@
       }
       // Cantilevered Obsidian-Glass Stadium Ribs wrapping all 4 walls
       const ribMat = new THREE.MeshStandardMaterial({ color: 0x070d1c, metalness: 0.9, roughness: 0.18 });
-      const ribEdge = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      stadiumRibEdgeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const ribEdge = stadiumRibEdgeMat;
       for (let i = -3; i <= 3; i++) {
         const off = i * 26;
         [
@@ -1027,8 +1061,9 @@
 
       // 4 Towering Corner Stadium Floodlight Pylons + Sweeping Volumetric Searchlights
       const pylonMat = new THREE.MeshStandardMaterial({ color: 0x060b18, metalness: 0.9, roughness: 0.2 });
-      const rayMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-      const bulbMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+      stadiumRayMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      stadiumBulbMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+      const rayMat = stadiumRayMat, bulbMat = stadiumBulbMat;
       [[-HALF - 8, -HALF - 8], [HALF + 8, -HALF - 8], [-HALF - 8, HALF + 8], [HALF + 8, HALF + 8]].forEach(([px, pz], idx) => {
         const pylon = new THREE.Mesh(new THREE.BoxGeometry(4.5, 66, 4.5), pylonMat);
         pylon.position.set(px, 33, pz);
@@ -1150,7 +1185,7 @@
     const savedRules = localStorage.getItem('gc_obsidian_rules');
     if (['classic', 'powerups', 'storm', 'blitz'].includes(savedRules)) combatRules = savedRules;
     const savedTheme = localStorage.getItem('gc_obsidian_theme');
-    if (['obsidian', 'crimson', 'arctic'].includes(savedTheme)) arenaTheme = savedTheme;
+    if (['obsidian', 'crimson', 'arctic', 'synthwave'].includes(savedTheme)) arenaTheme = savedTheme;
     const rawCareer = localStorage.getItem('gc_obsidian_career');
     if (rawCareer) {
       const parsed = JSON.parse(rawCareer);
@@ -1490,71 +1525,109 @@
     while (el.children.length > 4) el.removeChild(el.lastChild);
   }
 
-  function createGridTextures() {
+  function createGridTextures(themeKey = 'obsidian') {
+    if (gridTexCache[themeKey]) return gridTexCache[themeKey];
     const c = document.createElement('canvas');
     c.width = 512; c.height = 512;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#02050c'; ctx.fillRect(0, 0, 512, 512);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)'; ctx.lineWidth = 1;
-    for (let i = 0; i <= 512; i += 64) {
-      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+    if (themeKey === 'crimson') {
+      // Industrial dark forged steel + molten orange/crimson hex-plate seams & hazard vents
+      ctx.fillStyle = '#120406'; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = 'rgba(249, 115, 22, 0.28)'; ctx.lineWidth = 2;
+      const r = 64, dx = r * 1.5, dy = r * Math.sqrt(3);
+      for (let row = -1; row < 7; row++) {
+        for (let col = -1; col < 7; col++) {
+          const cx = col * dx;
+          const cy = row * dy + (col % 2 ? dy * 0.5 : 0);
+          ctx.beginPath();
+          for (let s = 0; s < 6; s++) {
+            const a = (Math.PI / 3) * s;
+            const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+            if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.92)'; ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, 508, 508);
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.9)';
+      ctx.fillRect(0, 0, 14, 14); ctx.fillRect(498, 0, 14, 14); ctx.fillRect(0, 498, 14, 14); ctx.fillRect(498, 498, 14, 14);
+    } else if (themeKey === 'arctic') {
+      // Bright high-contrast frosted glacier-ice diamond-tile floor
+      ctx.fillStyle = '#0e2a42'; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)'; ctx.lineWidth = 2;
+      for (let i = -512; i <= 1024; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 512, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i - 512, 512); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(240, 249, 255, 0.92)'; ctx.lineWidth = 3.5;
+      ctx.strokeRect(2, 2, 508, 508);
+      ctx.fillStyle = 'rgba(103, 232, 249, 0.95)';
+      ctx.beginPath(); ctx.arc(256, 256, 10, 0, Math.PI * 2); ctx.fill();
+    } else if (themeKey === 'synthwave') {
+      // Deep ultraviolet Outrun grid with hot magenta major lines & golden intersections
+      ctx.fillStyle = '#120524'; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.35)'; ctx.lineWidth = 1.5;
+      for (let i = 0; i <= 512; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(236, 72, 153, 0.95)'; ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, 508, 508);
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.95)';
+      ctx.fillRect(0, 0, 10, 10); ctx.fillRect(502, 0, 10, 10); ctx.fillRect(0, 502, 10, 10); ctx.fillRect(502, 502, 10, 10);
+    } else {
+      // Obsidian Storm: dark wet-glass square grid (cyan/gold)
+      ctx.fillStyle = '#02050c'; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)'; ctx.lineWidth = 1;
+      for (let i = 0; i <= 512; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.82)'; ctx.lineWidth = 3;
+      ctx.strokeRect(1.5, 1.5, 509, 509);
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.7)';
+      ctx.fillRect(0, 0, 6, 6); ctx.fillRect(506, 0, 6, 6); ctx.fillRect(0, 506, 6, 6); ctx.fillRect(506, 506, 6, 6);
     }
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.82)'; ctx.lineWidth = 3;
-    ctx.strokeRect(1.5, 1.5, 509, 509);
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.7)';
-    ctx.fillRect(0, 0, 6, 6); ctx.fillRect(506, 0, 6, 6); ctx.fillRect(0, 506, 6, 6); ctx.fillRect(506, 506, 6, 6);
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(18, 18); tex.anisotropy = 8;
+    gridTexCache[themeKey] = tex;
     return tex;
   }
 
-  function createPerimeterTexture() {
+  function createPerimeterTexture(themeKey = 'obsidian') {
+    if (perimTexCache[themeKey]) return perimTexCache[themeKey];
+    const pal = {
+      obsidian:  { g0: '#02050d', g1: '#061024', g2: '#0b1b38', bay: 'rgba(14,165,233,0.32)', louver: 'rgba(56,189,248,0.12)', circuit: 'rgba(56,189,248,0.68)', ledA: '#facc15', ledB: '#38bdf8' },
+      crimson:   { g0: '#140305', g1: '#28070a', g2: '#3f0c0e', bay: 'rgba(249,115,22,0.42)', louver: 'rgba(239,68,68,0.18)', circuit: 'rgba(251,146,60,0.85)', ledA: '#facc15', ledB: '#f43f5e' },
+      arctic:    { g0: '#0a1f33', g1: '#123552', g2: '#1b4f72', bay: 'rgba(186,230,253,0.45)', louver: 'rgba(224,242,254,0.18)', circuit: 'rgba(125,211,252,0.85)', ledA: '#ffffff', ledB: '#22d3ee' },
+      synthwave: { g0: '#120424', g1: '#230942', g2: '#3b0e5c', bay: 'rgba(236,72,153,0.45)', louver: 'rgba(168,85,247,0.2)', circuit: 'rgba(244,114,182,0.88)', ledA: '#fbbf24', ledB: '#ec4899' }
+    }[themeKey] || { g0: '#02050d', g1: '#061024', g2: '#0b1b38', bay: 'rgba(14,165,233,0.32)', louver: 'rgba(56,189,248,0.12)', circuit: 'rgba(56,189,248,0.68)', ledA: '#facc15', ledB: '#38bdf8' };
     const c = document.createElement('canvas');
     c.width = 1024; c.height = 512;
     const ctx = c.getContext('2d');
-    // Deep metallic obsidian gradient
     const grad = ctx.createLinearGradient(0, 0, 0, 512);
-    grad.addColorStop(0, '#02050d');
-    grad.addColorStop(0.55, '#061024');
-    grad.addColorStop(1, '#0b1b38');
+    grad.addColorStop(0, pal.g0); grad.addColorStop(0.55, pal.g1); grad.addColorStop(1, pal.g2);
     ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 512);
-
-    // Modular armored glass bay panels (8 bays per repeat)
     for (let x = 0; x < 1024; x += 128) {
-      ctx.strokeStyle = 'rgba(14, 165, 233, 0.28)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = pal.bay; ctx.lineWidth = 2;
       ctx.strokeRect(x + 8, 22, 112, 456);
-
-      // Recessed inner dark glass pane
-      ctx.fillStyle = 'rgba(2, 6, 16, 0.65)';
-      ctx.fillRect(x + 16, 44, 96, 360);
-
-      // Fine horizontal structural louver bars
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
-      for (let y = 60; y < 395; y += 22) {
-        ctx.fillRect(x + 20, y, 88, 2);
-      }
-
-      // Angled neon circuit inlays
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.62)';
-      ctx.lineWidth = 3;
+      ctx.fillStyle = 'rgba(2, 6, 16, 0.55)'; ctx.fillRect(x + 16, 44, 96, 360);
+      ctx.fillStyle = pal.louver;
+      for (let y = 60; y < 395; y += 22) ctx.fillRect(x + 20, y, 88, 2);
+      ctx.strokeStyle = pal.circuit; ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(x + 24, 460); ctx.lineTo(x + 24, 240); ctx.lineTo(x + 56, 200); ctx.lineTo(x + 102, 200);
       ctx.stroke();
-
-      // Micro status indicator LEDs
-      ctx.fillStyle = (x % 256 === 0) ? '#facc15' : '#38bdf8';
+      ctx.fillStyle = (x % 256 === 0) ? pal.ledA : pal.ledB;
       ctx.fillRect(x + 24, 30, 26, 5);
       ctx.fillRect(x + 88, 424, 16, 4);
     }
-
-    // Crisp illuminated upper cornice & lower danger trim
-    ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 0, 1024, 8);
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.85)'; ctx.fillRect(0, 496, 1024, 8);
-
+    ctx.fillStyle = pal.ledB; ctx.fillRect(0, 0, 1024, 8);
+    ctx.fillStyle = pal.ledA; ctx.fillRect(0, 496, 1024, 8);
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(2, 1); tex.anisotropy = 8;
+    perimTexCache[themeKey] = tex;
     return tex;
   }
 
@@ -1593,6 +1666,7 @@
       fragmentShader: `
         uniform float uTime;
         uniform float uAlert;
+        uniform vec3 uCalmColor;
         varying vec2 vUv;
         void main() {
           // Electrified perimeter containment wall + scrolling scanwave
@@ -1601,7 +1675,7 @@
           float line = smoothstep(0.45, 0.495, max(gx, gy));
           float scan = exp(-abs(fract(vUv.y - uTime * 0.28) - 0.5) * 14.0);
           float baseGlow = smoothstep(0.35, 0.0, vUv.y) * 0.55;
-          vec3 calmCol = vec3(0.18, 0.72, 1.0);
+          vec3 calmCol = uCalmColor;
           vec3 warnCol = vec3(1.0, 0.25, 0.35);
           vec3 col = mix(calmCol, warnCol, uAlert);
           float alpha = (line * 0.22 + scan * 0.22 + baseGlow * (0.28 + uAlert * 0.45)) * (0.65 + uAlert * 0.65);
@@ -2041,9 +2115,10 @@
     } else {
       pillars = [];
     }
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x060c1a, metalness: 0.88, roughness: 0.2 });
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-    const coreMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    const th = ARENA_THEMES[arenaTheme] || ARENA_THEMES.obsidian;
+    const bodyMat = new THREE.MeshStandardMaterial({ color: th.pillarBody, metalness: 0.88, roughness: 0.2 });
+    const ringMat = new THREE.MeshBasicMaterial({ color: th.railB });
+    const coreMat = new THREE.MeshBasicMaterial({ color: th.railA });
     pillars.forEach((pl, idx) => {
       const h = (arenaMode === 'reactor' && idx === 0) ? 26 : 15;
       const m = new THREE.Mesh(new THREE.CylinderGeometry(pl.r, pl.r, h, 18), bodyMat);
@@ -2060,22 +2135,40 @@
 
   const ARENA_THEMES = {
     obsidian: {
-      bg: 0x02040a, fog: 0x020610, amb: 0x1e3a5f, dir: 0x7dd3fc,
-      floorCol: 0x030712, floorEm: 0x0c2448, wallEm: 0x1e40af,
-      railA: 0xfacc15, railB: 0x38bdf8, dust: 0x38bdf8,
+      mode: 0.0, title: 'OBSIDIAN ARENA', accentHex: '#38bdf8',
+      bg: 0x02040a, fog: 0x020610, fogDens: 0.0024, amb: 0x1e3a5f, ambInt: 1.45, dir: 0x7dd3fc, dirInt: 1.35,
+      floorCol: 0x0b1628, floorEm: 0x226699, floorEmInt: 1.35, wallCol: 0x091428, wallEm: 0x1e40af,
+      tierCol: 0x050a18, pillarBody: 0x060c1a,
+      railA: 0xfacc15, railB: 0x38bdf8, dust: 0x38bdf8, crowd: 0xbae6fd, ray: 0x38bdf8, bulb: 0xe0f2fe,
+      weather: 0x7dd3fc, weatherType: 'rain', calmField: [0.18, 0.72, 1.0],
       skyHor: [0.05, 0.14, 0.28], skyZen: [0.01, 0.03, 0.08], skyCloud: [0.10, 0.26, 0.45], skyLight: [0.45, 0.78, 1.0]
     },
     crimson: {
-      bg: 0x0d0306, fog: 0x140409, amb: 0x5c1a24, dir: 0xfb923c,
-      floorCol: 0x100408, floorEm: 0x4c0d19, wallEm: 0x991b1b,
-      railA: 0xf97316, railB: 0xf43f5e, dust: 0xfb7185,
-      skyHor: [0.28, 0.06, 0.10], skyZen: [0.06, 0.01, 0.02], skyCloud: [0.42, 0.11, 0.14], skyLight: [1.0, 0.55, 0.35]
+      mode: 1.0, title: 'CRIMSON REACTOR', accentHex: '#fb923c',
+      bg: 0x120305, fog: 0x1c0508, fogDens: 0.0026, amb: 0x7c2d12, ambInt: 1.65, dir: 0xfb923c, dirInt: 1.55,
+      floorCol: 0x24080a, floorEm: 0xd9480f, floorEmInt: 1.55, wallCol: 0x1f0709, wallEm: 0xb91c1c,
+      tierCol: 0x1a0608, pillarBody: 0x1c080a,
+      railA: 0xfacc15, railB: 0xf97316, dust: 0xfb923c, crowd: 0xfdba74, ray: 0xf97316, bulb: 0xffedd5,
+      weather: 0xfb923c, weatherType: 'embers', calmField: [1.0, 0.36, 0.14],
+      skyHor: [0.36, 0.07, 0.06], skyZen: [0.07, 0.01, 0.02], skyCloud: [0.52, 0.14, 0.09], skyLight: [1.0, 0.52, 0.22]
     },
     arctic: {
-      bg: 0x030d16, fog: 0x071a2b, amb: 0x3b6e8c, dir: 0xe0f2fe,
-      floorCol: 0x071624, floorEm: 0x164e63, wallEm: 0x0284c7,
-      railA: 0xe0f2fe, railB: 0x22d3ee, dust: 0xbae6fd,
-      skyHor: [0.12, 0.30, 0.42], skyZen: [0.02, 0.09, 0.16], skyCloud: [0.24, 0.48, 0.62], skyLight: [0.85, 0.96, 1.0]
+      mode: 2.0, title: 'ARCTIC GRID', accentHex: '#7dd3fc',
+      bg: 0x0a2239, fog: 0x133856, fogDens: 0.0020, amb: 0x7dd3fc, ambInt: 2.05, dir: 0xffffff, dirInt: 1.85,
+      floorCol: 0x1d4e73, floorEm: 0x7dd3fc, floorEmInt: 1.25, wallCol: 0x143854, wallEm: 0x38bdf8,
+      tierCol: 0x0e2a44, pillarBody: 0x163d5c,
+      railA: 0xffffff, railB: 0x67e8f9, dust: 0xf0f9ff, crowd: 0xffffff, ray: 0xbae6fd, bulb: 0xffffff,
+      weather: 0xf0f9ff, weatherType: 'snow', calmField: [0.62, 0.94, 1.0],
+      skyHor: [0.18, 0.44, 0.62], skyZen: [0.04, 0.14, 0.28], skyCloud: [0.34, 0.62, 0.78], skyLight: [0.9, 0.98, 1.0]
+    },
+    synthwave: {
+      mode: 3.0, title: 'SYNTHWAVE HORIZON', accentHex: '#f472b6',
+      bg: 0x140529, fog: 0x1e083a, fogDens: 0.0023, amb: 0x7e22ce, ambInt: 1.7, dir: 0xf472b6, dirInt: 1.5,
+      floorCol: 0x1e0836, floorEm: 0xd946ef, floorEmInt: 1.5, wallCol: 0x1c0833, wallEm: 0xa21caf,
+      tierCol: 0x17062b, pillarBody: 0x1b0733,
+      railA: 0xfbbf24, railB: 0xec4899, dust: 0xf472b6, crowd: 0xf9a8d4, ray: 0xec4899, bulb: 0xfef08a,
+      weather: 0xf472b6, weatherType: 'synth', calmField: [0.95, 0.28, 0.68],
+      skyHor: [0.46, 0.12, 0.42], skyZen: [0.07, 0.02, 0.18], skyCloud: [0.62, 0.18, 0.48], skyLight: [1.0, 0.65, 0.85]
     }
   };
 
@@ -2085,19 +2178,48 @@
     const t = ARENA_THEMES[key];
     if (scene) {
       scene.background = new THREE.Color(t.bg);
-      if (scene.fog) scene.fog.color.setHex(t.fog);
+      if (scene.fog) { scene.fog.color.setHex(t.fog); scene.fog.density = t.fogDens; }
     }
-    if (sceneAmbientLight) sceneAmbientLight.color.setHex(t.amb);
-    if (sceneDirLight) sceneDirLight.color.setHex(t.dir);
-    if (sceneFloorMat) { sceneFloorMat.color.setHex(t.floorCol); sceneFloorMat.emissive.setHex(t.floorEm); }
-    if (sceneWallMat) sceneWallMat.emissive.setHex(t.wallEm);
+    if (sceneAmbientLight) { sceneAmbientLight.color.setHex(t.amb); sceneAmbientLight.intensity = t.ambInt; }
+    if (sceneDirLight) { sceneDirLight.color.setHex(t.dir); sceneDirLight.intensity = t.dirInt; }
+    if (lightningLight) lightningLight.color.setHex(t.dir);
+    if (sceneFloorMat) {
+      const gTex = createGridTextures(key);
+      sceneFloorMat.map = gTex;
+      sceneFloorMat.emissiveMap = gTex;
+      sceneFloorMat.color.setHex(t.floorCol);
+      sceneFloorMat.emissive.setHex(t.floorEm);
+      sceneFloorMat.emissiveIntensity = t.floorEmInt;
+      sceneFloorMat.needsUpdate = true;
+    }
+    if (sceneWallMat) {
+      const pTex = createPerimeterTexture(key);
+      sceneWallMat.map = pTex;
+      sceneWallMat.emissiveMap = pTex;
+      sceneWallMat.color.setHex(t.wallCol);
+      sceneWallMat.emissive.setHex(t.wallEm);
+      sceneWallMat.needsUpdate = true;
+    }
     if (sceneRailGoldMat) sceneRailGoldMat.color.setHex(t.railA);
     if (sceneRailCyanMat) sceneRailCyanMat.color.setHex(t.railB);
+    if (stadiumTierMat) stadiumTierMat.color.setHex(t.tierCol);
+    if (stadiumStripAMat) stadiumStripAMat.color.setHex(t.railB);
+    if (stadiumStripBMat) stadiumStripBMat.color.setHex(t.railA);
+    if (stadiumRibEdgeMat) stadiumRibEdgeMat.color.setHex(t.railB);
+    if (stadiumRayMat) stadiumRayMat.color.setHex(t.ray);
+    if (stadiumBulbMat) stadiumBulbMat.color.setHex(t.bulb);
+    if (crowdPoints && crowdPoints.material) crowdPoints.material.color.setHex(t.crowd);
     if (dustPoints && dustPoints.material) dustPoints.material.color.setHex(t.dust);
+    if (weatherPoints && weatherPoints.material) weatherPoints.material.color.setHex(t.weather);
+    wallFieldUniforms.uCalmColor.value.setRGB(t.calmField[0], t.calmField[1], t.calmField[2]);
+    skyUniforms.uThemeMode.value = t.mode;
     skyUniforms.uHorizon.value.setRGB(t.skyHor[0], t.skyHor[1], t.skyHor[2]);
     skyUniforms.uZenith.value.setRGB(t.skyZen[0], t.skyZen[1], t.skyZen[2]);
     skyUniforms.uCloud.value.setRGB(t.skyCloud[0], t.skyCloud[1], t.skyCloud[2]);
     skyUniforms.uLightning.value.setRGB(t.skyLight[0], t.skyLight[1], t.skyLight[2]);
+    rainRipples.forEach(rp => { rp.mesh.visible = (t.weatherType === 'rain'); });
+    if (pillars.length > 0) rebuildPillars();
+    updateJumbotron(t.title, running && !attractMode ? 'LIVE MATCH' : 'READY TO LAUNCH', t.accentHex);
   }
 
   function ensureStormWalls() {
@@ -2905,7 +3027,7 @@
       const validArenas = ['open', 'pillars', 'reactor'];
       const validTrails = ['forever', 'long', 'short'];
       const validRules = ['classic', 'powerups', 'storm', 'blitz'];
-      const validThemes = ['obsidian', 'crimson', 'arctic'];
+      const validThemes = ['obsidian', 'crimson', 'arctic', 'synthwave'];
       gameMode = validModes.includes(msg.mode) ? msg.mode : 'online_4p';
       arenaMode = validArenas.includes(msg.arena) ? msg.arena : 'open';
       trailMode = validTrails.includes(msg.trail) ? msg.trail : 'forever';
@@ -3478,8 +3600,10 @@
         if (crowdPoints) {
           crowdPoints.material.opacity = 0.55 + Math.sin(swT * 5.0) * 0.14 + (slowMo > 0 ? 0.3 : 0);
         }
-        if (gfxMode === 'ultra') {
+        const curThemeCfg = ARENA_THEMES[arenaTheme] || ARENA_THEMES.obsidian;
+        if (gfxMode === 'ultra' && curThemeCfg.weatherType === 'rain') {
           rainRipples.forEach(rp => {
+            rp.mesh.visible = true;
             rp.age += rawDt * 1.65;
             if (rp.age >= 1.0) {
               rp.age = 0;
@@ -3491,26 +3615,35 @@
           });
         }
       }
-      if (lightningTimer <= 0) {
-        skyUniforms.uFlash.value = 1.0;
-        if (lightningLight) lightningLight.intensity = 3.2;
-        lightningTimer = Math.random() < 0.38 ? 0.16 : (4.2 + Math.random() * 5.8);
+      if (arenaTheme === 'obsidian' || arenaTheme === 'crimson') {
+        if (lightningTimer <= 0) {
+          skyUniforms.uFlash.value = 1.0;
+          if (lightningLight) lightningLight.intensity = arenaTheme === 'crimson' ? 2.2 : 3.2;
+          lightningTimer = Math.random() < 0.38 ? 0.16 : (4.2 + Math.random() * 5.8);
+        } else {
+          skyUniforms.uFlash.value = Math.max(0, skyUniforms.uFlash.value - rawDt * 4.5);
+          if (lightningLight) lightningLight.intensity = Math.max(0, lightningLight.intensity - rawDt * 12);
+        }
       } else {
-        skyUniforms.uFlash.value = Math.max(0, skyUniforms.uFlash.value - rawDt * 4.5);
-        if (lightningLight) lightningLight.intensity = Math.max(0, lightningLight.intensity - rawDt * 12);
+        skyUniforms.uFlash.value = 0;
+        if (lightningLight) lightningLight.intensity = 0;
       }
     }
     portalRings.forEach((pr, i) => { pr.rotation.z += rawDt * (0.25 + i * 0.08); });
     if (weatherPoints && gfxMode === 'ultra') {
+      const wType = (ARENA_THEMES[arenaTheme] || ARENA_THEMES.obsidian).weatherType;
       const pos = weatherPoints.geometry.attributes.position;
-      const fall = -54 * rawDt;
-      const driftX = -9 * rawDt;
+      const fall = (wType === 'embers' ? 16 : wType === 'synth' ? 7 : wType === 'snow' ? -11 : -54) * rawDt;
+      const driftX = (wType === 'embers' ? Math.sin(now * 6) * 4 : wType === 'snow' ? Math.sin(now * 3) * 6 : wType === 'synth' ? 2 : -9) * rawDt;
+      const lenY = wType === 'rain' ? -2.6 : wType === 'embers' ? 0.95 : wType === 'snow' ? -0.42 : 0.65;
+      const lenX = wType === 'rain' ? -0.45 : wType === 'snow' ? 0.35 : 0.15;
       for (let i = 0; i < pos.count; i += 2) {
         let y1 = pos.getY(i) + fall;
         let x1 = pos.getX(i) + driftX;
-        if (y1 < 0) { y1 = 60; x1 = (Math.random() - 0.5) * ARENA * 1.25; }
+        if (fall < 0 && y1 < 0) { y1 = 60; x1 = (Math.random() - 0.5) * ARENA * 1.25; }
+        else if (fall > 0 && y1 > 60) { y1 = 0.5; x1 = (Math.random() - 0.5) * ARENA * 1.25; }
         pos.setXYZ(i, x1, y1, pos.getZ(i));
-        pos.setXYZ(i + 1, x1 - 0.45, y1 - 2.6, pos.getZ(i) - 0.25);
+        pos.setXYZ(i + 1, x1 + lenX, y1 + lenY, pos.getZ(i) - 0.2);
       }
       pos.needsUpdate = true;
     }
@@ -3939,7 +4072,8 @@
     document.getElementById('wins').textContent = wins;
     document.getElementById('alive').textContent = aliveList.length;
     document.getElementById('alive-max').textContent = cycles.length;
-    updateJumbotron('OBSIDIAN ARENA LIVE', `ALIVE: ${aliveList.length}/${cycles.length}  •  SCORE: ${score}`, p.grinding ? '#38bdf8' : '#facc15');
+    const curTh = ARENA_THEMES[arenaTheme] || ARENA_THEMES.obsidian;
+    updateJumbotron(curTh.title + ' LIVE', `ALIVE: ${aliveList.length}/${cycles.length}  •  SCORE: ${score}`, p.grinding ? curTh.accentHex : '#facc15');
     document.getElementById('speed-num').textContent = kmh;
     document.getElementById('speed-fill').style.width = Math.min(100, (p.speed / 85) * 100) + '%';
     document.getElementById('nitro-num').textContent = Math.round(p.nitro) + '%';
