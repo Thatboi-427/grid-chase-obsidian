@@ -1947,11 +1947,30 @@
       gloveL, gloveR, knuckleL, knuckleR, forearmL, forearmR, cuffL, cuffR
     );
 
-    group.add(keel, fairing, noseCap, screen, torso, helmet, visor, backDisc, discCore, armL, armR, armStripL, armStripR, spine, sideL, sideR, fWheel, rWheel, emitter, jetL, jetR, beam, light, fRefl, rRefl, bodyRefl, fpvCockpit);
+    // Option 3: Crisp Under-Deck X-Ray Locator Ring + Forward Heading Chevron (visible through overhead decks in ISO/High POV)
+    const underDeckBeacon = new THREE.Group();
+    underDeckBeacon.visible = false;
+    const beaconRingMat = new THREE.MeshBasicMaterial({
+      color: colorHex, transparent: true, opacity: 0.92,
+      depthTest: false, depthWrite: false, side: THREE.DoubleSide
+    });
+    const beaconCoreMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.95,
+      depthTest: false, depthWrite: false, side: THREE.DoubleSide
+    });
+    const bRing = new THREE.Mesh(new THREE.RingGeometry(1.75, 2.25, 32), beaconRingMat);
+    bRing.rotation.x = -Math.PI / 2; bRing.position.y = 0.25; bRing.renderOrder = 998;
+    const bArrow = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.9, 3), beaconCoreMat);
+    bArrow.rotation.x = -Math.PI / 2; bArrow.position.set(0, 0.3, -2.55); bArrow.renderOrder = 999;
+    const bDot = new THREE.Mesh(new THREE.CircleGeometry(0.62, 16), beaconCoreMat);
+    bDot.rotation.x = -Math.PI / 2; bDot.position.y = 0.28; bDot.renderOrder = 999;
+    underDeckBeacon.add(bRing, bArrow, bDot);
+
+    group.add(keel, fairing, noseCap, screen, torso, helmet, visor, backDisc, discCore, armL, armR, armStripL, armStripR, spine, sideL, sideR, fWheel, rWheel, emitter, jetL, jetR, beam, light, fRefl, rRefl, bodyRefl, fpvCockpit, underDeckBeacon);
     group.userData = {
       frontWheel: fWheel, rearWheel: rWheel, light, beam, jetL, jetR,
       riderParts: [torso, helmet, visor, backDisc, discCore, armL, armR, armStripL, armStripR],
-      fpvCockpit, fpvDashBar
+      fpvCockpit, fpvDashBar, underDeckBeacon, beaconRingMat, beaconCoreMat
     };
     return group;
   }
@@ -2282,7 +2301,6 @@
 
   function addElevatedDeck(x1, x2, z1, z2, y, th, pal) {
     const w = x2 - x1, d = z2 - z1, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
-    arenaDecks.push({ x1, x2, z1, z2, y });
     const deckMat = new THREE.MeshStandardMaterial({
       color: (pal && pal.body) || th.pillarBody,
       emissive: (pal && pal.em) || th.floorEm,
@@ -2291,15 +2309,21 @@
     });
     const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.58, d), deckMat);
     slab.position.set(cx, y - 0.29, cz);
+    // 4 crisp glowing perimeter rails (hollow center so fading slab reveals the player cleanly underneath!)
     const trimMat = new THREE.MeshBasicMaterial({ color: (pal && pal.railB) || th.railB });
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.18, d + 0.3), trimMat);
-    trim.position.set(cx, y - 0.02, cz);
-    scene.add(slab, trim);
-    pillarMeshes.push(slab, trim);
+    const railW = 0.42;
+    const tN = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.22, railW), trimMat); tN.position.set(cx, y - 0.02, z1);
+    const tS = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.22, railW), trimMat); tS.position.set(cx, y - 0.02, z2);
+    const tW = new THREE.Mesh(new THREE.BoxGeometry(railW, 0.22, d + 0.3), trimMat); tW.position.set(x1, y - 0.02, cz);
+    const tE = new THREE.Mesh(new THREE.BoxGeometry(railW, 0.22, d + 0.3), trimMat); tE.position.set(x2, y - 0.02, cz);
+    scene.add(slab, tN, tS, tW, tE);
+    pillarMeshes.push(slab, tN, tS, tW, tE);
+    arenaDecks.push({ x1, x2, z1, z2, y, deckMat, baseOpacity: 0.86 });
   }
 
   function addSlopedRamp(x1, x2, z1, z2, axis, lowEdge, highEdge, yHigh, th, pal, yLow = 0) {
-    arenaRamps.push({ x1, x2, z1, z2, axis, lowEdge, highEdge, yLow, yHigh });
+    const rampEntry = { x1, x2, z1, z2, axis, lowEdge, highEdge, yLow, yHigh, rampMat: null, wallMat: null };
+    arenaRamps.push(rampEntry);
     const w = x2 - x1, d = z2 - z1, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
     const run = Math.abs(highEdge - lowEdge);
     const rise = yHigh - yLow;
@@ -2333,8 +2357,10 @@
       color: (pal && pal.body) || th.pillarBody,
       emissive: (pal && pal.em) || th.floorEm,
       emissiveIntensity: 0.42,
-      metalness: 0.88, roughness: 0.25
+      metalness: 0.88, roughness: 0.25, transparent: true, opacity: 0.92
     });
+    rampEntry.rampMat = rampMat;
+    rampEntry.wallMat = wallMat;
     const backWall = new THREE.Mesh(
       axis === 'z' ? new THREE.BoxGeometry(w, rise, 0.75) : new THREE.BoxGeometry(0.75, rise, d),
       wallMat
@@ -5040,6 +5066,91 @@
       document.getElementById('p2-nitro-fill').style.width = p2.nitro + '%';
       document.getElementById('p2-rubber-num').textContent = p2.rubber.toFixed(1);
       document.getElementById('p2-rubber-fill').style.width = (p2.rubber / p2.maxRubber * 100) + '%';
+    }
+
+    // Option 2 + Option 3: Camera-Sightline Ghost-Fade for overhead decks/ramps + Under-Deck Locator Beacon in ISO / High POV
+    {
+      const activeViews = [];
+      if (p1CamTarget && p1CamTarget.alive && (camMode === 'iso' || camMode === 'high')) {
+        activeViews.push({ cam: camera, bike: p1CamTarget });
+      }
+      if (isSplitScreen() && p2CamTarget && p2CamTarget.alive && camera2 && (camMode2 === 'iso' || camMode2 === 'high')) {
+        activeViews.push({ cam: camera2, bike: p2CamTarget });
+      }
+      const occludedBikes = new Set();
+      const fadeAlpha = Math.min(1, rawDt * 12);
+      const pad = 5.0;
+
+      for (let i = 0; i < arenaDecks.length; i++) {
+        const dk = arenaDecks[i];
+        if (!dk.deckMat) continue;
+        let blocksView = false;
+        for (let v = 0; v < activeViews.length; v++) {
+          const { cam, bike } = activeViews[v];
+          const by = bike.y || 0;
+          if (by >= dk.y - 1.5) continue;
+          // 1) Directly underneath this deck
+          const underDirect = bike.x >= dk.x1 - 2.5 && bike.x <= dk.x2 + 2.5 && bike.z >= dk.z1 - 2.5 && bike.z <= dk.z2 + 2.5;
+          // 2) Diagonal camera-to-player sightline intersects this deck plane at y = dk.y
+          let hitsSightline = false;
+          const denom = (by + 1.0) - cam.position.y;
+          if (Math.abs(denom) > 0.01) {
+            const t = (dk.y - cam.position.y) / denom;
+            if (t > 0.02 && t < 0.99) {
+              const ix = cam.position.x + (bike.x - cam.position.x) * t;
+              const iz = cam.position.z + (bike.z - cam.position.z) * t;
+              if (ix >= dk.x1 - pad && ix <= dk.x2 + pad && iz >= dk.z1 - pad && iz <= dk.z2 + pad) {
+                hitsSightline = true;
+              }
+            }
+          }
+          if (underDirect || hitsSightline) {
+            blocksView = true;
+            occludedBikes.add(bike);
+          }
+        }
+        const targetOp = blocksView ? 0.20 : (dk.baseOpacity || 0.86);
+        dk.deckMat.opacity += (targetOp - dk.deckMat.opacity) * fadeAlpha;
+      }
+
+      for (let i = 0; i < arenaRamps.length; i++) {
+        const r = arenaRamps[i];
+        if (!r.rampMat || !r.wallMat) continue;
+        let blocksView = false;
+        const midY = (r.yLow + r.yHigh) * 0.5;
+        for (let v = 0; v < activeViews.length; v++) {
+          const { cam, bike } = activeViews[v];
+          const by = bike.y || 0;
+          if (by >= r.yHigh - 1.5) continue;
+          const denom = (by + 1.0) - cam.position.y;
+          if (Math.abs(denom) > 0.01) {
+            const t = (midY - cam.position.y) / denom;
+            if (t > 0.02 && t < 0.99) {
+              const ix = cam.position.x + (bike.x - cam.position.x) * t;
+              const iz = cam.position.z + (bike.z - cam.position.z) * t;
+              if (ix >= r.x1 - 4.0 && ix <= r.x2 + 4.0 && iz >= r.z1 - 4.0 && iz <= r.z2 + 4.0) {
+                blocksView = true;
+                occludedBikes.add(bike);
+              }
+            }
+          }
+        }
+        const tRamp = blocksView ? 0.22 : 0.90;
+        const tWall = blocksView ? 0.18 : 0.92;
+        r.rampMat.opacity += (tRamp - r.rampMat.opacity) * fadeAlpha;
+        r.wallMat.opacity += (tWall - r.wallMat.opacity) * fadeAlpha;
+      }
+
+      const pulse = 0.78 + Math.sin(performance.now() * 0.01) * 0.2;
+      cycles.forEach(c => {
+        if (!c.mesh || !c.mesh.userData || !c.mesh.userData.underDeckBeacon) return;
+        const showBeacon = c.alive && occludedBikes.has(c);
+        c.mesh.userData.underDeckBeacon.visible = showBeacon;
+        if (showBeacon) {
+          c.mesh.userData.beaconRingMat.opacity = pulse;
+          c.mesh.userData.beaconCoreMat.opacity = 0.95;
+        }
+      });
     }
 
     if (engOsc1 && engOsc2 && engFilter && !muted) {
