@@ -120,10 +120,41 @@
   }
   #visor-hud.on { opacity: 1; }
   #visor-reticle {
-    position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%);
-    width: 46px; height: 26px; border-left: 2px solid rgba(56,189,248,0.65); border-right: 2px solid rgba(56,189,248,0.65);
-    border-radius: 6px;
+    position: absolute; top: 47%; left: 50%; transform: translate(-50%, -50%);
+    width: 52px; height: 28px; border-left: 2px solid rgba(56,189,248,0.72); border-right: 2px solid rgba(56,189,248,0.72);
+    border-radius: 6px; transition: border-color 0.12s;
   }
+  #visor-reticle.warn { border-color: rgba(250,204,21,0.9); }
+  #visor-reticle.danger { border-color: rgba(244,63,94,0.95); box-shadow: 0 0 18px rgba(244,63,94,0.35); }
+  #visor-dist {
+    position: absolute; top: calc(47% + 22px); left: 50%; transform: translateX(-50%);
+    font-size: 11px; font-weight: 900; letter-spacing: 0.14em; font-variant-numeric: tabular-nums;
+    padding: 2px 9px; border-radius: 4px; background: rgba(2, 6, 16, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.45); color: #38bdf8; text-shadow: 0 0 10px rgba(56,189,248,0.55);
+    transition: color 0.12s, border-color 0.12s;
+  }
+  #visor-dist.warn { color: #facc15; border-color: rgba(250, 204, 21, 0.75); text-shadow: 0 0 10px rgba(250,204,21,0.55); }
+  #visor-dist.danger { color: #fb7185; border-color: rgba(244, 63, 94, 0.92); background: rgba(45, 5, 18, 0.84); animation: visorPulse 0.45s infinite alternate; }
+  .visor-bracket {
+    position: absolute; top: 48%; transform: translateY(-50%);
+    display: flex; align-items: center; gap: 6px; padding: 10px 10px;
+    font-size: 11px; font-weight: 900; letter-spacing: 0.1em; font-variant-numeric: tabular-nums;
+    background: rgba(2, 6, 16, 0.56); border-radius: 6px; transition: color 0.12s, border-color 0.12s, background 0.12s;
+  }
+  #visor-left { left: 22px; border-left: 3px solid #10b981; color: #34d399; }
+  #visor-right { right: 22px; border-right: 3px solid #10b981; color: #34d399; }
+  .visor-bracket.open { border-color: #10b981; color: #34d399; }
+  .visor-bracket.tight { border-color: #facc15; color: #fde047; background: rgba(28, 22, 4, 0.68); }
+  .visor-bracket.danger { border-color: #f43f5e; color: #fda4af; background: rgba(45, 5, 18, 0.82); animation: visorPulse 0.42s infinite alternate; }
+  .vb-arrow { font-size: 13px; line-height: 1; }
+  #visor-glance-hint {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: rgba(148, 163, 184, 0.86);
+    background: rgba(2, 6, 16, 0.62); border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 3px 10px; border-radius: 999px; transition: color 0.12s, border-color 0.12s;
+  }
+  #visor-glance-hint.active { color: #38bdf8; border-color: rgba(56, 189, 248, 0.85); background: rgba(6, 20, 42, 0.85); }
+  @keyframes visorPulse { from { opacity: 0.72; } to { opacity: 1; } }
 
   /* Streamlined Commercial In-Game HUD */
   #hud { position: absolute; inset: 0; z-index: 6; pointer-events: none; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; transition: opacity 0.25s; }
@@ -158,6 +189,12 @@
     width: 118px; height: 118px; background: rgba(2, 5, 12, 0.9);
     border: 1px solid rgba(250, 204, 21, 0.48); border-radius: 8px;
     box-shadow: 0 0 18px rgba(56, 189, 248, 0.14);
+    transition: width 0.2s, height 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  #radar.fpv-radar {
+    width: 148px; height: 148px;
+    border-color: rgba(56, 189, 248, 0.78);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.28);
   }
   .gauges { display: flex; flex-direction: column; gap: 6px; min-width: 218px; }
   .gauge-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; color: #94a3b8; letter-spacing: 0.09em; font-weight: 700; }
@@ -372,7 +409,7 @@
     <div class="gauge-head"><span>P2 RUBBER</span><span class="meter-big" id="p2-rubber-num" style="color:#facc15;">3.2</span></div>
     <div class="bar-wrap"><div id="p2-rubber-fill" class="bar-fill" style="background:linear-gradient(90deg,#f43f5e,#facc15);"></div></div>
   </div>
-  <div id="visor-hud"><div id="visor-reticle"></div></div>
+  <div id="visor-hud"><div id="visor-left" class="visor-bracket open"><span class="vb-arrow">◀</span><span id="visor-left-txt">OPEN</span></div><div id="visor-reticle"></div><div id="visor-dist">CLEAR</div><div id="visor-right" class="visor-bracket open"><span id="visor-right-txt">OPEN</span><span class="vb-arrow">▶</span></div><div id="visor-glance-hint">Q / E GLANCE · C CAM</div></div>
   <div id="vignette"></div>
   <div id="callout">TAKEDOWN +500</div>
   <div id="banner">3</div>
@@ -753,6 +790,7 @@
   let boostHeld = false, brakeHeld = false, boostHeld2 = false, brakeHeld2 = false;
   let p1Wins = 0, p2Wins = 0, seriesScores = [0, 0, 0, 0], splitWinnerText = '';
   let slowMo = 0, shake = 0, camBank = 0, postMatchLockout = 0;
+  let fpvGlance = 0, fpvGlanceTarget = 0;
   let specIdx = -1, mySlot = 0;
   function isSplitScreen() { return gameMode === 'split_1v1' || gameMode === 'split_ai'; }
   function isOnlineGame() { return gameMode === 'online_1v1' || gameMode === 'online_4p'; }
@@ -1804,8 +1842,97 @@
     const bodyRefl = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 2.5), reflMat);
     bodyRefl.position.set(0, -0.45, 0);
 
-    group.add(keel, fairing, noseCap, screen, torso, helmet, visor, backDisc, discCore, armL, armR, armStripL, armStripR, spine, sideL, sideR, fWheel, rWheel, emitter, jetL, jetR, beam, light, fRefl, rRefl, bodyRefl);
-    group.userData = { frontWheel: fWheel, rearWheel: rWheel, light, beam, jetL, jetR };
+    // First-Person Seated Rider Cockpit: sculpted front cowling, clip-on handlebars, angled holographic dash,
+    // and gloved rider hands & forearms positioned cleanly in the lower ~18% of the visor without blocking forward sightlines.
+    const fpvCockpit = new THREE.Group();
+    fpvCockpit.visible = false;
+    const gripMat = new THREE.MeshStandardMaterial({ color: 0x0b101d, metalness: 0.35, roughness: 0.82 });
+    const glassMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
+    const dashGlassMat = new THREE.MeshBasicMaterial({ color: 0x061326, transparent: true, opacity: 0.92 });
+
+    // Low-profile front nose cowling & translucent windscreen lip
+    const cowlBase = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.44), clearcoatBlack);
+    cowlBase.position.set(0, 1.84, -1.08); cowlBase.rotation.x = 0.24;
+    const cowlRidgeL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.42), neonMat);
+    cowlRidgeL.position.set(-0.31, 1.91, -1.08); cowlRidgeL.rotation.x = 0.24;
+    const cowlRidgeR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.42), neonMat);
+    cowlRidgeR.position.set(0.31, 1.91, -1.08); cowlRidgeR.rotation.x = 0.24;
+    const cowlScreen = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.11, 0.03), glassMat);
+    cowlScreen.position.set(0, 1.95, -1.20); cowlScreen.rotation.x = -0.58;
+    const cowlLip = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.022, 0.022), neonMat);
+    cowlLip.position.set(0, 1.99, -1.16);
+
+    // Triple-clamp steering yoke & twin fork crowns
+    const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.07, 0.16), gunmetal);
+    yoke.position.set(0, 1.93, -0.90);
+    const stemNut = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 12), neonMat);
+    stemNut.position.set(0, 1.95, -0.90);
+    const forkTopL = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.34, 10), gunmetal);
+    forkTopL.position.set(-0.22, 1.79, -0.93); forkTopL.rotation.x = 0.28;
+    const forkTopR = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.34, 10), gunmetal);
+    forkTopR.position.set(0.22, 1.79, -0.93); forkTopR.rotation.x = 0.28;
+
+    // Angled holographic micro-dash console + live speed telemetry bar
+    const dashPod = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.11, 0.05), clearcoatBlack);
+    dashPod.position.set(0, 2.00, -1.01); dashPod.rotation.x = -0.46;
+    const dashScreen = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.075, 0.055), dashGlassMat);
+    dashScreen.position.set(0, 2.00, -1.005); dashScreen.rotation.x = -0.46;
+    const dashTrim = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.014, 0.058), neonMat);
+    dashTrim.position.set(0, 2.042, -1.022); dashTrim.rotation.x = -0.46;
+    const fpvDashBar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.022, 0.06), whiteCore);
+    fpvDashBar.position.set(0, 1.995, -1.002); fpvDashBar.rotation.x = -0.46;
+
+    // Twin swept clip-on handlebars, textured grips, glowing collar rings & brake/clutch levers
+    const barL = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.36, 10), gunmetal);
+    barL.rotation.z = Math.PI / 2 - 0.12; barL.rotation.y = 0.22; barL.position.set(-0.36, 1.96, -0.85);
+    const barR = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.36, 10), gunmetal);
+    barR.rotation.z = Math.PI / 2 + 0.12; barR.rotation.y = -0.22; barR.position.set(0.36, 1.96, -0.85);
+    const gripL = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.20, 12), gripMat);
+    gripL.rotation.z = Math.PI / 2 - 0.12; gripL.rotation.y = 0.22; gripL.position.set(-0.44, 1.95, -0.83);
+    const gripR = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.20, 12), gripMat);
+    gripR.rotation.z = Math.PI / 2 + 0.12; gripR.rotation.y = -0.22; gripR.position.set(0.44, 1.95, -0.83);
+    const gripRingL = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 8, 16), neonMat);
+    gripRingL.rotation.y = Math.PI / 2 + 0.22; gripRingL.position.set(-0.35, 1.96, -0.85);
+    const gripRingR = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 8, 16), neonMat);
+    gripRingR.rotation.y = Math.PI / 2 - 0.22; gripRingR.position.set(0.35, 1.96, -0.85);
+    const leverL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.016, 0.025), gunmetal);
+    leverL.position.set(-0.42, 1.95, -0.92); leverL.rotation.y = 0.26;
+    const leverR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.016, 0.025), gunmetal);
+    leverR.position.set(0.42, 1.95, -0.92); leverR.rotation.y = -0.26;
+
+    // Gloved rider hands gripping handlebars + armored forearms with neon wrist cuffs
+    const gloveL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.085, 0.12), clearcoatBlack);
+    gloveL.position.set(-0.44, 1.965, -0.81); gloveL.rotation.y = 0.22;
+    const gloveR = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.085, 0.12), clearcoatBlack);
+    gloveR.position.set(0.44, 1.965, -0.81); gloveR.rotation.y = -0.22;
+    const knuckleL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.03), neonMat);
+    knuckleL.position.set(-0.44, 2.005, -0.83); knuckleL.rotation.y = 0.22;
+    const knuckleR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.03), neonMat);
+    knuckleR.position.set(0.44, 2.005, -0.83); knuckleR.rotation.y = -0.22;
+
+    const forearmL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.095, 0.44), clearcoatBlack);
+    forearmL.position.set(-0.49, 1.87, -0.58); forearmL.rotation.set(0.34, -0.18, 0.08);
+    const forearmR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.095, 0.44), clearcoatBlack);
+    forearmR.position.set(0.49, 1.87, -0.58); forearmR.rotation.set(0.34, 0.18, -0.08);
+    const cuffL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.028, 0.045), neonMat);
+    cuffL.position.set(-0.46, 1.93, -0.71); cuffL.rotation.set(0.34, -0.18, 0.08);
+    const cuffR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.028, 0.045), neonMat);
+    cuffR.position.set(0.46, 1.93, -0.71); cuffR.rotation.set(0.34, 0.18, -0.08);
+
+    fpvCockpit.add(
+      cowlBase, cowlRidgeL, cowlRidgeR, cowlScreen, cowlLip,
+      yoke, stemNut, forkTopL, forkTopR,
+      dashPod, dashScreen, dashTrim, fpvDashBar,
+      barL, barR, gripL, gripR, gripRingL, gripRingR, leverL, leverR,
+      gloveL, gloveR, knuckleL, knuckleR, forearmL, forearmR, cuffL, cuffR
+    );
+
+    group.add(keel, fairing, noseCap, screen, torso, helmet, visor, backDisc, discCore, armL, armR, armStripL, armStripR, spine, sideL, sideR, fWheel, rWheel, emitter, jetL, jetR, beam, light, fRefl, rRefl, bodyRefl, fpvCockpit);
+    group.userData = {
+      frontWheel: fWheel, rearWheel: rWheel, light, beam, jetL, jetR,
+      riderParts: [torso, helmet, visor, backDisc, discCore, armL, armR, armStripL, armStripR],
+      fpvCockpit, fpvDashBar
+    };
     return group;
   }
 
@@ -3842,8 +3969,10 @@
   // C1: Keep Chase & Iso cameras strictly inside the arena walls so perimeter fortress & stadium ribs NEVER block view!
   function positionChaseCamera(cam, targetVec, bike, mode, bank, snapAlpha, rawDt, sx, sy) {
     const d = DIRS[bike.dir];
-    const desiredFov = Math.min(76, 62 + Math.max(0, (bike.speed - 36) * 0.52) + (bike.overdriveTimer > 0 ? 4.5 : 0));
-    cam.fov += (desiredFov - cam.fov) * Math.min(1, rawDt * 8);
+    const desiredFov = (mode === 'fpv')
+      ? Math.min(98, 88 + Math.max(0, (bike.speed - 36) * 0.28) + ((bike.overdriveTimer > 0 || bike.padBoostTimer > 0) ? 5.0 : 0))
+      : Math.min(76, 62 + Math.max(0, (bike.speed - 36) * 0.52) + (bike.overdriveTimer > 0 ? 4.5 : 0));
+    cam.fov += (desiredFov - cam.fov) * Math.min(1, rawDt * 10);
     cam.updateProjectionMatrix();
 
     const LIM = HALF - 2.6;
@@ -3868,8 +3997,15 @@
       cam.position.lerp(new THREE.Vector3(cx, by + 16 + squeeze * 6.5 + sy, cz), snapAlpha);
       targetVec.lerp(new THREE.Vector3(bike.x + d.x * 12, by + 0.5, bike.z + d.z * 12), snapAlpha);
     } else if (mode === 'fpv') {
-      cam.position.lerp(new THREE.Vector3(bike.x + d.x * 0.9 + sx * 0.3, by + 1.52 + sy * 0.25, bike.z + d.z * 0.9), Math.min(1, rawDt * 42));
-      targetVec.lerp(new THREE.Vector3(bike.x + d.x * 28, by + 1.32, bike.z + d.z * 28), Math.min(1, rawDt * 34));
+      const g = (cam === camera) ? fpvGlance : 0;
+      const cosG = Math.cos(g), sinG = Math.sin(g);
+      const lookX = d.x * cosG - d.z * sinG;
+      const lookZ = d.z * cosG + d.x * sinG;
+      const eyeX = bike.x + d.x * 0.12 + sx * 0.18;
+      const eyeY = by + 2.55 + sy * 0.16;
+      const eyeZ = bike.z + d.z * 0.12;
+      cam.position.lerp(new THREE.Vector3(eyeX, eyeY, eyeZ), Math.min(1, rawDt * 55));
+      targetVec.lerp(new THREE.Vector3(bike.x + lookX * 30, by + 1.55, bike.z + lookZ * 30), Math.min(1, rawDt * 48));
     } else {
       const ISO_LIM = HALF - 6;
       const cx = Math.max(-ISO_LIM, Math.min(ISO_LIM, bike.x + 26 + sx));
@@ -3878,7 +4014,8 @@
       targetVec.lerp(new THREE.Vector3(bike.x + d.x * 8, by, bike.z + d.z * 8), snapAlpha);
     }
     cam.lookAt(targetVec);
-    if (mode === 'low' || mode === 'fpv') cam.rotateZ(bank);
+    if (mode === 'low') cam.rotateZ(bank);
+    else if (mode === 'fpv') cam.rotateZ(bank * 0.45);
   }
 
   function step(rawDt) {
@@ -4453,14 +4590,38 @@
 
     const snapAlpha = Math.min(1, rawDt * camSnap);
     const sx = (Math.random() - 0.5) * shake * 1.4, sy = (Math.random() - 0.5) * shake * 1.4;
+    // Smooth Q/E Quick-Glance interpolation for FPV cockpit
+    if (camMode !== 'fpv' || !running || paused || attractMode) fpvGlanceTarget = 0;
+    fpvGlance += (fpvGlanceTarget - fpvGlance) * Math.min(1, rawDt * 18);
+
     // C6: In Split-Screen, if P1 shatters while P2 is still fighting AI, P1's viewport spectates P2
     const p1CamTarget = (isSplitScreen() && !p.alive && cycles[1] && cycles[1].alive) ? cycles[1] : p;
+    const p2CamTarget = (isSplitScreen() && cycles[1]) ? ((!cycles[1].alive && cycles[0] && cycles[0].alive) ? cycles[0] : cycles[1]) : null;
+    cycles.forEach(c => {
+      if (!c.mesh || !c.mesh.userData) return;
+      const inFpv = running && !attractMode && c.alive && (
+        (camMode === 'fpv' && c === p1CamTarget) ||
+        (isSplitScreen() && camMode2 === 'fpv' && c === p2CamTarget)
+      );
+      if (c.mesh.userData.riderParts) {
+        c.mesh.userData.riderParts.forEach(part => { part.visible = !inFpv; });
+      }
+      if (c.mesh.userData.fpvCockpit) {
+        c.mesh.userData.fpvCockpit.visible = inFpv;
+        if (inFpv) {
+          c.mesh.userData.fpvCockpit.rotation.y = -(c.bankAngle || 0) * 0.35;
+          if (c.mesh.userData.fpvDashBar) {
+            c.mesh.userData.fpvDashBar.scale.x = Math.max(0.18, Math.min(1.0, (c.speed || 32) / 78));
+          }
+        }
+      }
+    });
+
     positionChaseCamera(camera, lookTarget, p1CamTarget, camMode, camBank, snapAlpha, rawDt, sx, sy);
 
     camBank2 += (0 - camBank2) * Math.min(1, rawDt * 10);
     if (isSplitScreen() && cycles[1] && camera2) {
       const p2 = cycles[1];
-      const p2CamTarget = (!p2.alive && cycles[0] && cycles[0].alive) ? cycles[0] : p2;
       positionChaseCamera(camera2, lookTarget2, p2CamTarget, camMode2, camBank2, snapAlpha, rawDt, sx, sy);
       document.getElementById('p2-speed-num').textContent = Math.round(p2.speed * 4.2);
       document.getElementById('p2-speed-fill').style.width = Math.min(100, (p2.speed / 85) * 100) + '%';
@@ -4519,7 +4680,49 @@
       }
     }
 
-    document.getElementById('visor-hud').classList.toggle('on', camMode === 'fpv' && running && !attractMode && !paused);
+    const fpvActive = camMode === 'fpv' && running && !attractMode && !paused && p1CamTarget && p1CamTarget.alive;
+    document.getElementById('visor-hud').classList.toggle('on', !!fpvActive);
+    document.getElementById('radar').classList.toggle('fpv-radar', !!fpvActive);
+    if (fpvActive) {
+      const cFront = rayClearance(p1CamTarget.x, p1CamTarget.z, p1CamTarget.dir, p1CamTarget);
+      const cLeft = rayClearance(p1CamTarget.x, p1CamTarget.z, (p1CamTarget.dir + 3) % 4, p1CamTarget);
+      const cRight = rayClearance(p1CamTarget.x, p1CamTarget.z, (p1CamTarget.dir + 1) % 4, p1CamTarget);
+
+      const vLeft = document.getElementById('visor-left');
+      const vLeftTxt = document.getElementById('visor-left-txt');
+      vLeft.classList.remove('open', 'tight', 'danger');
+      if (cLeft < 10) { vLeft.classList.add('danger'); vLeftTxt.textContent = `${Math.max(1, Math.round(cLeft))}m`; }
+      else if (cLeft < 22) { vLeft.classList.add('tight'); vLeftTxt.textContent = `TIGHT ${Math.round(cLeft)}m`; }
+      else { vLeft.classList.add('open'); vLeftTxt.textContent = 'OPEN'; }
+
+      const vRight = document.getElementById('visor-right');
+      const vRightTxt = document.getElementById('visor-right-txt');
+      vRight.classList.remove('open', 'tight', 'danger');
+      if (cRight < 10) { vRight.classList.add('danger'); vRightTxt.textContent = `${Math.max(1, Math.round(cRight))}m`; }
+      else if (cRight < 22) { vRight.classList.add('tight'); vRightTxt.textContent = `${Math.round(cRight)}m TIGHT`; }
+      else { vRight.classList.add('open'); vRightTxt.textContent = 'OPEN'; }
+
+      const vDist = document.getElementById('visor-dist');
+      const vRet = document.getElementById('visor-reticle');
+      vDist.classList.remove('warn', 'danger');
+      vRet.classList.remove('warn', 'danger');
+      if (cFront < 14) {
+        vDist.classList.add('danger'); vRet.classList.add('danger');
+        vDist.textContent = `⚠ ${Math.max(1, Math.round(cFront))}m AHEAD`;
+      } else if (cFront < 26) {
+        vDist.classList.add('warn'); vRet.classList.add('warn');
+        vDist.textContent = `${Math.round(cFront)}m AHEAD`;
+      } else if (cFront < 48) {
+        vDist.textContent = `${Math.round(cFront)}m`;
+      } else {
+        vDist.textContent = 'CLEAR';
+      }
+
+      const vHint = document.getElementById('visor-glance-hint');
+      if (fpvGlanceTarget < -0.1) { vHint.textContent = '◀ GLANCE LEFT'; vHint.classList.add('active'); }
+      else if (fpvGlanceTarget > 0.1) { vHint.textContent = 'GLANCE RIGHT ▶'; vHint.classList.add('active'); }
+      else { vHint.textContent = 'Q / E GLANCE · C CAM'; vHint.classList.remove('active'); }
+    }
     const vig = document.getElementById('vignette');
     if (isSplitScreen()) {
       vig.classList.remove('danger', 'grind');
@@ -4630,6 +4833,14 @@
     const rc = document.getElementById('radar'), ctx = rc.getContext('2d');
     ctx.fillStyle = '#02050c'; ctx.fillRect(0, 0, rc.width, rc.height);
     const scale = rc.width / ARENA;
+    const myCyc = cycles[mySlot] || cycles[0];
+    const headingUp = camMode === 'fpv' && running && !attractMode && myCyc && myCyc.alive;
+    ctx.save();
+    if (headingUp) {
+      ctx.translate(rc.width / 2, rc.height / 2);
+      ctx.rotate(-myCyc.dir * (Math.PI / 2));
+      ctx.translate(-rc.width / 2, -rc.height / 2);
+    }
     arenaDecks.forEach(dk => {
       ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
       ctx.fillRect((dk.x1 + HALF) * scale, (dk.z1 + HALF) * scale, (dk.x2 - dk.x1) * scale, (dk.z2 - dk.z1) * scale);
@@ -4684,10 +4895,22 @@
       });
       ctx.stroke();
       if (c.alive) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect((c.x + HALF) * scale - 2, (c.z + HALF) * scale - 2, 4, 4);
+        ctx.fillStyle = (c === myCyc) ? '#38bdf8' : '#ffffff';
+        ctx.fillRect((c.x + HALF) * scale - 2.2, (c.z + HALF) * scale - 2.2, 4.4, 4.4);
       }
     });
+    ctx.restore();
+    if (headingUp) {
+      // Forward heading chevron at top center so UP is unmistakably your nose direction
+      const cx = rc.width / 2;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(cx, 3);
+      ctx.lineTo(cx - 5, 10);
+      ctx.lineTo(cx + 5, 10);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
 
   function togglePause() {
@@ -4829,6 +5052,10 @@
       return;
     }
     if (!running || paused || attractMode || countdown > 0) return;
+    if (camMode === 'fpv') {
+      if (e.key === 'q' || e.key === 'Q') { fpvGlanceTarget = -1.12; return; }
+      if (e.key === 'e' || e.key === 'E') { fpvGlanceTarget = 1.12; return; }
+    }
     if (isOnlineGame() && netRole === 'guest') {
       if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft' || e.key === 'z' || e.key === 'Z') netSendTo(netConn, { t: 'turn', d: -1 });
       if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight' || e.key === 'x' || e.key === 'X') netSendTo(netConn, { t: 'turn', d: 1 });
@@ -4852,11 +5079,13 @@
     if (e.code === 'Space') { e.preventDefault(); boostHeld = true; }
   });
   window.addEventListener('keyup', e => {
+    if (e.key === 'q' || e.key === 'Q' || e.key === 'e' || e.key === 'E') fpvGlanceTarget = 0;
     if (e.code === 'Space') { boostHeld = false; if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'ctrl', b: false, k: brakeHeld }); }
     if (e.key === 'Shift' || e.code === 'ShiftLeft') { brakeHeld = false; if (isOnlineGame() && netRole === 'guest') netSendTo(netConn, { t: 'ctrl', b: boostHeld, k: false }); }
     if (e.key === 'ArrowUp' || e.code === 'ShiftRight') boostHeld2 = false;
     if (e.key === 'ArrowDown') brakeHeld2 = false;
   });
+  window.addEventListener('blur', () => { fpvGlanceTarget = 0; });
 
   window.onload = function() {
     initThree();
