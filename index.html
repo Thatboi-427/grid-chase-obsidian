@@ -553,10 +553,10 @@
           <div class="cfg-item">
             <label for="arena-select">Arena Sector</label>
             <select id="arena-select">
-              <option value="open">Open Grid (Classic Flat)</option>
-              <option value="pillars">4-Pillar Foundry (2-Floor + Boost + Jumps)</option>
-              <option value="reactor">Reactor Core (Catwalk + Portals + Lasers)</option>
-              <option value="citadel">Skybridge Citadel (Dual-Layer + All Tech)</option>
+              <option value="open">Open Grid (Classic 180m)</option>
+              <option value="pillars">Titan Foundry (270m · Molten Forge)</option>
+              <option value="reactor">Quantum Reactor (270m · Accelerator)</option>
+              <option value="citadel">Skybridge Citadel (288m · Metropolis)</option>
             </select>
           </div>
           <div class="cfg-item">
@@ -772,7 +772,9 @@
 
 <script>
 (function() {
-  const ARENA = 180, HALF = 90;
+  const BASE_ARENA = 180, BASE_HALF = 90;
+  let ARENA = 180, HALF = 90;
+  let arenaShellGroup = null, animatedMapProps = [];
   const DIRS = [{ x: 0, z: -1 }, { x: 1, z: 0 }, { x: 0, z: 1 }, { x: -1, z: 0 }];
   const ALL_COLORS = [0xfacc15, 0x38bdf8, 0xa855f7, 0xf43f5e, 0x10b981, 0xf8fafc];
 
@@ -1032,6 +1034,7 @@
   }
 
   function buildCinematicEnvironment() {
+    const shellTarget = arenaShellGroup || scene;
     buildProceduralSkyDome();
     if (GFX_CFG.lightning) {
       lightningLight = new THREE.DirectionalLight(0x93c5fd, 0);
@@ -1055,10 +1058,10 @@
         ].forEach(b => {
           const tier = new THREE.Mesh(new THREE.BoxGeometry(b.w, 6, b.d), tierMat);
           tier.position.set(b.x, elev, b.z);
-          scene.add(tier);
+          shellTarget.add(tier);
           const rail = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.2, 0.45, b.d + 0.2), t === 1 ? goldStrip : cyanStrip);
           rail.position.set(b.x, elev + 3.2, b.z);
-          scene.add(rail);
+          shellTarget.add(rail);
         });
       }
       // Cantilevered Obsidian-Glass Stadium Ribs wrapping all 4 walls
@@ -1079,7 +1082,7 @@
           trim.position.set(rb.x, 22, rb.z);
           trim.rotation.y = rb.ry;
           trim.rotation.x = 0.22;
-          scene.add(rib, trim);
+          shellTarget.add(rib, trim);
         });
       }
 
@@ -1114,7 +1117,7 @@
         const board = new THREE.Mesh(new THREE.PlaneGeometry(46, 11.5), jumboMat);
         board.position.set(jb.x, 42, jb.z);
         board.rotation.y = jb.ry;
-        scene.add(board);
+        shellTarget.add(board);
       });
 
       // 4 Towering Corner Stadium Floodlight Pylons + Sweeping Volumetric Searchlights
@@ -1133,7 +1136,7 @@
         ray.position.set(0, -46, 0);
         pivot.add(ray);
         pivot.userData = { baseX: px, baseZ: pz, phase: idx * 1.57 };
-        scene.add(pylon, bulb);
+        shellTarget.add(pylon, bulb);
         directorsCutGroup.add(pivot);
         searchlights.push(pivot);
       });
@@ -1148,11 +1151,11 @@
         const mesa = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), rockMat);
         mesa.position.set(Math.cos(ang) * dist, h * 0.42, Math.sin(ang) * dist);
         mesa.rotation.y = i * 0.7;
-        scene.add(mesa);
+        shellTarget.add(mesa);
         if (i % 3 === 0) {
           const vein = new THREE.Mesh(new THREE.BoxGeometry(0.45, h * 0.7, 0.45), veinMat);
           vein.position.set(Math.cos(ang) * (dist - r * 0.45), h * 0.32, Math.sin(ang) * (dist - r * 0.45));
-          scene.add(vein);
+          shellTarget.add(vein);
         }
       }
       // Colossal Obsidian Sky Beam piercing the sky!
@@ -1167,7 +1170,7 @@
         new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
       );
       outerBeam.position.set(px, 160, pz);
-      scene.add(coreBeam, outerBeam);
+      shellTarget.add(coreBeam, outerBeam);
       for (let r = 0; r < 4; r++) {
         const pr = new THREE.Mesh(
           new THREE.TorusGeometry(16 + r * 6, 0.45, 8, 36),
@@ -1175,7 +1178,7 @@
         );
         pr.rotation.x = Math.PI / 2;
         pr.position.set(px, 12 + r * 28, pz);
-        scene.add(pr);
+        shellTarget.add(pr);
         portalRings.push(pr);
       }
     } else if (GFX_CFG.envType === 'encom_cathedral') {
@@ -1186,10 +1189,10 @@
       for (let i = 0; i < 4; i++) {
         const arch = new THREE.Mesh(new THREE.TorusGeometry(HALF + 16, 2.2, 10, 48, Math.PI), archMat);
         arch.rotation.y = (i / 4) * Math.PI;
-        scene.add(arch);
+        shellTarget.add(arch);
         const strip = new THREE.Mesh(new THREE.TorusGeometry(HALF + 13.8, 0.35, 8, 48, Math.PI), i % 2 === 0 ? neonGold : neonCyan);
         strip.rotation.y = (i / 4) * Math.PI;
-        scene.add(strip);
+        shellTarget.add(strip);
       }
       // Suspended holographic crown rings over arena center
       for (let k = 0; k < 2; k++) {
@@ -1199,7 +1202,7 @@
         );
         crown.rotation.x = Math.PI / 2;
         crown.position.y = 58 + k * 12;
-        scene.add(crown);
+        shellTarget.add(crown);
         portalRings.push(crown);
       }
     }
@@ -2018,8 +2021,9 @@
   }
 
   function buildSkyline() {
+    const shellTarget = arenaShellGroup || scene;
     directorsCutGroup = new THREE.Group();
-    scene.add(directorsCutGroup);
+    shellTarget.add(directorsCutGroup);
 
     const winTex = createSkyscraperTexture();
     const towerMat = new THREE.MeshStandardMaterial({
@@ -2039,10 +2043,10 @@
       const bx = Math.cos(ang) * dist, bz = Math.sin(ang) * dist;
       const tower = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), towerMat);
       tower.position.set(bx, h / 2 - 4, bz);
-      scene.add(tower);
+      shellTarget.add(tower);
       const stripe = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.9, w + 0.4), i % 4 === 0 ? accentGold : accentCyan);
       stripe.position.set(bx, h - 5, bz);
-      scene.add(stripe);
+      shellTarget.add(stripe);
     }
 
     // Elevated Glowing Light-Rail Transit Bridges + 12 Moving Neon Transit Streaks
@@ -2162,13 +2166,15 @@
       metalness: 0.92, roughness: 0.15,
       transparent: true, opacity: 0.84
     });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(ARENA, ARENA), sceneFloorMat);
+    arenaShellGroup = new THREE.Group();
+    scene.add(arenaShellGroup);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(BASE_ARENA, BASE_ARENA), sceneFloorMat);
     floor.rotation.x = -Math.PI / 2;
-    scene.add(floor);
+    arenaShellGroup.add(floor);
 
-    const subFloor = new THREE.Mesh(new THREE.PlaneGeometry(ARENA * 2.5, ARENA * 2.5), new THREE.MeshBasicMaterial({ color: 0x010206 }));
+    const subFloor = new THREE.Mesh(new THREE.PlaneGeometry(BASE_ARENA * 2.5, BASE_ARENA * 2.5), new THREE.MeshBasicMaterial({ color: 0x010206 }));
     subFloor.rotation.x = -Math.PI / 2; subFloor.position.y = -2.2;
-    scene.add(subFloor);
+    arenaShellGroup.add(subFloor);
 
     // Trial 1-3 Upgraded Arena Perimeter Fortress Walls: PBR Armor + 3D Crash Curb + Pilasters + GLSL Containment Field
     const perimTex = createPerimeterTexture();
@@ -2198,7 +2204,7 @@
       // 1. Main PBR Armored Glass Wall (reacts to headlights, PointLights & lightning!)
       const wall = new THREE.Mesh(new THREE.BoxGeometry(isX ? ARENA : 1.4, h, isX ? 1.4 : ARENA), wallMat);
       wall.position.set(side.x - side.nx * 0.7, h / 2, side.z - side.nz * 0.7);
-      scene.add(wall);
+      arenaShellGroup.add(wall);
 
       // 2. Sculpted 3D Base Crash Curb + Glowing Gold Floor-Seam Strip + Upper Cornice Rail
       const curb = new THREE.Mesh(new THREE.BoxGeometry(isX ? ARENA : 1.8, 2.0, isX ? 1.8 : ARENA), curbMat);
@@ -2209,7 +2215,7 @@
       topCornice.position.set(side.x - side.nx * 0.4, h + 0.3, side.z - side.nz * 0.4);
       const topStrip = new THREE.Mesh(new THREE.BoxGeometry(isX ? ARENA : 0.28, 0.28, isX ? 0.28 : ARENA), railCyan);
       topStrip.position.set(side.x + side.nx * 0.75, h + 0.2, side.z + side.nz * 0.75);
-      scene.add(curb, lowStrip, topCornice, topStrip);
+      arenaShellGroup.add(curb, lowStrip, topCornice, topStrip);
 
       // 3. 3D Armored Structural Buttress Pilasters every 22.5 units for visceral speed parallax
       for (let pos = -HALF + 22.5; pos <= HALF - 22.5; pos += 22.5) {
@@ -2219,14 +2225,14 @@
         pil.position.set(px, h / 2, pz);
         const strip = new THREE.Mesh(new THREE.BoxGeometry(isX ? 0.26 : 0.22, h - 1.5, isX ? 0.22 : 0.26), railCyan);
         strip.position.set(px + side.nx * 0.7, h / 2, pz + side.nz * 0.7);
-        scene.add(pil, strip);
+        arenaShellGroup.add(pil, strip);
       }
 
       // 4. Animated GLSL Electrified Containment Forcefield Plane inset on inner face
       const field = new THREE.Mesh(new THREE.PlaneGeometry(ARENA, h - 2), fieldMat);
       field.position.set(side.x + side.nx * 0.18, h / 2 + 0.5, side.z + side.nz * 0.18);
       field.rotation.y = side.ry;
-      scene.add(field);
+      arenaShellGroup.add(field);
     });
 
     buildSkyline();
@@ -2274,33 +2280,37 @@
   const BOOST_TEX_ON = createChevronTexture(true);
   const BOOST_TEX_OFF = createChevronTexture(false);
 
-  function addElevatedDeck(x1, x2, z1, z2, y, th) {
+  function addElevatedDeck(x1, x2, z1, z2, y, th, pal) {
     const w = x2 - x1, d = z2 - z1, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
     arenaDecks.push({ x1, x2, z1, z2, y });
     const deckMat = new THREE.MeshStandardMaterial({
-      color: th.pillarBody, emissive: th.floorEm, emissiveIntensity: 0.65,
-      metalness: 0.85, roughness: 0.2, transparent: true, opacity: 0.84
+      color: (pal && pal.body) || th.pillarBody,
+      emissive: (pal && pal.em) || th.floorEm,
+      emissiveIntensity: (pal && pal.emInt) || 0.72,
+      metalness: 0.85, roughness: 0.2, transparent: true, opacity: 0.86
     });
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.55, d), deckMat);
-    slab.position.set(cx, y - 0.28, cz);
-    const trimMat = new THREE.MeshBasicMaterial({ color: th.railB });
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.25, 0.16, d + 0.25), trimMat);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.58, d), deckMat);
+    slab.position.set(cx, y - 0.29, cz);
+    const trimMat = new THREE.MeshBasicMaterial({ color: (pal && pal.railB) || th.railB });
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.18, d + 0.3), trimMat);
     trim.position.set(cx, y - 0.02, cz);
     scene.add(slab, trim);
     pillarMeshes.push(slab, trim);
   }
 
-  function addSlopedRamp(x1, x2, z1, z2, axis, lowEdge, highEdge, yHigh, th) {
+  function addSlopedRamp(x1, x2, z1, z2, axis, lowEdge, highEdge, yHigh, th, pal) {
     arenaRamps.push({ x1, x2, z1, z2, axis, lowEdge, highEdge, yLow: 0, yHigh });
     const w = x2 - x1, d = z2 - z1, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
     const run = Math.abs(highEdge - lowEdge);
     const slopeLen = Math.hypot(run, yHigh);
     const angle = Math.atan2(yHigh, run);
     const rampMat = new THREE.MeshStandardMaterial({
-      color: th.pillarBody, emissive: th.wallEm, emissiveIntensity: 0.75,
-      metalness: 0.82, roughness: 0.22, transparent: true, opacity: 0.88
+      color: (pal && pal.body) || th.pillarBody,
+      emissive: (pal && pal.em) || th.wallEm,
+      emissiveIntensity: (pal && pal.emInt) || 0.82,
+      metalness: 0.82, roughness: 0.22, transparent: true, opacity: 0.90
     });
-    const edgeMat = new THREE.MeshBasicMaterial({ color: th.railA });
+    const edgeMat = new THREE.MeshBasicMaterial({ color: (pal && pal.railA) || th.railA });
     const g = new THREE.Group();
     const geom = axis === 'z' ? new THREE.BoxGeometry(w, 0.36, slopeLen) : new THREE.BoxGeometry(slopeLen, 0.36, d);
     const mesh = new THREE.Mesh(geom, rampMat);
@@ -2449,6 +2459,14 @@
         lg.beamMat.opacity = 0.0;
       }
     });
+    const tNow = performance.now() * 0.001;
+    for (let i = 0; i < animatedMapProps.length; i++) {
+      const p = animatedMapProps[i];
+      if (p.rx) p.mesh.rotation.x += dt * p.rx;
+      if (p.ry) p.mesh.rotation.y += dt * p.ry;
+      if (p.rz) p.mesh.rotation.z += dt * p.rz;
+      if (p.bobAmp) p.mesh.position.y = p.baseY + Math.sin(tNow * (p.bobSpd || 2.0) + (p.phase || 0)) * p.bobAmp;
+    }
   }
 
   function getSurfaceInfo(x, z, curY) {
@@ -2476,87 +2494,246 @@
     return { y: 0, onRamp: null, slopeSign: 0 };
   }
 
+  function applyArenaScale() {
+    const targetArena = (arenaMode === 'citadel') ? 288 : (arenaMode === 'pillars' || arenaMode === 'reactor') ? 270 : BASE_ARENA;
+    ARENA = targetArena;
+    HALF = targetArena / 2;
+    const s = ARENA / BASE_ARENA;
+    if (arenaShellGroup) arenaShellGroup.scale.set(s, 1, s);
+    if (sceneFloorMat) {
+      if (sceneFloorMat.map) { sceneFloorMat.map.repeat.set(18 * s, 18 * s); sceneFloorMat.map.needsUpdate = true; }
+      if (sceneFloorMat.roughnessMap) { sceneFloorMat.roughnessMap.repeat.set(18 * s, 18 * s); }
+      if (sceneFloorMat.bumpMap) { sceneFloorMat.bumpMap.repeat.set(18 * s, 18 * s); }
+    }
+    if (camera) { camera.far = 980; camera.updateProjectionMatrix(); }
+    if (camera2) { camera2.far = 980; camera2.updateProjectionMatrix(); }
+    if (!stormActive) arenaHalf = HALF;
+  }
+
   function rebuildPillars() {
+    applyArenaScale();
     pillarMeshes.forEach(m => scene.remove(m));
     pillarMeshes = [];
+    animatedMapProps = [];
     arenaDecks = []; arenaRamps = []; boostPads = []; jumpPads = []; warpPortals = []; laserGates = [];
     const th = ARENA_THEMES[arenaTheme] || ARENA_THEMES.obsidian;
+    let mapPillarPal = null;
+
     if (arenaMode === 'pillars') {
-      // 4-Pillar Foundry: 2-Level Overpass Ring + 4 Cardinal Ramps + 4 Cooldown Boost Strips + 2 Center Jump Pads
-      pillars = [{ x: -34, z: -34, r: 4.2 }, { x: 34, z: -34, r: 4.2 }, { x: -34, z: 34, r: 4.2 }, { x: 34, z: 34, r: 4.2 }];
-      addElevatedDeck(-38, 38, -38, -29, 8.0, th);
-      addElevatedDeck(-38, 38, 29, 38, 8.0, th);
-      addElevatedDeck(-38, -29, -29, 29, 8.0, th);
-      addElevatedDeck(29, 38, -29, 29, 8.0, th);
-      // 4 Sloped Ramps connecting Ground -> Overpass
-      addSlopedRamp(-6, 6, -60, -38, 'z', -60, -38, 8.0, th);
-      addSlopedRamp(-6, 6, 38, 60, 'z', 60, 38, 8.0, th);
-      addSlopedRamp(-60, -38, -6, 6, 'x', -60, -38, 8.0, th);
-      addSlopedRamp(38, 60, -6, 6, 'x', 60, 38, 8.0, th);
-      // 4 Outer Lane Turbo Boost Strips (turn OFF for 8s after use!)
-      addBoostPad(0, -72, 0, Math.PI / 2);
-      addBoostPad(0, 72, 0, Math.PI / 2);
-      addBoostPad(-72, 0, 0, 0);
-      addBoostPad(72, 0, 0, 0);
-      // 2 Center Foundry Jump Pads
-      addJumpPad(-16, 0, 0);
-      addJumpPad(16, 0, 0);
+      // TITAN FOUNDRY (270x270) — Massive Molten Industrial Forge with 4 Smelter Towers, Overhead Gantries,
+      // Molten Floor Channels, Dual-Ring Overpass + Central Crucible Deck, 8 Ramps, 8 Boost Strips & 4 Jump Pads
+      const pal = { body: 0x24140d, em: 0xc2410c, emInt: 0.85, railA: 0xfacc15, railB: 0xf97316 };
+      mapPillarPal = pal;
+      pillars = [
+        { x: -52, z: -52, r: 5.6, h: 30 }, { x: 52, z: -52, r: 5.6, h: 30 },
+        { x: -52, z: 52, r: 5.6, h: 30 }, { x: 52, z: 52, r: 5.6, h: 30 }
+      ];
+      addElevatedDeck(-58, 58, -58, -44, 8.5, th, pal);
+      addElevatedDeck(-58, 58, 44, 58, 8.5, th, pal);
+      addElevatedDeck(-58, -44, -44, 44, 8.5, th, pal);
+      addElevatedDeck(44, 58, -44, 44, 8.5, th, pal);
+      addElevatedDeck(-20, 20, -20, 20, 8.5, th, pal);
+      addElevatedDeck(-8, 8, -44, -20, 8.5, th, pal);
+      addElevatedDeck(-8, 8, 20, 44, 8.5, th, pal);
+      addElevatedDeck(-44, -20, -8, 8, 8.5, th, pal);
+      addElevatedDeck(20, 44, -8, 8, 8.5, th, pal);
+      addSlopedRamp(-8, 8, -90, -58, 'z', -90, -58, 8.5, th, pal);
+      addSlopedRamp(-8, 8, 58, 90, 'z', 90, 58, 8.5, th, pal);
+      addSlopedRamp(-90, -58, -8, 8, 'x', -90, -58, 8.5, th, pal);
+      addSlopedRamp(58, 90, -8, 8, 'x', 90, 58, 8.5, th, pal);
+      addSlopedRamp(-44, -20, -34, -24, 'x', -20, -44, 8.5, th, pal);
+      addSlopedRamp(20, 44, 24, 34, 'x', 20, 44, 8.5, th, pal);
+      addSlopedRamp(24, 34, -44, -20, 'z', -20, -44, 8.5, th, pal);
+      addSlopedRamp(-34, -24, 20, 44, 'z', 20, 44, 8.5, th, pal);
+      addBoostPad(0, -110, 0, Math.PI / 2);
+      addBoostPad(0, 110, 0, Math.PI / 2);
+      addBoostPad(-110, 0, 0, 0);
+      addBoostPad(110, 0, 0, 0);
+      addBoostPad(0, -51, 8.5, Math.PI / 2);
+      addBoostPad(0, 51, 8.5, Math.PI / 2);
+      addBoostPad(-51, 0, 8.5, 0);
+      addBoostPad(51, 0, 8.5, 0);
+      addJumpPad(-30, 0, 0);
+      addJumpPad(30, 0, 0);
+      addJumpPad(0, -30, 0);
+      addJumpPad(0, 30, 0);
+      const magmaMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, depthWrite: false });
+      const magmaCoreMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+      [[-98, 0, 4.5, 196], [98, 0, 4.5, 196], [0, -98, 196, 4.5], [0, 98, 196, 4.5]].forEach(([mx, mz, mw, md]) => {
+        const ch = new THREE.Mesh(new THREE.PlaneGeometry(mw, md), magmaMat);
+        ch.rotation.x = -Math.PI / 2; ch.position.set(mx, 0.05, mz);
+        const core = new THREE.Mesh(new THREE.PlaneGeometry(mw > md ? mw : 1.1, md > mw ? md : 1.1), magmaCoreMat);
+        core.rotation.x = -Math.PI / 2; core.position.set(mx, 0.07, mz);
+        scene.add(ch, core); pillarMeshes.push(ch, core);
+      });
+      const gantryMat = new THREE.MeshStandardMaterial({ color: 0x1c1412, metalness: 0.9, roughness: 0.25 });
+      const gantryGlow = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+      [[0, 24, -52, 104, 1.8, 2.2], [0, 24, 52, 104, 1.8, 2.2], [-52, 24, 0, 2.2, 1.8, 104], [52, 24, 0, 2.2, 1.8, 104]].forEach(([gx, gy, gz, gw, gh, gd]) => {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, gd), gantryMat);
+        beam.position.set(gx, gy, gz);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(gw, 0.25, gd > gw ? gd : 0.3), gantryGlow);
+        strip.position.set(gx, gy - 1.0, gz);
+        scene.add(beam, strip); pillarMeshes.push(beam, strip);
+      });
+      pillars.forEach((pl, i) => {
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(pl.r + 2.0, 0.35, 8, 28), gantryGlow);
+        halo.rotation.x = Math.PI / 2; halo.position.set(pl.x, pl.h + 1.5, pl.z);
+        scene.add(halo); pillarMeshes.push(halo);
+        animatedMapProps.push({ mesh: halo, rz: 0.9, bobAmp: 1.4, bobSpd: 1.8, baseY: pl.h + 1.8, phase: i * 1.5 });
+      });
+
     } else if (arenaMode === 'reactor') {
-      // Reactor Core: Central Core + Raised Catwalk Ring + 4 Ramps + Paired Warp Portals + Pulsing Laser Gates
-      pillars = [{ x: 0, z: 0, r: 9 }, { x: -48, z: -48, r: 4.2 }, { x: 48, z: -48, r: 4.2 }, { x: -48, z: 48, r: 4.2 }, { x: 48, z: 48, r: 4.2 }];
-      addElevatedDeck(-28, 28, -28, -19, 8.0, th);
-      addElevatedDeck(-28, 28, 19, 28, 8.0, th);
-      addElevatedDeck(-28, -19, -19, 19, 8.0, th);
-      addElevatedDeck(19, 28, -19, 19, 8.0, th);
-      addSlopedRamp(-5.5, 5.5, -50, -28, 'z', -50, -28, 8.0, th);
-      addSlopedRamp(-5.5, 5.5, 28, 50, 'z', 50, 28, 8.0, th);
-      addSlopedRamp(-50, -28, -5.5, 5.5, 'x', -50, -28, 8.0, th);
-      addSlopedRamp(28, 50, -5.5, 5.5, 'x', 50, 28, 8.0, th);
-      // Paired Warp Portals on opposite flanks
-      addWarpPortalPair(-70, 0, 70, 0, 0, 0x22d3ee);
-      addWarpPortalPair(0, -70, 0, 70, 0, 0xe879f9);
-      // 4 Pulsing Laser Gates (staggered phases)
-      addLaserGate(-48, -42, -48, -16, 0, 0);
-      addLaserGate(48, 16, 48, 42, 0, 0);
-      addLaserGate(16, -48, 42, -48, 0, 4.75);
-      addLaserGate(-42, 48, -16, 48, 0, 4.75);
+      // QUANTUM REACTOR (270x270) — Colossal Sci-Fi Particle Accelerator with 3 Counter-Rotating Gyro-Rings,
+      // Skyward Plasma Beam, Concentric Floor Circuits, Elevated Catwalk + 2 Outer Overlooks, 6 Warp Portals & 8 Laser Gates
+      const pal = { body: 0x07182b, em: 0x0891b2, emInt: 0.85, railA: 0x22d3ee, railB: 0xe879f9 };
+      mapPillarPal = pal;
+      pillars = [
+        { x: 0, z: 0, r: 11.5, h: 42 },
+        { x: -76, z: -76, r: 5.2, h: 24 }, { x: 76, z: -76, r: 5.2, h: 24 },
+        { x: -76, z: 76, r: 5.2, h: 24 }, { x: 76, z: 76, r: 5.2, h: 24 }
+      ];
+      addElevatedDeck(-42, 42, -42, -30, 8.5, th, pal);
+      addElevatedDeck(-42, 42, 30, 42, 8.5, th, pal);
+      addElevatedDeck(-42, -30, -30, 30, 8.5, th, pal);
+      addElevatedDeck(30, 42, -30, 30, 8.5, th, pal);
+      addSlopedRamp(-7, 7, -70, -42, 'z', -70, -42, 8.5, th, pal);
+      addSlopedRamp(-7, 7, 42, 70, 'z', 70, 42, 8.5, th, pal);
+      addSlopedRamp(-70, -42, -7, 7, 'x', -70, -42, 8.5, th, pal);
+      addSlopedRamp(42, 70, -7, 7, 'x', 70, 42, 8.5, th, pal);
+      addElevatedDeck(-16, 16, -110, -96, 8.5, th, pal);
+      addSlopedRamp(-7, 7, -96, -74, 'z', -74, -96, 8.5, th, pal);
+      addElevatedDeck(-16, 16, 96, 110, 8.5, th, pal);
+      addSlopedRamp(-7, 7, 74, 96, 'z', 74, 96, 8.5, th, pal);
+      addWarpPortalPair(-108, 0, 108, 0, 0, 0x22d3ee);
+      addWarpPortalPair(0, -104, 0, 104, 8.5, 0xe879f9);
+      addWarpPortalPair(-98, -98, 98, 98, 0, 0x10b981);
+      addLaserGate(-76, -68, -76, -34, 0, 0);
+      addLaserGate(76, 34, 76, 68, 0, 0);
+      addLaserGate(34, -76, 68, -76, 0, 4.75);
+      addLaserGate(-68, 76, -34, 76, 0, 4.75);
+      addLaserGate(-34, -76, -68, -76, 0, 2.4);
+      addLaserGate(68, 76, 34, 76, 0, 2.4);
+      addLaserGate(-76, 34, -76, 68, 0, 7.1);
+      addLaserGate(76, -68, 76, -34, 0, 7.1);
+      addBoostPad(-58, -58, 0, -Math.PI / 4);
+      addBoostPad(58, 58, 0, -Math.PI / 4);
+      addBoostPad(58, -58, 0, Math.PI / 4);
+      addBoostPad(-58, 58, 0, Math.PI / 4);
+      addJumpPad(-22, -22, 0);
+      addJumpPad(22, 22, 0);
+      addJumpPad(22, -22, 0);
+      addJumpPad(-22, 22, 0);
+      const gyroMatA = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+      const gyroMatB = new THREE.MeshBasicMaterial({ color: 0xe879f9 });
+      const gyro1 = new THREE.Mesh(new THREE.TorusGeometry(18, 0.55, 10, 48), gyroMatA);
+      gyro1.position.set(0, 28, 0);
+      const gyro2 = new THREE.Mesh(new THREE.TorusGeometry(23, 0.5, 10, 48), gyroMatB);
+      gyro2.position.set(0, 28, 0);
+      const gyro3 = new THREE.Mesh(new THREE.TorusGeometry(28, 0.4, 10, 48), gyroMatA);
+      gyro3.position.set(0, 28, 0);
+      const plasmaBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.2, 5.2, 130, 20, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+      );
+      plasmaBeam.position.set(0, 65, 0);
+      scene.add(gyro1, gyro2, gyro3, plasmaBeam);
+      pillarMeshes.push(gyro1, gyro2, gyro3, plasmaBeam);
+      animatedMapProps.push(
+        { mesh: gyro1, rx: 0.9, ry: 0.55, rz: 0 },
+        { mesh: gyro2, rx: -0.5, ry: 0.85, rz: 0.45 },
+        { mesh: gyro3, rx: 0.35, ry: -0.65, rz: 0.7 }
+      );
+      [54, 98].forEach((rad, ri) => {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(rad - 0.8, rad + 0.8, 64),
+          new THREE.MeshBasicMaterial({ color: ri === 0 ? 0x22d3ee : 0xe879f9, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+        );
+        ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06;
+        scene.add(ring); pillarMeshes.push(ring);
+      });
+
     } else if (arenaMode === 'citadel') {
-      // Skybridge Citadel: Giant Dual-Layer Cross Skybridge + 4 Long Ramps + Boost Strips (Ground & Upper) + Corner Portals + Jump Pads
-      pillars = [{ x: -12, z: -12, r: 2.6 }, { x: 12, z: -12, r: 2.6 }, { x: -12, z: 12, r: 2.6 }, { x: 12, z: 12, r: 2.6 }];
-      addElevatedDeck(-11, 11, -54, 54, 8.5, th);
-      addElevatedDeck(-54, 54, -11, 11, 8.5, th);
-      addSlopedRamp(-8, 8, -76, -54, 'z', -76, -54, 8.5, th);
-      addSlopedRamp(-8, 8, 54, 76, 'z', 76, 54, 8.5, th);
-      addSlopedRamp(-76, -54, -8, 8, 'x', -76, -54, 8.5, th);
-      addSlopedRamp(54, 76, -8, 8, 'x', 76, 54, 8.5, th);
-      // Boost Strips (2 on Upper Skybridge, 2 on Ground lanes — all with 8s cooldown!)
-      addBoostPad(0, -34, 8.5, 0);
-      addBoostPad(0, 34, 8.5, 0);
-      addBoostPad(-42, 42, 0, Math.PI / 4);
-      addBoostPad(42, -42, 0, Math.PI / 4);
-      // Diagonal Corner Warp Portals
-      addWarpPortalPair(-64, -64, 64, 64, 0, 0x22d3ee);
-      addWarpPortalPair(64, -64, -64, 64, 0, 0xe879f9);
-      // 4 Quadrant Jump Pads
-      addJumpPad(-34, -34, 0);
-      addJumpPad(34, 34, 0);
-      addJumpPad(34, -34, 0);
-      addJumpPad(-34, 34, 0);
+      // SKYBRIDGE CITADEL (288x288) — Grand Royal Gold & Astral Violet Cyber-Metropolis with Towering Corner Spires,
+      // Floating Crystal Beacons, Illuminated Skybridge Arches, Dual-Axis Expressways, 4 Sky-Plazas & Full Arena Tech
+      const pal = { body: 0x160d2b, em: 0x6d28d9, emInt: 0.85, railA: 0xfacc15, railB: 0xa855f7 };
+      mapPillarPal = pal;
+      pillars = [
+        { x: -18, z: -18, r: 3.0, h: 8.8 }, { x: 18, z: -18, r: 3.0, h: 8.8 },
+        { x: -18, z: 18, r: 3.0, h: 8.8 }, { x: 18, z: 18, r: 3.0, h: 8.8 },
+        { x: -108, z: -108, r: 5.2, h: 46 }, { x: 108, z: -108, r: 5.2, h: 46 },
+        { x: -108, z: 108, r: 5.2, h: 46 }, { x: 108, z: 108, r: 5.2, h: 46 }
+      ];
+      addElevatedDeck(-15, 15, -92, 92, 9.0, th, pal);
+      addElevatedDeck(-92, 92, -15, 15, 9.0, th, pal);
+      addSlopedRamp(-10, 10, -124, -92, 'z', -124, -92, 9.0, th, pal);
+      addSlopedRamp(-10, 10, 92, 124, 'z', 124, 92, 9.0, th, pal);
+      addSlopedRamp(-124, -92, -10, 10, 'x', -124, -92, 9.0, th, pal);
+      addSlopedRamp(92, 124, -10, 10, 'x', 124, 92, 9.0, th, pal);
+      [[-86, -58, -86, -58, -58, -32, 'x'], [58, 86, 58, 86, 58, 32, 'x'], [58, 86, -86, -58, -58, -32, 'z'], [-86, -58, 58, 86, 58, 32, 'z']].forEach(([x1, x2, z1, z2, rHigh, rLow, ax]) => {
+        addElevatedDeck(x1, x2, z1, z2, 9.0, th, pal);
+        if (ax === 'x') {
+          const rx1 = Math.min(rLow, rHigh), rx2 = Math.max(rLow, rHigh);
+          addSlopedRamp(rx1, rx2, (z1 + z2) / 2 - 7, (z1 + z2) / 2 + 7, 'x', rLow, rHigh, 9.0, th, pal);
+        } else {
+          const rz1 = Math.min(rLow, rHigh), rz2 = Math.max(rLow, rHigh);
+          addSlopedRamp((x1 + x2) / 2 - 7, (x1 + x2) / 2 + 7, rz1, rz2, 'z', rLow, rHigh, 9.0, th, pal);
+        }
+      });
+      addBoostPad(0, -52, 9.0, 0);
+      addBoostPad(0, 52, 9.0, 0);
+      addBoostPad(-52, 0, 9.0, Math.PI / 2);
+      addBoostPad(52, 0, 9.0, Math.PI / 2);
+      addBoostPad(-72, 118, 0, Math.PI / 2);
+      addBoostPad(72, -118, 0, Math.PI / 2);
+      addBoostPad(-118, -72, 0, 0);
+      addBoostPad(118, 72, 0, 0);
+      addWarpPortalPair(-92, -92, 92, 92, 0, 0x22d3ee);
+      addWarpPortalPair(92, -92, -92, 92, 0, 0xe879f9);
+      addJumpPad(-38, -38, 0);
+      addJumpPad(38, 38, 0);
+      addJumpPad(38, -38, 0);
+      addJumpPad(-38, 38, 0);
+      addLaserGate(-14, -28, 14, -28, 0, 0);
+      addLaserGate(-14, 28, 14, 28, 0, 0);
+      addLaserGate(-28, -14, -28, 14, 0, 4.75);
+      addLaserGate(28, -14, 28, 14, 0, 4.75);
+      const archGold = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      const archViolet = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
+      [[0, -64, 0], [0, 64, 0], [-64, 0, Math.PI / 2], [64, 0, Math.PI / 2]].forEach(([ax, az, ry]) => {
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(17, 0.7, 10, 32, Math.PI), archGold);
+        arch.position.set(ax, 9.0, az); arch.rotation.y = ry;
+        const inner = new THREE.Mesh(new THREE.TorusGeometry(15.6, 0.28, 8, 32, Math.PI), archViolet);
+        inner.position.set(ax, 9.0, az); inner.rotation.y = ry;
+        scene.add(arch, inner); pillarMeshes.push(arch, inner);
+      });
+      [[-108, -108], [108, -108], [-108, 108], [108, 108]].forEach(([sx, sz], idx) => {
+        const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(4.2, 0), idx % 2 === 0 ? archGold : archViolet);
+        crystal.position.set(sx, 53, sz);
+        scene.add(crystal); pillarMeshes.push(crystal);
+        animatedMapProps.push({ mesh: crystal, ry: 1.3, bobAmp: 2.2, bobSpd: 2.0, baseY: 53, phase: idx * 1.4 });
+      });
+      const plazaHalo = new THREE.Mesh(
+        new THREE.RingGeometry(24, 26, 48),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+      );
+      plazaHalo.rotation.x = -Math.PI / 2; plazaHalo.position.y = 0.06;
+      scene.add(plazaHalo); pillarMeshes.push(plazaHalo);
     } else {
       pillars = [];
     }
-    const bodyMat = new THREE.MeshStandardMaterial({ color: th.pillarBody, metalness: 0.88, roughness: 0.2 });
-    const ringMat = new THREE.MeshBasicMaterial({ color: th.railB });
-    const coreMat = new THREE.MeshBasicMaterial({ color: th.railA });
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: (mapPillarPal && mapPillarPal.body) || th.pillarBody, metalness: 0.88, roughness: 0.2 });
+    const ringMat = new THREE.MeshBasicMaterial({ color: (mapPillarPal && mapPillarPal.railB) || th.railB });
+    const coreMat = new THREE.MeshBasicMaterial({ color: (mapPillarPal && mapPillarPal.railA) || th.railA });
     pillars.forEach((pl, idx) => {
-      const h = (arenaMode === 'reactor' && idx === 0) ? 26 : (arenaMode === 'citadel' ? 8.3 : 15);
+      const h = pl.h || ((arenaMode === 'reactor' && idx === 0) ? 42 : (arenaMode === 'citadel' ? 8.8 : 18));
       const m = new THREE.Mesh(new THREE.CylinderGeometry(pl.r, pl.r, h, 18), bodyMat);
       m.position.set(pl.x, h / 2, pl.z);
-      const rm = (arenaMode === 'reactor' && idx === 0) ? coreMat : ringMat;
-      const r1 = new THREE.Mesh(new THREE.TorusGeometry(pl.r + 0.15, 0.2, 8, 24), rm);
-      r1.rotation.x = Math.PI / 2; r1.position.set(pl.x, 0.35, pl.z);
-      const r2 = new THREE.Mesh(new THREE.TorusGeometry(pl.r + 0.15, 0.2, 8, 24), rm);
-      r2.rotation.x = Math.PI / 2; r2.position.set(pl.x, h - 0.3, pl.z);
+      const rm = (idx === 0 && arenaMode === 'reactor') ? coreMat : ringMat;
+      const r1 = new THREE.Mesh(new THREE.TorusGeometry(pl.r + 0.18, 0.24, 8, 24), rm);
+      r1.rotation.x = Math.PI / 2; r1.position.set(pl.x, 0.4, pl.z);
+      const r2 = new THREE.Mesh(new THREE.TorusGeometry(pl.r + 0.18, 0.24, 8, 24), rm);
+      r2.rotation.x = Math.PI / 2; r2.position.set(pl.x, h - 0.35, pl.z);
       scene.add(m, r1, r2);
       pillarMeshes.push(m, r1, r2);
     });
@@ -2614,6 +2791,8 @@
     if (lightningLight) lightningLight.color.setHex(t.dir);
     if (sceneFloorMat) {
       const gTex = createGridTextures(key);
+      const sc = ARENA / BASE_ARENA;
+      gTex.repeat.set(18 * sc, 18 * sc);
       sceneFloorMat.map = gTex;
       sceneFloorMat.emissiveMap = gTex;
       sceneFloorMat.color.setHex(t.floorCol);
@@ -3674,13 +3853,16 @@
   }
 
   function getSpawnCoords(count) {
+    const s = Math.round(HALF * 0.68);
+    const o = Math.round(HALF * 0.28);
+    const p = Math.round(HALF * 0.60);
     if (spawnPattern === 'offset') {
-      return [[ -24, 58, 0 ], [ 24, -58, 2 ], [ -58, -22, 1 ], [ 58, 22, 3 ]].slice(0, count);
+      return [[ -o, s, 0 ], [ o, -s, 2 ], [ -s, -o, 1 ], [ s, o, 3 ]].slice(0, count);
     }
     if (spawnPattern === 'parallel') {
-      return [[ -24, 62, 0 ], [ 24, 62, 0 ], [ -54, 62, 0 ], [ 54, 62, 0 ]].slice(0, count);
+      return [[ -o, s, 0 ], [ o, s, 0 ], [ -p, s, 0 ], [ p, s, 0 ]].slice(0, count);
     }
-    return [[ 0, 58, 0 ], [ 0, -58, 2 ], [ -58, 0, 1 ], [ 58, 0, 3 ]].slice(0, count);
+    return [[ 0, s, 0 ], [ 0, -s, 2 ], [ -s, 0, 1 ], [ s, 0, 3 ]].slice(0, count);
   }
 
   function updateNameplates(w, h) {
@@ -4467,7 +4649,7 @@
       let hitOwner = null;
       if (!hit) {
         for (const pl of pillars) {
-          const plTop = (arenaMode === 'citadel') ? 8.1 : 26;
+          const plTop = pl.h ? (pl.h - 0.3) : ((arenaMode === 'citadel') ? 8.5 : 30);
           if ((c.y || 0) < plTop && Math.hypot(nextX - pl.x, nextZ - pl.z) < pl.r + 0.8) { hit = true; break; }
         }
       }
@@ -4598,7 +4780,7 @@
     // Live Cinematic Attract-Mode Flyover Camera when on Main Menu!
     if (attractMode) {
       const t = performance.now() * 0.00018;
-      camera.position.set(Math.cos(t) * 82, 34 + Math.sin(t * 1.5) * 6, Math.sin(t) * 82);
+      const orbitR = HALF * 0.92; camera.position.set(Math.cos(t) * orbitR, 34 + (ARENA > 200 ? 14 : 0) + Math.sin(t * 1.5) * 6, Math.sin(t) * orbitR);
       camera.lookAt(0, 2, 0);
       if (cycles.filter(c => c.alive).length <= 1) startAttractDemo();
       renderSpeedLines(0);
