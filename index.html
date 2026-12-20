@@ -2327,8 +2327,58 @@
     }
     g.add(mesh, rL, rR);
     g.position.set(cx, (yLow + yHigh) / 2 - 0.12, cz);
-    scene.add(g);
-    pillarMeshes.push(g);
+
+    // Solid armored side-skirt wedges + rear bulkhead wall so ramps are visually & physically enclosed on back + sides!
+    const wallMat = new THREE.MeshStandardMaterial({
+      color: (pal && pal.body) || th.pillarBody,
+      emissive: (pal && pal.em) || th.floorEm,
+      emissiveIntensity: 0.42,
+      metalness: 0.88, roughness: 0.25
+    });
+    const backWall = new THREE.Mesh(
+      axis === 'z' ? new THREE.BoxGeometry(w, rise, 0.75) : new THREE.BoxGeometry(0.75, rise, d),
+      wallMat
+    );
+    const backTrim = new THREE.Mesh(
+      axis === 'z' ? new THREE.BoxGeometry(w + 0.2, 0.28, 0.85) : new THREE.BoxGeometry(0.85, 0.28, d + 0.2),
+      edgeMat
+    );
+    if (axis === 'z') {
+      backWall.position.set(cx, yLow + rise / 2, highEdge);
+      backTrim.position.set(cx, yLow + 0.24, highEdge);
+    } else {
+      backWall.position.set(highEdge, yLow + rise / 2, cz);
+      backTrim.position.set(highEdge, yLow + 0.24, cz);
+    }
+
+    // Triangular wedge side walls along both sides of the ramp
+    const wedgeShape = new THREE.Shape();
+    wedgeShape.moveTo(0, 0);
+    wedgeShape.lineTo(run, 0);
+    wedgeShape.lineTo(run, rise);
+    wedgeShape.closePath();
+    const wedgeGeo = new THREE.ExtrudeGeometry(wedgeShape, { depth: 0.36, bevelEnabled: false });
+    const sideW1 = new THREE.Mesh(wedgeGeo, wallMat);
+    const sideW2 = new THREE.Mesh(wedgeGeo, wallMat);
+    if (axis === 'z') {
+      const sign = highEdge > lowEdge ? 1 : -1;
+      // Rotate extruded XY shape into ZY plane
+      sideW1.rotation.y = sign > 0 ? -Math.PI / 2 : Math.PI / 2;
+      sideW2.rotation.y = sign > 0 ? -Math.PI / 2 : Math.PI / 2;
+      sideW1.position.set(x1, yLow, lowEdge);
+      sideW2.position.set(x2 - 0.36, yLow, lowEdge);
+    } else {
+      const sign = highEdge > lowEdge ? 1 : -1;
+      if (sign < 0) {
+        sideW1.rotation.y = Math.PI;
+        sideW2.rotation.y = Math.PI;
+      }
+      sideW1.position.set(lowEdge, yLow, z1);
+      sideW2.position.set(lowEdge, yLow, z2 - 0.36);
+    }
+
+    scene.add(g, backWall, backTrim, sideW1, sideW2);
+    pillarMeshes.push(g, backWall, backTrim, sideW1, sideW2);
   }
 
   function addHazardZone(x1, x2, z1, z2, y, kind) {
@@ -2496,7 +2546,7 @@
         const coord = r.axis === 'z' ? z : x;
         const t = Math.max(0, Math.min(1, (coord - r.lowEdge) / (r.highEdge - r.lowEdge)));
         const targetY = r.yLow + t * (r.yHigh - r.yLow);
-        if (Math.abs(curY - targetY) <= 4.6) {
+        if (Math.abs(curY - targetY) <= 2.2) {
           return { y: targetY, onRamp: r, slopeSign: r.highEdge > r.lowEdge ? 1 : -1 };
         }
       }
@@ -2510,6 +2560,44 @@
       }
     }
     return { y: bestY, onRamp: null, slopeSign: 0 };
+  }
+
+  function hitsRampWall(ax, az, bx, bz, curY) {
+    for (let i = 0; i < arenaRamps.length; i++) {
+      const r = arenaRamps[i];
+      // Only collide if bike is within the ramp's vertical envelope and below the top deck
+      if (curY < r.yLow - 1.2 || curY >= r.yHigh - 1.5) continue;
+      if (r.axis === 'z') {
+        // 1) Solid rear bulkhead wall at highEdge (blocks entering from behind!)
+        if (segmentsIntersect(ax, az, bx, bz, r.x1, r.highEdge, r.x2, r.highEdge, 0.7)) return true;
+        // 2) Solid left & right side walls (inset slightly from lowEdge mouth so front turns stay smooth)
+        const inset = (r.highEdge > r.lowEdge) ? 3.2 : -3.2;
+        const zStart = r.lowEdge + inset;
+        const hitLeft = segmentsIntersect(ax, az, bx, bz, r.x1, zStart, r.x1, r.highEdge, 0.65);
+        const hitRight = segmentsIntersect(ax, az, bx, bz, r.x2, zStart, r.x2, r.highEdge, 0.65);
+        if (hitLeft || hitRight) {
+          const midZ = (az + bz) * 0.5;
+          const t = Math.max(0, Math.min(1, (midZ - r.lowEdge) / (r.highEdge - r.lowEdge)));
+          const rampY = r.yLow + t * (r.yHigh - r.yLow);
+          if (curY < rampY - 0.7) return true;
+        }
+      } else {
+        // 1) Solid rear bulkhead wall at highEdge
+        if (segmentsIntersect(ax, az, bx, bz, r.highEdge, r.z1, r.highEdge, r.z2, 0.7)) return true;
+        // 2) Solid left & right side walls
+        const inset = (r.highEdge > r.lowEdge) ? 3.2 : -3.2;
+        const xStart = r.lowEdge + inset;
+        const hitTop = segmentsIntersect(ax, az, bx, bz, xStart, r.z1, r.highEdge, r.z1, 0.65);
+        const hitBot = segmentsIntersect(ax, az, bx, bz, xStart, r.z2, r.highEdge, r.z2, 0.65);
+        if (hitTop || hitBot) {
+          const midX = (ax + bx) * 0.5;
+          const t = Math.max(0, Math.min(1, (midX - r.lowEdge) / (r.highEdge - r.lowEdge)));
+          const rampY = r.yLow + t * (r.yHigh - r.yLow);
+          if (curY < rampY - 0.7) return true;
+        }
+      }
+    }
+    return false;
   }
 
   function applyArenaScale() {
@@ -2549,8 +2637,8 @@
       const pal = { body: 0x26130b, em: 0xc2410c, emInt: 0.9, railA: 0xfacc15, railB: 0xf97316 };
       mapPillarPal = pal;
       pillars = [
-        { x: -72, z: -72, r: 7.5, h: 42 }, { x: 72, z: -72, r: 7.5, h: 42 },
-        { x: -72, z: 72, r: 7.5, h: 42 }, { x: 72, z: 72, r: 7.5, h: 42 }
+        { x: -96, z: -96, r: 7.5, h: 42 }, { x: 96, z: -96, r: 7.5, h: 42 },
+        { x: -96, z: 96, r: 7.5, h: 42 }, { x: 96, z: 96, r: 7.5, h: 42 }
       ];
       addElevatedDeck(-82, 82, -82, -62, 9.0, th, pal);
       addElevatedDeck(-82, 82, 62, 82, 9.0, th, pal);
@@ -2580,8 +2668,8 @@
       // 8 Super Thermal Vent Geysers (10.5m launch arc!)
       addJumpPad(-42, 0, 0, 10.5); addJumpPad(42, 0, 0, 10.5);
       addJumpPad(0, -42, 0, 10.5); addJumpPad(0, 42, 0, 10.5);
-      addJumpPad(-104, -104, 0, 10.5); addJumpPad(104, 104, 0, 10.5);
-      addJumpPad(104, -104, 0, 10.5); addJumpPad(-104, 104, 0, 10.5);
+      addJumpPad(-116, -116, 0, 10.5); addJumpPad(116, 116, 0, 10.5);
+      addJumpPad(116, -116, 0, 10.5); addJumpPad(-116, 116, 0, 10.5);
       // 5 Interactive Molten Magma Overcharge Channels + Central Crucible Core
       addHazardZone(-136, -128, -136, 136, 0, 'magma');
       addHazardZone(128, 136, -136, 136, 0, 'magma');
@@ -2596,7 +2684,7 @@
       // Colossal Industrial Overhead Gantries + Furnace Halos
       const gantryMat = new THREE.MeshStandardMaterial({ color: 0x1c1412, metalness: 0.9, roughness: 0.25 });
       const gantryGlow = new THREE.MeshBasicMaterial({ color: 0xf97316 });
-      [[0, 32, -72, 144, 2.4, 3.0], [0, 32, 72, 144, 2.4, 3.0], [-72, 32, 0, 3.0, 2.4, 144], [72, 32, 0, 3.0, 2.4, 144]].forEach(([gx, gy, gz, gw, gh, gd]) => {
+      [[0, 32, -96, 192, 2.4, 3.0], [0, 32, 96, 192, 2.4, 3.0], [-96, 32, 0, 3.0, 2.4, 192], [96, 32, 0, 3.0, 2.4, 192]].forEach(([gx, gy, gz, gw, gh, gd]) => {
         const beam = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, gd), gantryMat);
         beam.position.set(gx, gy, gz);
         const strip = new THREE.Mesh(new THREE.BoxGeometry(gw, 0.35, gd > gw ? gd : 0.4), gantryGlow);
@@ -4093,7 +4181,10 @@
     if (d.x < 0) best = Math.min(best, x + arenaHalf);
     if (d.z > 0) best = Math.min(best, arenaHalf - z);
     if (d.z < 0) best = Math.min(best, z + arenaHalf);
+    const selfY = selfCycle ? (selfCycle.y || 0) : 0;
     for (const pl of pillars) {
+      const plTop = pl.h ? (pl.h - 0.3) : ((arenaMode === 'citadel') ? 8.5 : 30);
+      if (selfY >= plTop) continue;
       const dx = pl.x - x, dz = pl.z - z;
       const proj = dx * d.x + dz * d.z;
       if (proj > 0) {
@@ -4101,7 +4192,44 @@
         if (perp < pl.r + 1.2) best = Math.min(best, Math.max(0.5, proj - pl.r));
       }
     }
-    const selfY = selfCycle ? (selfCycle.y || 0) : 0;
+    // Solid Ramp back-wall & side-wall raycast awareness (for both AI steering & FPV visor readout!)
+    for (let ri = 0; ri < arenaRamps.length; ri++) {
+      const r = arenaRamps[ri];
+      if (selfY < r.yLow - 1.2 || selfY >= r.yHigh - 1.5) continue;
+      if (r.axis === 'z') {
+        // Approaching back wall (highEdge) along Z
+        if (d.z !== 0 && x >= r.x1 - 1.0 && x <= r.x2 + 1.0) {
+          const dist = d.z > 0 ? r.highEdge - z : z - r.highEdge;
+          if (dist > 0.3 && ((d.z > 0 && z > r.lowEdge && r.highEdge < r.lowEdge) || (d.z < 0 && z < r.lowEdge && r.highEdge > r.lowEdge) || (d.z > 0 && r.highEdge < r.lowEdge === false && z < r.lowEdge === false) || (Math.sign(r.highEdge - z) === d.z && Math.abs(z - r.highEdge) < Math.abs(z - r.lowEdge)))) {
+            best = Math.min(best, dist);
+          }
+        }
+        // Approaching side walls (x1 / x2) along X
+        if (d.x !== 0 && z >= Math.min(r.lowEdge, r.highEdge) && z <= Math.max(r.lowEdge, r.highEdge)) {
+          const t = Math.max(0, Math.min(1, (z - r.lowEdge) / (r.highEdge - r.lowEdge)));
+          const rampY = r.yLow + t * (r.yHigh - r.yLow);
+          if (selfY < rampY - 0.7) {
+            const dist = d.x > 0 ? r.x1 - x : x - r.x2;
+            if (dist > 0.3) best = Math.min(best, dist);
+          }
+        }
+      } else {
+        if (d.x !== 0 && z >= r.z1 - 1.0 && z <= r.z2 + 1.0) {
+          const dist = d.x > 0 ? r.highEdge - x : x - r.highEdge;
+          if (dist > 0.3 && Math.abs(x - r.highEdge) < Math.abs(x - r.lowEdge)) {
+            best = Math.min(best, dist);
+          }
+        }
+        if (d.z !== 0 && x >= Math.min(r.lowEdge, r.highEdge) && x <= Math.max(r.lowEdge, r.highEdge)) {
+          const t = Math.max(0, Math.min(1, (x - r.lowEdge) / (r.highEdge - r.lowEdge)));
+          const rampY = r.yLow + t * (r.yHigh - r.yLow);
+          if (selfY < rampY - 0.7) {
+            const dist = d.z > 0 ? r.z1 - z : z - r.z2;
+            if (dist > 0.3) best = Math.min(best, dist);
+          }
+        }
+      }
+    }
     for (let g = 0; g < laserGates.length; g++) {
       const lg = laserGates[g];
       if (!lg.active && !lg.warning) continue;
@@ -4726,6 +4854,9 @@
           if ((c.y || 0) < plTop && Math.hypot(nextX - pl.x, nextZ - pl.z) < pl.r + 0.8) { hit = true; break; }
         }
       }
+      if (!hit && hitsRampWall(c.x, c.z, nextX, nextZ, c.y || 0)) {
+        hit = true;
+      }
       if (!hit) {
         for (let gi = 0; gi < laserGates.length; gi++) {
           const lg = laserGates[gi];
@@ -4807,6 +4938,14 @@
         const prog = 1 - (c.jumpTimer / c.jumpDuration);
         c.y = c.jumpBaseY + Math.sin(prog * Math.PI) * (c.jumpHeight || 5.6);
         targetPitch = Math.cos(prog * Math.PI) * 0.34;
+        if (prog > 0.45) {
+          const landSurf = getSurfaceInfo(c.x, c.z, c.y);
+          if (landSurf.y > c.jumpBaseY + 0.5 && c.y <= landSurf.y + 0.6) {
+            c.y = landSurf.y;
+            c.jumpTimer = 0;
+            targetPitch = 0;
+          }
+        }
         if (c.jumpTimer <= 0) {
           const surf = getSurfaceInfo(c.x, c.z, c.y);
           c.y = surf.y;
