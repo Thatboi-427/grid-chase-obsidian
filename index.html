@@ -119,33 +119,44 @@
     box-shadow: inset 0 0 70px rgba(56, 189, 248, 0.22);
   }
   #visor-hud.on { opacity: 1; }
-  #visor-reticle {
-    position: absolute; top: 47%; left: 50%; transform: translate(-50%, -50%);
-    width: 52px; height: 28px; border-left: 2px solid rgba(56,189,248,0.72); border-right: 2px solid rgba(56,189,248,0.72);
-    border-radius: 6px; transition: border-color 0.12s;
+  #visor-cluster {
+    position: absolute; top: 43%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; justify-content: center; gap: 22px;
+    pointer-events: none;
   }
-  #visor-reticle.warn { border-color: rgba(250,204,21,0.9); }
-  #visor-reticle.danger { border-color: rgba(244,63,94,0.95); box-shadow: 0 0 18px rgba(244,63,94,0.35); }
+  #visor-center {
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+  }
+  #visor-reticle {
+    width: 54px; height: 28px;
+    border-left: 2.5px solid rgba(56,189,248,0.82); border-right: 2.5px solid rgba(56,189,248,0.82);
+    border-radius: 6px; transition: border-color 0.12s, box-shadow 0.12s;
+  }
+  #visor-reticle.warn { border-color: rgba(250,204,21,0.95); box-shadow: 0 0 14px rgba(250,204,21,0.28); }
+  #visor-reticle.danger { border-color: rgba(244,63,94,0.98); box-shadow: 0 0 20px rgba(244,63,94,0.45); }
   #visor-dist {
-    position: absolute; top: calc(47% + 22px); left: 50%; transform: translateX(-50%);
     font-size: 11px; font-weight: 900; letter-spacing: 0.14em; font-variant-numeric: tabular-nums;
-    padding: 2px 9px; border-radius: 4px; background: rgba(2, 6, 16, 0.72);
-    border: 1px solid rgba(56, 189, 248, 0.45); color: #38bdf8; text-shadow: 0 0 10px rgba(56,189,248,0.55);
+    padding: 3px 10px; border-radius: 5px; background: rgba(2, 6, 16, 0.84);
+    border: 1px solid rgba(56, 189, 248, 0.62); color: #38bdf8;
+    text-shadow: 0 0 10px rgba(56,189,248,0.65); white-space: nowrap;
     transition: color 0.12s, border-color 0.12s;
   }
-  #visor-dist.warn { color: #facc15; border-color: rgba(250, 204, 21, 0.75); text-shadow: 0 0 10px rgba(250,204,21,0.55); }
-  #visor-dist.danger { color: #fb7185; border-color: rgba(244, 63, 94, 0.92); background: rgba(45, 5, 18, 0.84); animation: visorPulse 0.45s infinite alternate; }
+  #visor-dist.warn { color: #fde047; border-color: rgba(250, 204, 21, 0.88); background: rgba(28, 20, 4, 0.86); text-shadow: 0 0 10px rgba(250,204,21,0.6); }
+  #visor-dist.danger { color: #fda4af; border-color: rgba(244, 63, 94, 0.96); background: rgba(54, 6, 20, 0.9); animation: visorPulse 0.42s infinite alternate; }
   .visor-bracket {
-    position: absolute; top: 48%; transform: translateY(-50%);
-    display: flex; align-items: center; gap: 6px; padding: 10px 10px;
-    font-size: 11px; font-weight: 900; letter-spacing: 0.1em; font-variant-numeric: tabular-nums;
-    background: rgba(2, 6, 16, 0.56); border-radius: 6px; transition: color 0.12s, border-color 0.12s, background 0.12s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    min-width: 82px; padding: 7px 11px;
+    font-size: 11.5px; font-weight: 900; letter-spacing: 0.1em; font-variant-numeric: tabular-nums;
+    background: rgba(2, 6, 16, 0.82); border: 1px solid rgba(16, 185, 129, 0.55);
+    border-radius: 7px; white-space: nowrap;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+    transition: color 0.12s, border-color 0.12s, background 0.12s, box-shadow 0.12s;
   }
-  #visor-left { left: 22px; border-left: 3px solid #10b981; color: #34d399; }
-  #visor-right { right: 22px; border-right: 3px solid #10b981; color: #34d399; }
-  .visor-bracket.open { border-color: #10b981; color: #34d399; }
-  .visor-bracket.tight { border-color: #facc15; color: #fde047; background: rgba(28, 22, 4, 0.68); }
-  .visor-bracket.danger { border-color: #f43f5e; color: #fda4af; background: rgba(45, 5, 18, 0.82); animation: visorPulse 0.42s infinite alternate; }
+  #visor-left { border-left: 3.5px solid #10b981; }
+  #visor-right { border-right: 3.5px solid #10b981; }
+  .visor-bracket.open { border-color: rgba(16, 185, 129, 0.72); color: #34d399; text-shadow: 0 0 8px rgba(16, 185, 129, 0.45); }
+  .visor-bracket.tight { border-color: rgba(250, 204, 21, 0.9); color: #fde047; background: rgba(34, 24, 4, 0.86); box-shadow: 0 0 16px rgba(250, 204, 21, 0.25); text-shadow: 0 0 8px rgba(250, 204, 21, 0.55); }
+  .visor-bracket.danger { border-color: rgba(244, 63, 94, 0.98); color: #fda4af; background: rgba(58, 6, 22, 0.92); box-shadow: 0 0 20px rgba(244, 63, 94, 0.42); text-shadow: 0 0 10px rgba(244, 63, 94, 0.7); animation: visorPulse 0.4s infinite alternate; }
   .vb-arrow { font-size: 13px; line-height: 1; }
   #visor-glance-hint {
     position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -155,6 +166,7 @@
   }
   #visor-glance-hint.active { color: #38bdf8; border-color: rgba(56, 189, 248, 0.85); background: rgba(6, 20, 42, 0.85); }
   @keyframes visorPulse { from { opacity: 0.72; } to { opacity: 1; } }
+  @media (pointer: coarse) { #visor-glance-hint { display: none; } }
 
   /* Streamlined Commercial In-Game HUD */
   #hud { position: absolute; inset: 0; z-index: 6; pointer-events: none; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; transition: opacity 0.25s; }
@@ -264,6 +276,11 @@
     #music-btn, #mute-btn, #pause-btn, #restart-btn { display: none; }
     .bottom-bar { flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 6px; }
     #radar { width: 62px; height: 62px; }
+    #radar.fpv-radar { width: 84px; height: 84px; }
+    #visor-cluster { top: 38%; gap: 14px; }
+    .visor-bracket { min-width: 72px; padding: 5px 9px; font-size: 10.5px; }
+    #visor-dist { font-size: 10px; padding: 2px 8px; }
+    #visor-glance-hint { display: none; }
     .gauges { min-width: 118px; gap: 2px; padding: 4px 7px; }
     .gauge-head { font-size: 8.5px; }
     .bar-wrap { height: 4px; }
@@ -409,7 +426,7 @@
     <div class="gauge-head"><span>P2 RUBBER</span><span class="meter-big" id="p2-rubber-num" style="color:#facc15;">3.2</span></div>
     <div class="bar-wrap"><div id="p2-rubber-fill" class="bar-fill" style="background:linear-gradient(90deg,#f43f5e,#facc15);"></div></div>
   </div>
-  <div id="visor-hud"><div id="visor-left" class="visor-bracket open"><span class="vb-arrow">◀</span><span id="visor-left-txt">OPEN</span></div><div id="visor-reticle"></div><div id="visor-dist">CLEAR</div><div id="visor-right" class="visor-bracket open"><span id="visor-right-txt">OPEN</span><span class="vb-arrow">▶</span></div><div id="visor-glance-hint">Q / E GLANCE · C CAM</div></div>
+  <div id="visor-hud"><div id="visor-cluster"><div id="visor-left" class="visor-bracket open"><span class="vb-arrow">◀</span><span id="visor-left-txt">OPEN</span></div><div id="visor-center"><div id="visor-reticle"></div><div id="visor-dist">CLEAR</div></div><div id="visor-right" class="visor-bracket open"><span id="visor-right-txt">OPEN</span><span class="vb-arrow">▶</span></div></div><div id="visor-glance-hint">Q / E GLANCE · C CAM</div></div>
   <div id="vignette"></div>
   <div id="callout">TAKEDOWN +500</div>
   <div id="banner">3</div>
