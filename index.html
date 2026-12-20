@@ -499,9 +499,10 @@
           <div class="cfg-item">
             <label for="arena-select">Arena Sector</label>
             <select id="arena-select">
-              <option value="open">Open Grid</option>
-              <option value="pillars">4-Pillar Foundry</option>
-              <option value="reactor">Reactor Core</option>
+              <option value="open">Open Grid (Classic Flat)</option>
+              <option value="pillars">4-Pillar Foundry (2-Floor + Boost + Jumps)</option>
+              <option value="reactor">Reactor Core (Catwalk + Portals + Lasers)</option>
+              <option value="citadel">Skybridge Citadel (Dual-Layer + All Tech)</option>
             </select>
           </div>
           <div class="cfg-item">
@@ -726,6 +727,8 @@
   let jumboTex = null, jumboCtx = null, jumboText = '';
   let directorsCutGroup = null;
   let cycles = [], wallMeshes = [], dissolvingWalls = [], pillarMeshes = [], pillars = [], shards = [], sparks = [], rings = [];
+  let arenaDecks = [], arenaRamps = [], boostPads = [], jumpPads = [], warpPortals = [], laserGates = [];
+  const BOOST_PAD_COOLDOWN = 8.0;
   let activeDisc = null, discSpawnTimer = 5.0;
   let activePowerUp = null, powerUpSpawnTimer = 6.5;
   let combatRules = 'classic', arenaTheme = 'obsidian';
@@ -2105,22 +2108,304 @@
     }
   }
 
+  function createChevronTexture(active) {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = active ? 'rgba(6, 36, 32, 0.92)' : 'rgba(15, 23, 42, 0.72)';
+    ctx.fillRect(0, 0, 128, 256);
+    ctx.strokeStyle = active ? '#10b981' : '#475569';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(4, 4, 120, 248);
+    ctx.strokeStyle = active ? '#34d399' : '#334155';
+    ctx.lineWidth = 10;
+    for (let y = 52; y <= 212; y += 52) {
+      ctx.beginPath();
+      ctx.moveTo(24, y + 20); ctx.lineTo(64, y - 16); ctx.lineTo(104, y + 20);
+      ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    return tex;
+  }
+  const BOOST_TEX_ON = createChevronTexture(true);
+  const BOOST_TEX_OFF = createChevronTexture(false);
+
+  function addElevatedDeck(x1, x2, z1, z2, y, th) {
+    const w = x2 - x1, d = z2 - z1, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+    arenaDecks.push({ x1, x2, z1, z2, y });
+    const deckMat = new THREE.MeshStandardMaterial({
+      color: th.pillarBody, emissive: th.floorEm, emissiveIntensity: 0.65,
+      metalness: 0.85, roughness: 0.2, transparent: true, opacity: 0.84
+    });
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.55, d), deckMat);
+    slab.position.set(cx, y - 0.28, cz);
+    const trimMat = new THREE.MeshBasicMaterial({ color: th.railB });
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.25, 0.16, d + 0.25), trimMat);
+    trim.position.set(cx, y - 0.02, cz);
+    scene.add(slab, trim);
+    pillarMeshes.push(slab, trim);
+  }
+
+  function addSlopedRamp(x1, x2, z1, z2, axis, lowEdge, highEdge, yHigh, th) {
+    arenaRamps.push({ x1, x2, z1, z2, axis, lowEdge, highEdge, yLow: 0, yHigh });
+    const w = x2 - x1, d = z2 - z1, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+    const run = Math.abs(highEdge - lowEdge);
+    const slopeLen = Math.hypot(run, yHigh);
+    const angle = Math.atan2(yHigh, run);
+    const rampMat = new THREE.MeshStandardMaterial({
+      color: th.pillarBody, emissive: th.wallEm, emissiveIntensity: 0.75,
+      metalness: 0.82, roughness: 0.22, transparent: true, opacity: 0.88
+    });
+    const edgeMat = new THREE.MeshBasicMaterial({ color: th.railA });
+    const g = new THREE.Group();
+    const geom = axis === 'z' ? new THREE.BoxGeometry(w, 0.36, slopeLen) : new THREE.BoxGeometry(slopeLen, 0.36, d);
+    const mesh = new THREE.Mesh(geom, rampMat);
+    const railGeom = axis === 'z' ? new THREE.BoxGeometry(0.24, 0.42, slopeLen) : new THREE.BoxGeometry(slopeLen, 0.42, 0.24);
+    const rL = new THREE.Mesh(railGeom, edgeMat);
+    const rR = new THREE.Mesh(railGeom, edgeMat);
+    if (axis === 'z') {
+      rL.position.set(-w / 2, 0.16, 0); rR.position.set(w / 2, 0.16, 0);
+      g.rotation.x = (highEdge < lowEdge) ? angle : -angle;
+    } else {
+      rL.position.set(0, 0.16, -d / 2); rR.position.set(0, 0.16, d / 2);
+      g.rotation.z = (highEdge > lowEdge) ? angle : -angle;
+    }
+    g.add(mesh, rL, rR);
+    g.position.set(cx, yHigh / 2 - 0.12, cz);
+    scene.add(g);
+    pillarMeshes.push(g);
+  }
+
+  function addBoostPad(x, z, y, rotY) {
+    const mat = new THREE.MeshBasicMaterial({ map: BOOST_TEX_ON, transparent: true, opacity: 0.95, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 10.5), mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.rotation.z = rotY || 0;
+    mesh.position.set(x, y + 0.08, z);
+    const glowMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false });
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 11.4), glowMat);
+    glow.rotation.x = -Math.PI / 2;
+    glow.rotation.z = rotY || 0;
+    glow.position.set(x, y + 0.06, z);
+    scene.add(mesh, glow);
+    pillarMeshes.push(mesh, glow);
+    boostPads.push({ x, z, y, cooldown: 0, mesh, glow, mat, glowMat });
+  }
+
+  function addJumpPad(x, z, y) {
+    const g = new THREE.Group();
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.6, 0.24, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+    );
+    ring1.rotation.x = Math.PI / 2;
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(2.4, 24),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+    );
+    disc.rotation.x = -Math.PI / 2;
+    g.add(ring1, disc);
+    g.position.set(x, y + 0.12, z);
+    scene.add(g);
+    pillarMeshes.push(g);
+    jumpPads.push({ x, z, y, mesh: g, ring: ring1 });
+  }
+
+  function addWarpPortalPair(ax, az, bx, bz, y, colorHex) {
+    const idxA = warpPortals.length;
+    const idxB = idxA + 1;
+    [[ax, az, idxB], [bx, bz, idxA]].forEach(([px, pz, pairIdx]) => {
+      const g = new THREE.Group();
+      const outer = new THREE.Mesh(
+        new THREE.TorusGeometry(3.2, 0.3, 10, 28),
+        new THREE.MeshBasicMaterial({ color: colorHex })
+      );
+      outer.position.y = 3.2;
+      const core = new THREE.Mesh(
+        new THREE.CircleGeometry(2.9, 24),
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+      );
+      core.position.y = 3.2;
+      const base = new THREE.Mesh(
+        new THREE.RingGeometry(2.4, 3.3, 24),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65, side: THREE.DoubleSide })
+      );
+      base.rotation.x = -Math.PI / 2; base.position.y = 0.08;
+      g.add(outer, core, base);
+      g.position.set(px, y, pz);
+      scene.add(g);
+      pillarMeshes.push(g);
+      warpPortals.push({ x: px, z: pz, y, pairIdx, color: colorHex, mesh: g, outer });
+    });
+  }
+
+  function addLaserGate(x1, z1, x2, z2, y, phaseOffset) {
+    const len = Math.hypot(x2 - x1, z2 - z1);
+    const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+    const isX = Math.abs(x2 - x1) >= Math.abs(z2 - z1);
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0xf43f5e, transparent: true, opacity: 0.0,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false
+    });
+    const beam = new THREE.Mesh(
+      new THREE.BoxGeometry(isX ? len : 0.45, 2.8, isX ? 0.45 : len),
+      beamMat
+    );
+    beam.position.set(cx, y + 1.45, cz);
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.9, roughness: 0.2 });
+    const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 3.4, 10), postMat);
+    p1.position.set(x1, y + 1.7, z1);
+    const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 3.4, 10), postMat);
+    p2.position.set(x2, y + 1.7, z2);
+    scene.add(beam, p1, p2);
+    pillarMeshes.push(beam, p1, p2);
+    laserGates.push({ x1, z1, x2, z2, y, phase: phaseOffset || 0, active: false, warning: false, beam, beamMat });
+  }
+
+  function getLaserGateState(gate, t) {
+    // Cycle: 9.5s total -> 0..4.5s OFF, 4.5..6.0s WARNING, 6.0..9.5s ACTIVE
+    const cyc = ((t + gate.phase) % 9.5 + 9.5) % 9.5;
+    if (cyc >= 6.0) return 'active';
+    if (cyc >= 4.5) return 'warn';
+    return 'off';
+  }
+
+  function updateArenaMechanicsVisuals(dt) {
+    boostPads.forEach(bp => {
+      if (bp.cooldown > 0) {
+        bp.cooldown = Math.max(0, bp.cooldown - dt);
+        bp.mat.map = BOOST_TEX_OFF;
+        bp.mat.opacity = 0.55;
+        bp.glowMat.opacity = 0.04;
+      } else {
+        bp.mat.map = BOOST_TEX_ON;
+        bp.mat.opacity = 0.96;
+        bp.glowMat.opacity = 0.24 + Math.sin(performance.now() * 0.008) * 0.1;
+      }
+    });
+    jumpPads.forEach(jp => {
+      jp.ring.rotation.z += dt * 2.4;
+      const sc = 0.94 + Math.sin(performance.now() * 0.007) * 0.08;
+      jp.ring.scale.set(sc, sc, 1);
+    });
+    warpPortals.forEach(wp => {
+      wp.outer.rotation.y += dt * 1.4;
+    });
+    laserGates.forEach(lg => {
+      const st = getLaserGateState(lg, matchTime);
+      lg.active = (st === 'active');
+      lg.warning = (st === 'warn');
+      if (lg.active) {
+        lg.beamMat.color.setHex(0xf43f5e);
+        lg.beamMat.opacity = 0.72 + Math.sin(performance.now() * 0.02) * 0.14;
+      } else if (lg.warning) {
+        lg.beamMat.color.setHex(0xfacc15);
+        lg.beamMat.opacity = (Math.floor(performance.now() / 110) % 2 === 0) ? 0.42 : 0.08;
+      } else {
+        lg.beamMat.opacity = 0.0;
+      }
+    });
+  }
+
+  function getSurfaceInfo(x, z, curY) {
+    // Check ramps first so cycles smoothly climb from ground or descend from upper deck
+    for (let i = 0; i < arenaRamps.length; i++) {
+      const r = arenaRamps[i];
+      if (x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) {
+        const coord = r.axis === 'z' ? z : x;
+        const t = Math.max(0, Math.min(1, (coord - r.lowEdge) / (r.highEdge - r.lowEdge)));
+        const targetY = r.yLow + t * (r.yHigh - r.yLow);
+        if (Math.abs(curY - targetY) <= 4.6) {
+          return { y: targetY, onRamp: r, slopeSign: r.highEdge > r.lowEdge ? 1 : -1 };
+        }
+      }
+    }
+    // Check elevated decks (only land on upper deck if already elevated >= 4.0m so ground bikes drive cleanly underneath!)
+    if (curY >= 4.0) {
+      for (let i = 0; i < arenaDecks.length; i++) {
+        const dk = arenaDecks[i];
+        if (x >= dk.x1 && x <= dk.x2 && z >= dk.z1 && z <= dk.z2) {
+          return { y: dk.y, onRamp: null, slopeSign: 0 };
+        }
+      }
+    }
+    return { y: 0, onRamp: null, slopeSign: 0 };
+  }
+
   function rebuildPillars() {
     pillarMeshes.forEach(m => scene.remove(m));
     pillarMeshes = [];
+    arenaDecks = []; arenaRamps = []; boostPads = []; jumpPads = []; warpPortals = []; laserGates = [];
+    const th = ARENA_THEMES[arenaTheme] || ARENA_THEMES.obsidian;
     if (arenaMode === 'pillars') {
-      pillars = [{ x: -34, z: -34, r: 5 }, { x: 34, z: -34, r: 5 }, { x: -34, z: 34, r: 5 }, { x: 34, z: 34, r: 5 }];
+      // 4-Pillar Foundry: 2-Level Overpass Ring + 4 Cardinal Ramps + 4 Cooldown Boost Strips + 2 Center Jump Pads
+      pillars = [{ x: -34, z: -34, r: 4.2 }, { x: 34, z: -34, r: 4.2 }, { x: -34, z: 34, r: 4.2 }, { x: 34, z: 34, r: 4.2 }];
+      addElevatedDeck(-38, 38, -38, -29, 8.0, th);
+      addElevatedDeck(-38, 38, 29, 38, 8.0, th);
+      addElevatedDeck(-38, -29, -29, 29, 8.0, th);
+      addElevatedDeck(29, 38, -29, 29, 8.0, th);
+      // 4 Sloped Ramps connecting Ground -> Overpass
+      addSlopedRamp(-6, 6, -60, -38, 'z', -60, -38, 8.0, th);
+      addSlopedRamp(-6, 6, 38, 60, 'z', 60, 38, 8.0, th);
+      addSlopedRamp(-60, -38, -6, 6, 'x', -60, -38, 8.0, th);
+      addSlopedRamp(38, 60, -6, 6, 'x', 60, 38, 8.0, th);
+      // 4 Outer Lane Turbo Boost Strips (turn OFF for 8s after use!)
+      addBoostPad(0, -72, 0, Math.PI / 2);
+      addBoostPad(0, 72, 0, Math.PI / 2);
+      addBoostPad(-72, 0, 0, 0);
+      addBoostPad(72, 0, 0, 0);
+      // 2 Center Foundry Jump Pads
+      addJumpPad(-16, 0, 0);
+      addJumpPad(16, 0, 0);
     } else if (arenaMode === 'reactor') {
-      pillars = [{ x: 0, z: 0, r: 9 }, { x: -44, z: -44, r: 4.5 }, { x: 44, z: -44, r: 4.5 }, { x: -44, z: 44, r: 4.5 }, { x: 44, z: 44, r: 4.5 }];
+      // Reactor Core: Central Core + Raised Catwalk Ring + 4 Ramps + Paired Warp Portals + Pulsing Laser Gates
+      pillars = [{ x: 0, z: 0, r: 9 }, { x: -48, z: -48, r: 4.2 }, { x: 48, z: -48, r: 4.2 }, { x: -48, z: 48, r: 4.2 }, { x: 48, z: 48, r: 4.2 }];
+      addElevatedDeck(-28, 28, -28, -19, 8.0, th);
+      addElevatedDeck(-28, 28, 19, 28, 8.0, th);
+      addElevatedDeck(-28, -19, -19, 19, 8.0, th);
+      addElevatedDeck(19, 28, -19, 19, 8.0, th);
+      addSlopedRamp(-5.5, 5.5, -50, -28, 'z', -50, -28, 8.0, th);
+      addSlopedRamp(-5.5, 5.5, 28, 50, 'z', 50, 28, 8.0, th);
+      addSlopedRamp(-50, -28, -5.5, 5.5, 'x', -50, -28, 8.0, th);
+      addSlopedRamp(28, 50, -5.5, 5.5, 'x', 50, 28, 8.0, th);
+      // Paired Warp Portals on opposite flanks
+      addWarpPortalPair(-70, 0, 70, 0, 0, 0x22d3ee);
+      addWarpPortalPair(0, -70, 0, 70, 0, 0xe879f9);
+      // 4 Pulsing Laser Gates (staggered phases)
+      addLaserGate(-48, -42, -48, -16, 0, 0);
+      addLaserGate(48, 16, 48, 42, 0, 0);
+      addLaserGate(16, -48, 42, -48, 0, 4.75);
+      addLaserGate(-42, 48, -16, 48, 0, 4.75);
+    } else if (arenaMode === 'citadel') {
+      // Skybridge Citadel: Giant Dual-Layer Cross Skybridge + 4 Long Ramps + Boost Strips (Ground & Upper) + Corner Portals + Jump Pads
+      pillars = [{ x: -12, z: -12, r: 2.6 }, { x: 12, z: -12, r: 2.6 }, { x: -12, z: 12, r: 2.6 }, { x: 12, z: 12, r: 2.6 }];
+      addElevatedDeck(-11, 11, -54, 54, 8.5, th);
+      addElevatedDeck(-54, 54, -11, 11, 8.5, th);
+      addSlopedRamp(-8, 8, -76, -54, 'z', -76, -54, 8.5, th);
+      addSlopedRamp(-8, 8, 54, 76, 'z', 76, 54, 8.5, th);
+      addSlopedRamp(-76, -54, -8, 8, 'x', -76, -54, 8.5, th);
+      addSlopedRamp(54, 76, -8, 8, 'x', 76, 54, 8.5, th);
+      // Boost Strips (2 on Upper Skybridge, 2 on Ground lanes — all with 8s cooldown!)
+      addBoostPad(0, -34, 8.5, 0);
+      addBoostPad(0, 34, 8.5, 0);
+      addBoostPad(-42, 42, 0, Math.PI / 4);
+      addBoostPad(42, -42, 0, Math.PI / 4);
+      // Diagonal Corner Warp Portals
+      addWarpPortalPair(-64, -64, 64, 64, 0, 0x22d3ee);
+      addWarpPortalPair(64, -64, -64, 64, 0, 0xe879f9);
+      // 4 Quadrant Jump Pads
+      addJumpPad(-34, -34, 0);
+      addJumpPad(34, 34, 0);
+      addJumpPad(34, -34, 0);
+      addJumpPad(-34, 34, 0);
     } else {
       pillars = [];
     }
-    const th = ARENA_THEMES[arenaTheme] || ARENA_THEMES.obsidian;
     const bodyMat = new THREE.MeshStandardMaterial({ color: th.pillarBody, metalness: 0.88, roughness: 0.2 });
     const ringMat = new THREE.MeshBasicMaterial({ color: th.railB });
     const coreMat = new THREE.MeshBasicMaterial({ color: th.railA });
     pillars.forEach((pl, idx) => {
-      const h = (arenaMode === 'reactor' && idx === 0) ? 26 : 15;
+      const h = (arenaMode === 'reactor' && idx === 0) ? 26 : (arenaMode === 'citadel' ? 8.3 : 15);
       const m = new THREE.Mesh(new THREE.CylinderGeometry(pl.r, pl.r, h, 18), bodyMat);
       m.position.set(pl.x, h / 2, pl.z);
       const rm = (arenaMode === 'reactor' && idx === 0) ? coreMat : ringMat;
@@ -2218,7 +2503,7 @@
     skyUniforms.uCloud.value.setRGB(t.skyCloud[0], t.skyCloud[1], t.skyCloud[2]);
     skyUniforms.uLightning.value.setRGB(t.skyLight[0], t.skyLight[1], t.skyLight[2]);
     rainRipples.forEach(rp => { rp.mesh.visible = (t.weatherType === 'rain'); });
-    if (pillars.length > 0) rebuildPillars();
+    if (arenaMode !== 'open') rebuildPillars();
     updateJumbotron(t.title, running && !attractMode ? 'LIVE MATCH' : 'READY TO LAUNCH', t.accentHex);
   }
 
@@ -2395,11 +2680,12 @@
     mesh.position.set(x, 0, z);
     scene.add(mesh);
     return {
-      id, isPlayer, playerNum: playerNum || (isPlayer ? 1 : 0), x, z, dir: dirIdx, color: colorHex,
+      id, isPlayer, playerNum: playerNum || (isPlayer ? 1 : 0), x, y: 0, vy: 0, z, dir: dirIdx, color: colorHex,
       alive: true, speed: 36, baseSpeed: 36,
       nitro: 100, rubber: 3.2, maxRubber: 3.2, grinding: false, burningRubber: false,
       phaseTimer: 0, phaseGrace: 0, empTimer: 0, overdriveTimer: 0,
-      distSinceTurn: 10, bankAngle: 0,
+      padBoostTimer: 0, jumpTimer: 0, jumpDuration: 0.85, jumpBaseY: 0, portalCd: 0,
+      distSinceTurn: 10, bankAngle: 0, pitchAngle: 0,
       segments: [], turnQueue: [], aiCooldown: 0, mesh
     };
   }
@@ -2430,18 +2716,20 @@
       refl.position.y = -0.75;
       g.add(halo, refl);
     }
-    g.position.set(c.x, 0, c.z);
+    const cy = c.y || 0;
+    g.position.set(c.x, cy, c.z);
     scene.add(g); wallMeshes.push(g);
-    c.segments.push({ x1: c.x, z1: c.z, x2: c.x, z2: c.z, mesh: g });
+    c.segments.push({ x1: c.x, z1: c.z, x2: c.x, z2: c.z, y1: cy, y2: cy, yMid: cy, mesh: g });
   }
 
   function updateSegmentMesh(seg) {
     if (!seg.mesh) return;
     const dx = seg.x2 - seg.x1, dz = seg.z2 - seg.z1;
     const len = Math.max(0.12, Math.hypot(dx, dz) + 0.26);
+    seg.yMid = ((seg.y1 || 0) + (seg.y2 || 0)) * 0.5;
     if (Math.abs(dx) >= Math.abs(dz)) seg.mesh.scale.set(len / 0.1, 1, 2.2);
     else seg.mesh.scale.set(2.2, 1, len / 0.1);
-    seg.mesh.position.set((seg.x1 + seg.x2) / 2, 0, (seg.z1 + seg.z2) / 2);
+    seg.mesh.position.set((seg.x1 + seg.x2) / 2, seg.yMid, (seg.z1 + seg.z2) / 2);
   }
 
   function spawnSpark(x, z, color) {
@@ -3024,7 +3312,7 @@
       if (!Array.isArray(msg.spawns) || msg.spawns.length < 1) return;
       const safeSpawns = msg.spawns.slice(0, 4);
       const validModes = ['online_1v1', 'online_4p'];
-      const validArenas = ['open', 'pillars', 'reactor'];
+      const validArenas = ['open', 'pillars', 'reactor', 'citadel'];
       const validTrails = ['forever', 'long', 'short'];
       const validRules = ['classic', 'powerups', 'storm', 'blitz'];
       const validThemes = ['obsidian', 'crimson', 'arctic', 'synthwave'];
@@ -3087,6 +3375,15 @@
       removeDisc();
       if (msg.slotIdx === mySlot) { discsGrabbed++; haptic(25); showCallout('ENERGY CORE +300 • FULL NITRO', false); }
       playTone(660, 0.16, 'triangle', 0.09, 1320);
+    } else if (msg.t === 'warp' && Number.isInteger(msg.idx) && cycles[msg.idx]) {
+      const c = cycles[msg.idx];
+      const wx = (typeof msg.x === 'number' && Number.isFinite(msg.x)) ? Math.max(-HALF, Math.min(HALF, msg.x)) : c.x;
+      const wz = (typeof msg.z === 'number' && Number.isFinite(msg.z)) ? Math.max(-HALF, Math.min(HALF, msg.z)) : c.z;
+      const wy = (typeof msg.y === 'number' && Number.isFinite(msg.y)) ? Math.max(0, Math.min(20, msg.y)) : 0;
+      c.x = wx; c.z = wz; c.y = wy;
+      startSegment(c);
+      for (let k = 0; k < 8; k++) spawnSpark(wx, wz, 0x22d3ee);
+      if (c.slotIdx === mySlot) { showCallout('WARP PORTAL!', false); haptic(25); playTone(740, 0.14, 'sine', 0.09, 1480); }
     } else if (msg.t === 'pu_grab' && typeof msg.kind === 'string' && POWERUP_META[msg.kind]) {
       removePowerUp();
       const meta = POWERUP_META[msg.kind];
@@ -3136,6 +3433,12 @@
       else { document.getElementById('overlay').classList.add('hidden'); document.getElementById('hud').classList.remove('menu-mode'); }
     } else if (msg.t === 'state' && running) {
       if (typeof msg.sc === 'number' && Number.isFinite(msg.sc)) score = Math.max(0, Math.round(msg.sc));
+      if (typeof msg.mt === 'number' && Number.isFinite(msg.mt)) matchTime = Math.max(0, msg.mt);
+      if (Array.isArray(msg.bp)) {
+        msg.bp.slice(0, boostPads.length).forEach((cd, i) => {
+          if (typeof cd === 'number' && Number.isFinite(cd)) boostPads[i].cooldown = Math.max(0, Math.min(20, cd));
+        });
+      }
       const wasCounting = countdown > 0;
       if (typeof msg.cd === 'number' && Number.isFinite(msg.cd)) countdown = Math.max(0, Math.min(10, msg.cd));
       if (wasCounting && countdown <= 0) {
@@ -3194,6 +3497,7 @@
           if (typeof st[4] === 'number' && Number.isFinite(st[4])) c.nitro = Math.max(0, Math.min(100, st[4]));
           if (typeof st[5] === 'number' && Number.isFinite(st[5])) c.rubber = Math.max(0, Math.min(10, st[5]));
           c.alive = !!st[6]; c.grinding = !!st[7]; c.burningRubber = !!st[8];
+          if (typeof st[9] === 'number' && Number.isFinite(st[9])) c.y = Math.max(0, Math.min(24, st[9]));
           if (!c.alive) c.mesh.visible = false;
         });
       }
@@ -3422,11 +3726,29 @@
         if (perp < pl.r + 1.2) best = Math.min(best, Math.max(0.5, proj - pl.r));
       }
     }
+    const selfY = selfCycle ? (selfCycle.y || 0) : 0;
+    for (let g = 0; g < laserGates.length; g++) {
+      const lg = laserGates[g];
+      if (!lg.active && !lg.warning) continue;
+      if (Math.abs(selfY - lg.y) > 2.4) continue;
+      if (d.x !== 0) {
+        if (z >= Math.min(lg.z1, lg.z2) - 1.2 && z <= Math.max(lg.z1, lg.z2) + 1.2) {
+          const dist = d.x > 0 ? Math.min(lg.x1, lg.x2) - x : x - Math.max(lg.x1, lg.x2);
+          if (dist > 0.3) best = Math.min(best, dist);
+        }
+      } else {
+        if (x >= Math.min(lg.x1, lg.x2) - 1.2 && x <= Math.max(lg.x1, lg.x2) + 1.2) {
+          const dist = d.z > 0 ? Math.min(lg.z1, lg.z2) - z : z - Math.max(lg.z1, lg.z2);
+          if (dist > 0.3) best = Math.min(best, dist);
+        }
+      }
+    }
     for (let i = 0; i < cycles.length; i++) {
       const o = cycles[i];
       for (let j = 0; j < o.segments.length; j++) {
         if (o === selfCycle && j >= o.segments.length - 1) continue;
         const s = o.segments[j];
+        if (Math.abs(selfY - (s.yMid || 0)) > 2.2) continue;
         if (d.x !== 0) {
           if (z >= Math.min(s.z1, s.z2) - 1.1 && z <= Math.max(s.z1, s.z2) + 1.1) {
             const dist = d.x > 0 ? Math.min(s.x1, s.x2) - x : x - Math.max(s.x1, s.x2);
@@ -3525,36 +3847,35 @@
     cam.updateProjectionMatrix();
 
     const LIM = HALF - 2.6;
+    const by = bike.y || 0;
     if (mode === 'low') {
       const pull = 11 + Math.max(0, (bike.speed - 36) * 0.085);
       const rawX = bike.x - d.x * pull + sx;
       const rawZ = bike.z - d.z * pull;
       const cx = Math.max(-LIM, Math.min(LIM, rawX));
       const cz = Math.max(-LIM, Math.min(LIM, rawZ));
-      // If clamped close to the bike near a wall, smoothly lift camera Y for a clear unobstructed sightline
       const actualDist = Math.hypot(cx - bike.x, cz - bike.z);
       const squeeze = Math.max(0, 1 - actualDist / pull);
-      const cy = 4.6 + squeeze * 4.8 + sy;
+      const cy = by + 4.6 + squeeze * 4.8 + sy;
       cam.position.lerp(new THREE.Vector3(cx, cy, cz), snapAlpha);
-      targetVec.lerp(new THREE.Vector3(bike.x + d.x * 19, 1.0, bike.z + d.z * 19), snapAlpha);
+      targetVec.lerp(new THREE.Vector3(bike.x + d.x * 19, by + 1.0, bike.z + d.z * 19), snapAlpha);
     } else if (mode === 'high') {
       const pull = 18;
       const cx = Math.max(-LIM, Math.min(LIM, bike.x - d.x * pull + sx));
       const cz = Math.max(-LIM, Math.min(LIM, bike.z - d.z * pull));
       const actualDist = Math.hypot(cx - bike.x, cz - bike.z);
       const squeeze = Math.max(0, 1 - actualDist / pull);
-      cam.position.lerp(new THREE.Vector3(cx, 16 + squeeze * 6.5 + sy, cz), snapAlpha);
-      targetVec.lerp(new THREE.Vector3(bike.x + d.x * 12, 0.5, bike.z + d.z * 12), snapAlpha);
+      cam.position.lerp(new THREE.Vector3(cx, by + 16 + squeeze * 6.5 + sy, cz), snapAlpha);
+      targetVec.lerp(new THREE.Vector3(bike.x + d.x * 12, by + 0.5, bike.z + d.z * 12), snapAlpha);
     } else if (mode === 'fpv') {
-      cam.position.lerp(new THREE.Vector3(bike.x + d.x * 0.9 + sx * 0.3, 1.52 + sy * 0.25, bike.z + d.z * 0.9), Math.min(1, rawDt * 42));
-      targetVec.lerp(new THREE.Vector3(bike.x + d.x * 28, 1.32, bike.z + d.z * 28), Math.min(1, rawDt * 34));
+      cam.position.lerp(new THREE.Vector3(bike.x + d.x * 0.9 + sx * 0.3, by + 1.52 + sy * 0.25, bike.z + d.z * 0.9), Math.min(1, rawDt * 42));
+      targetVec.lerp(new THREE.Vector3(bike.x + d.x * 28, by + 1.32, bike.z + d.z * 28), Math.min(1, rawDt * 34));
     } else {
-      // Iso mode: clamp inside stadium ribs & lift slightly so corner floodlight pylons never block view
       const ISO_LIM = HALF - 6;
       const cx = Math.max(-ISO_LIM, Math.min(ISO_LIM, bike.x + 26 + sx));
       const cz = Math.max(-ISO_LIM, Math.min(ISO_LIM, bike.z + 26));
-      cam.position.lerp(new THREE.Vector3(cx, 42 + sy, cz), snapAlpha);
-      targetVec.lerp(new THREE.Vector3(bike.x + d.x * 8, 0, bike.z + d.z * 8), snapAlpha);
+      cam.position.lerp(new THREE.Vector3(cx, by + 42 + sy, cz), snapAlpha);
+      targetVec.lerp(new THREE.Vector3(bike.x + d.x * 8, by, bike.z + d.z * 8), snapAlpha);
     }
     cam.lookAt(targetVec);
     if (mode === 'low' || mode === 'fpv') cam.rotateZ(bank);
@@ -3779,6 +4100,7 @@
     }
 
     if (!running) return;
+    updateArenaMechanicsVisuals(dt);
     if (!attractMode) {
       score += Math.round(dt * 120);
       matchTime += dt;
@@ -3837,7 +4159,7 @@
         const stepDist = c.speed * dt;
         c.x += d.x * stepDist; c.z += d.z * stepDist;
         c.bankAngle += (0 - c.bankAngle) * Math.min(1, dt * 10);
-        c.mesh.position.set(c.x, 0, c.z);
+        c.mesh.position.set(c.x, c.y || 0, c.z);
         c.mesh.rotation.y = c.dir === 0 ? 0 : c.dir === 1 ? -Math.PI / 2 : c.dir === 2 ? Math.PI : Math.PI / 2;
         c.mesh.rotation.z = c.bankAngle;
         if (c.mesh.userData.frontWheel) {
@@ -3846,7 +4168,7 @@
         }
         if (c.segments.length > 0) {
           const curSeg = c.segments[c.segments.length - 1];
-          curSeg.x2 = c.x; curSeg.z2 = c.z;
+          curSeg.x2 = c.x; curSeg.z2 = c.z; curSeg.y2 = c.y || 0;
           updateSegmentMesh(curSeg);
           trimTrail(c);
         }
@@ -3873,6 +4195,8 @@
       if (c.phaseGrace > 0) c.phaseGrace = Math.max(0, c.phaseGrace - dt);
       if (c.empTimer > 0) c.empTimer = Math.max(0, c.empTimer - dt);
       if (c.overdriveTimer > 0) c.overdriveTimer = Math.max(0, c.overdriveTimer - dt);
+      if (c.padBoostTimer > 0) c.padBoostTimer = Math.max(0, c.padBoostTimer - dt);
+      if (c.portalCd > 0) c.portalCd = Math.max(0, c.portalCd - dt);
 
       // Skill-based Nitro energy: P1 uses Space/Shift, P2 uses Up/Enter + Down
       const cBoost = (isOnlineGame() && c.slotIdx > 0) ? lobbySlots[c.slotIdx].boost : (c.playerNum === 2 ? boostHeld2 : boostHeld);
@@ -3891,6 +4215,7 @@
       if (usingNitro) targetSpeed = 59;
       else if (c.isPlayer && !attractMode && cBrake) targetSpeed = 20;
       if (c.overdriveTimer > 0) targetSpeed = Math.max(targetSpeed, 64) * 1.15;
+      if (c.padBoostTimer > 0) targetSpeed = Math.max(targetSpeed, 68) + 8;
       if (nearWall) targetSpeed += 14;
       if (c.empTimer > 0) targetSpeed *= 0.60;
       targetSpeed *= speedMult;
@@ -3932,12 +4257,72 @@
         }
       }
 
-      // Collision + Takedown owner tracking (uses dynamic arenaHalf for Storm mode)
+      // Interactive Arena Mechanics: Boost Pads (with 8s cooldown), Jump Pads, Warp Portals
+      for (let bi = 0; bi < boostPads.length; bi++) {
+        const bp = boostPads[bi];
+        if (bp.cooldown <= 0 && Math.abs((c.y || 0) - bp.y) < 2.2 && Math.hypot(nextX - bp.x, nextZ - bp.z) < 4.5) {
+          bp.cooldown = BOOST_PAD_COOLDOWN;
+          c.padBoostTimer = 1.6;
+          c.nitro = Math.min(100, c.nitro + 35);
+          for (let k = 0; k < 6; k++) spawnSpark(bp.x, bp.z, 0x10b981);
+          if (c.playerNum === 1 && !attractMode) { showCallout('TURBO PAD BOOST! (+35% NITRO)', false); haptic(22); }
+          if (!attractMode) playTone(520, 0.14, 'triangle', 0.09, 1040);
+        }
+      }
+      for (let ji = 0; ji < jumpPads.length; ji++) {
+        const jp = jumpPads[ji];
+        if (c.jumpTimer <= 0 && Math.abs((c.y || 0) - jp.y) < 2.0 && Math.hypot(nextX - jp.x, nextZ - jp.z) < 3.2) {
+          c.jumpTimer = c.jumpDuration;
+          c.jumpBaseY = jp.y;
+          for (let k = 0; k < 7; k++) spawnSpark(jp.x, jp.z, 0xfacc15);
+          if (c.playerNum === 1 && !attractMode) { showCallout('AIR VAULT!', false); haptic(26); }
+          if (!attractMode) playTone(360, 0.18, 'sine', 0.1, 920);
+        }
+      }
+      let warpedThisStep = false;
+      if (c.portalCd <= 0) {
+        for (let pi = 0; pi < warpPortals.length; pi++) {
+          const wp = warpPortals[pi];
+          if (Math.abs((c.y || 0) - wp.y) < 2.5 && Math.hypot(nextX - wp.x, nextZ - wp.z) < 3.8) {
+            const dest = warpPortals[wp.pairIdx];
+            if (dest) {
+              c.portalCd = 1.8;
+              c.x = Math.max(-arenaHalf + 4, Math.min(arenaHalf - 4, dest.x + d.x * 4.8));
+              c.z = Math.max(-arenaHalf + 4, Math.min(arenaHalf - 4, dest.z + d.z * 4.8));
+              c.y = dest.y;
+              startSegment(c);
+              for (let k = 0; k < 10; k++) spawnSpark(c.x, c.z, wp.color);
+              if (c.playerNum === 1 && !attractMode) { showCallout('WARP PORTAL!', false); haptic(28); }
+              if (!attractMode) playTone(740, 0.15, 'sine', 0.1, 1480);
+              if (isOnlineGame() && netRole === 'host') {
+                netBroadcast({ t: 'warp', idx: cycles.indexOf(c), x: Math.round(c.x * 10) / 10, z: Math.round(c.z * 10) / 10, y: c.y, dir: c.dir });
+              }
+              warpedThisStep = true;
+              break;
+            }
+          }
+        }
+      }
+      if (warpedThisStep) {
+        c.mesh.position.set(c.x, c.y || 0, c.z);
+        return;
+      }
+
+      // Collision + Takedown owner tracking (elevation-aware + laser gates + Storm perimeter)
       let hit = Math.abs(nextX) >= arenaHalf - 0.8 || Math.abs(nextZ) >= arenaHalf - 0.8;
       let hitOwner = null;
       if (!hit) {
         for (const pl of pillars) {
-          if (Math.hypot(nextX - pl.x, nextZ - pl.z) < pl.r + 0.8) { hit = true; break; }
+          const plTop = (arenaMode === 'citadel') ? 8.1 : 26;
+          if ((c.y || 0) < plTop && Math.hypot(nextX - pl.x, nextZ - pl.z) < pl.r + 0.8) { hit = true; break; }
+        }
+      }
+      if (!hit) {
+        for (let gi = 0; gi < laserGates.length; gi++) {
+          const lg = laserGates[gi];
+          if (lg.active && Math.abs((c.y || 0) - lg.y) < 2.4 && segmentsIntersect(c.x, c.z, nextX, nextZ, lg.x1, lg.z1, lg.x2, lg.z2, 0.7)) {
+            hit = true; break;
+          }
         }
       }
       if (!hit) {
@@ -3946,6 +4331,7 @@
           for (let j = 0; j < o.segments.length; j++) {
             if (o === c && j >= o.segments.length - 2) continue;
             const s = o.segments[j];
+            if (Math.abs((c.y || 0) - (s.yMid || 0)) > 2.2) continue;
             if (segmentsIntersect(c.x, c.z, nextX, nextZ, s.x1, s.z1, s.x2, s.z2, 0.6)) {
               if (c.phaseGrace > 0) continue;
               if (c.phaseTimer > 0) {
@@ -4003,24 +4389,54 @@
         c.rubber = Math.min(c.maxRubber, c.rubber + dt * 0.5);
       }
 
+      const prevY = c.y || 0;
       c.x = nextX; c.z = nextZ;
       c.distSinceTurn += stepDist;
+      let targetPitch = 0;
+      if (c.jumpTimer > 0) {
+        c.jumpTimer = Math.max(0, c.jumpTimer - dt);
+        const prog = 1 - (c.jumpTimer / c.jumpDuration);
+        c.y = c.jumpBaseY + Math.sin(prog * Math.PI) * 5.6;
+        targetPitch = Math.cos(prog * Math.PI) * 0.34;
+        if (c.jumpTimer <= 0) {
+          const surf = getSurfaceInfo(c.x, c.z, c.y);
+          c.y = surf.y;
+        }
+      } else {
+        const surf = getSurfaceInfo(c.x, c.z, prevY);
+        if (surf.y < prevY - 0.5 && !surf.onRamp) {
+          c.vy = (c.vy || 0) - 34 * dt;
+          c.y = Math.max(surf.y, prevY + c.vy * dt);
+          targetPitch = -0.22;
+          if (c.y <= surf.y + 0.05) { c.y = surf.y; c.vy = 0; }
+        } else {
+          c.y = surf.y; c.vy = 0;
+          if (surf.onRamp) {
+            const movingAlongRamp = (surf.onRamp.axis === 'z') ? (d.z * surf.slopeSign) : (d.x * surf.slopeSign);
+            targetPitch = movingAlongRamp * 0.32;
+          }
+        }
+      }
+      if (Math.abs((c.y || 0) - prevY) > 1.2) startSegment(c);
       c.bankAngle += (0 - c.bankAngle) * Math.min(1, dt * 10);
-      c.mesh.position.set(c.x, 0, c.z);
+      c.pitchAngle = (c.pitchAngle || 0) + (targetPitch - (c.pitchAngle || 0)) * Math.min(1, dt * 12);
+      c.mesh.position.set(c.x, c.y || 0, c.z);
+      c.mesh.rotation.order = 'YXZ';
       c.mesh.rotation.y = c.dir === 0 ? 0 : c.dir === 1 ? -Math.PI / 2 : c.dir === 2 ? Math.PI : Math.PI / 2;
+      c.mesh.rotation.x = c.pitchAngle;
       c.mesh.rotation.z = c.bankAngle;
       if (c.mesh.userData.frontWheel) {
         c.mesh.userData.frontWheel.rotation.x -= stepDist * 1.4;
         c.mesh.userData.rearWheel.rotation.x -= stepDist * 1.4;
       }
       if (c.mesh.userData.jetL) {
-        const jf = c.overdriveTimer > 0 ? 2.65 : usingNitro ? 2.25 : c.grinding ? 1.55 : 0.7;
+        const jf = (c.overdriveTimer > 0 || c.padBoostTimer > 0) ? 2.65 : usingNitro ? 2.25 : c.grinding ? 1.55 : 0.7;
         c.mesh.userData.jetL.scale.set(1, jf, 1);
         c.mesh.userData.jetR.scale.set(1, jf, 1);
       }
 
       const curSeg = c.segments[c.segments.length - 1];
-      curSeg.x2 = c.x; curSeg.z2 = c.z;
+      curSeg.x2 = c.x; curSeg.z2 = c.z; curSeg.y2 = c.y || 0;
       updateSegmentMesh(curSeg);
       trimTrail(c);
     });
@@ -4141,11 +4557,12 @@
       if (netTickAcc >= 0.066) {
         netTickAcc = 0;
         netBroadcast({
-          t: 'state', sc: score, cd: countdown,
+          t: 'state', sc: score, cd: countdown, mt: Math.round(matchTime * 10) / 10,
           disc: activeDisc ? [Math.round(activeDisc.x * 10) / 10, Math.round(activeDisc.z * 10) / 10] : null,
           pu: activePowerUp ? [Math.round(activePowerUp.x * 10) / 10, Math.round(activePowerUp.z * 10) / 10, activePowerUp.kind] : null,
           ah: stormModeEnabled() ? (Math.round(arenaHalf * 10) / 10) : HALF,
-          c: cycles.map(c => [Math.round(c.x * 10) / 10, Math.round(c.z * 10) / 10, c.dir, Math.round(c.speed * 10) / 10, Math.round(c.nitro), Math.round(c.rubber * 10) / 10, c.alive ? 1 : 0, c.grinding ? 1 : 0, c.burningRubber ? 1 : 0])
+          bp: boostPads.length ? boostPads.map(b => Math.round(b.cooldown * 10) / 10) : undefined,
+          c: cycles.map(c => [Math.round(c.x * 10) / 10, Math.round(c.z * 10) / 10, c.dir, Math.round(c.speed * 10) / 10, Math.round(c.nitro), Math.round(c.rubber * 10) / 10, c.alive ? 1 : 0, c.grinding ? 1 : 0, c.burningRubber ? 1 : 0, Math.round((c.y || 0) * 10) / 10])
         });
       }
     }
@@ -4213,6 +4630,32 @@
     const rc = document.getElementById('radar'), ctx = rc.getContext('2d');
     ctx.fillStyle = '#02050c'; ctx.fillRect(0, 0, rc.width, rc.height);
     const scale = rc.width / ARENA;
+    arenaDecks.forEach(dk => {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.fillRect((dk.x1 + HALF) * scale, (dk.z1 + HALF) * scale, (dk.x2 - dk.x1) * scale, (dk.z2 - dk.z1) * scale);
+    });
+    boostPads.forEach(bp => {
+      ctx.fillStyle = bp.cooldown > 0 ? '#334155' : '#10b981';
+      ctx.fillRect((bp.x + HALF) * scale - 2.5, (bp.z + HALF) * scale - 2.5, 5, 5);
+    });
+    jumpPads.forEach(jp => {
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc((jp.x + HALF) * scale, (jp.z + HALF) * scale, 2.5, 0, Math.PI * 2); ctx.fill();
+    });
+    warpPortals.forEach(wp => {
+      ctx.strokeStyle = '#' + wp.color.toString(16).padStart(6, '0');
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc((wp.x + HALF) * scale, (wp.z + HALF) * scale, 3.0, 0, Math.PI * 2); ctx.stroke();
+    });
+    laserGates.forEach(lg => {
+      if (!lg.active && !lg.warning) return;
+      ctx.strokeStyle = lg.active ? '#f43f5e' : '#facc15';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo((lg.x1 + HALF) * scale, (lg.z1 + HALF) * scale);
+      ctx.lineTo((lg.x2 + HALF) * scale, (lg.z2 + HALF) * scale);
+      ctx.stroke();
+    });
     pillars.forEach(pl => {
       ctx.fillStyle = '#1e293b';
       ctx.beginPath(); ctx.arc((pl.x + HALF) * scale, (pl.z + HALF) * scale, pl.r * scale, 0, Math.PI * 2); ctx.fill();
