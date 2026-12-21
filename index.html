@@ -1872,10 +1872,10 @@
     if (muted || !audioCtx) return;
     if (kind === 'join') {
       playTone(523.25, 0.1, 'triangle', 0.08, 659.25);
-      setTimeout(() => playTone(783.99, 0.14, 'triangle', 0.08), 90);
+      const tid1 = setTimeout(() => { roundSfxTimeouts.delete(tid1); playTone(783.99, 0.14, 'triangle', 0.08, null, true); }, 90); roundSfxTimeouts.add(tid1);
     } else if (kind === 'ready') {
       playTone(659.25, 0.09, 'sine', 0.08, 880);
-      setTimeout(() => playTone(1046.5, 0.15, 'sine', 0.09), 80);
+      const tid2 = setTimeout(() => { roundSfxTimeouts.delete(tid2); playTone(1046.5, 0.15, 'sine', 0.09, null, true); }, 80); roundSfxTimeouts.add(tid2);
     } else if (kind === 'emote') {
       playTone(587.33, 0.07, 'triangle', 0.06, 740);
     }
@@ -1884,6 +1884,50 @@
   // Procedural Dark-Synth + Arcade SFX
   let audioCtx = null, engOsc1 = null, engOsc2 = null, engFilter = null, engGain = null, grindGain = null, sparkGain = null;
   let bgmTimer = null, bgmStep = 0;
+  const activeRoundNodes = new Set();
+  const roundSfxTimeouts = new Set();
+
+  function trackRoundNode(osc, gainNode) {
+    if (!osc) return;
+    const entry = { osc, gainNode };
+    activeRoundNodes.add(entry);
+    osc.onended = () => {
+      activeRoundNodes.delete(entry);
+      try { osc.disconnect(); } catch (_) {}
+      if (gainNode) { try { gainNode.disconnect(); } catch (_) {} }
+    };
+  }
+
+  function silenceRoundAudio() {
+    const t = audioCtx ? audioCtx.currentTime : 0;
+    [engGain, grindGain, sparkGain].forEach(g => {
+      if (!g) return;
+      try {
+        if (audioCtx) {
+          g.gain.cancelScheduledValues(t);
+          g.gain.setValueAtTime(0, t);
+        } else {
+          g.gain.value = 0;
+        }
+      } catch (_) {
+        try { g.gain.value = 0; } catch (__) {}
+      }
+    });
+    activeRoundNodes.forEach(entry => {
+      try {
+        if (entry.gainNode && audioCtx) {
+          entry.gainNode.gain.cancelScheduledValues(t);
+          entry.gainNode.gain.setValueAtTime(0.0001, t);
+        }
+      } catch (_) {}
+      try { entry.osc.stop(); } catch (_) {}
+      try { entry.osc.disconnect(); } catch (_) {}
+      if (entry.gainNode) { try { entry.gainNode.disconnect(); } catch (_) {} }
+    });
+    activeRoundNodes.clear();
+    roundSfxTimeouts.forEach(id => clearTimeout(id));
+    roundSfxTimeouts.clear();
+  }
   const BGM_BASS = [55, 55, 65.41, 55, 73.42, 65.41, 55, 49, 55, 55, 82.41, 73.42, 65.41, 55, 49, 49];
 
   function initAudio() {
@@ -1969,7 +2013,7 @@
     }, 170);
   }
 
-  function playTone(freq, dur, type, vol, slideTo) {
+  function playTone(freq, dur, type, vol, slideTo, isUi) {
     if (muted || !audioCtx) return;
     try {
       const t = audioCtx.currentTime;
@@ -1980,6 +2024,7 @@
       g.gain.setValueAtTime((vol || 0.08) * sfxVol, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       o.connect(g); g.connect(audioCtx.destination);
+      if (!isUi) trackRoundNode(o, g);
       o.start(t); o.stop(t + dur);
     } catch (e) {}
   }
@@ -2001,6 +2046,7 @@
         g.gain.linearRampToValueAtTime(0.055 * vol, t0 + i * 0.05 + 0.08);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.05 + 1.45);
         osc.connect(g); g.connect(audioCtx.destination);
+        trackRoundNode(osc, g);
         osc.start(t0 + i * 0.05); osc.stop(t0 + i * 0.05 + 1.5);
       });
       // 2. Triumphant dark-synth heroic arpeggio (A3 -> C#4 -> E4 -> A4)
@@ -2020,6 +2066,7 @@
         g.gain.linearRampToValueAtTime((idx >= 4 ? 0.065 : 0.048) * vol, st + 0.03);
         g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
         osc.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+        trackRoundNode(osc, g);
         osc.start(st); osc.stop(st + dur + 0.05);
       });
       // 3. Warm sub-bass victory chord bed (A1 + E2)
@@ -2032,6 +2079,7 @@
         sg.gain.linearRampToValueAtTime(0.09 * vol, t0 + 0.35);
         sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.8);
         sub.connect(sg); sg.connect(audioCtx.destination);
+        trackRoundNode(sub, sg);
         sub.start(t0 + 0.15); sub.stop(t0 + 2.85);
       });
     } catch (e) {}
@@ -2107,9 +2155,7 @@
     document.getElementById('spec-bar').classList.remove('on');
     boostHeld = false; brakeHeld = false; syncTouchToggleUI();
     document.getElementById('vignette').classList.remove('danger', 'grind');
-    if (engGain) engGain.gain.value = 0;
-    if (grindGain) grindGain.gain.value = 0;
-    if (sparkGain) sparkGain.gain.value = 0;
+    silenceRoundAudio();
 
     const wc = (winIdx >= 0 && cycles[winIdx]) ? cycles[winIdx] : null;
     const vb = document.getElementById('victory-banner');
@@ -3840,6 +3886,7 @@
   }
 
   function startAttractDemo() {
+    silenceRoundAudio();
     attractMode = true; running = true; paused = false; countdown = 0;
     clearArena(); rebuildPillars();
     const rc = getRivalColors();
@@ -3856,6 +3903,13 @@
   let activeMenuView = 'home', showMenuView = null;
 
   function openMenu(isPause, isPostMatch, victory) {
+    silenceRoundAudio();
+    const vig = document.getElementById('vignette');
+    if (vig) vig.classList.remove('danger', 'grind');
+    const gb = document.getElementById('grind-badge');
+    if (gb) gb.classList.remove('on');
+    const vh = document.getElementById('visor-hud');
+    if (vh) vh.classList.remove('on');
     const ov = document.getElementById('overlay');
     const hud = document.getElementById('hud');
     const tel = document.getElementById('telemetry-block');
@@ -4638,8 +4692,14 @@
   }
 
   function resetGame() {
+    silenceRoundAudio();
+    clearCelebration();
     attractMode = false;
     clearArena(); rebuildPillars();
+    const vigR = document.getElementById('vignette');
+    if (vigR) vigR.classList.remove('danger', 'grind');
+    const gbR = document.getElementById('grind-badge');
+    if (gbR) gbR.classList.remove('on');
     score = 0; takedowns = 0; clutches = 0; discsGrabbed = 0; peakKmh = 0; matchTime = 0;
     slowMo = 0; shake = 0; paused = false; camBank = 0; wasBurning = false; calloutTimer = 0; bannerTimer = 0; document.getElementById('banner').classList.remove('show', 'danger');
     boostHeld = false; brakeHeld = false; boostHeld2 = false; brakeHeld2 = false; syncTouchToggleUI();
@@ -5728,12 +5788,20 @@
       });
     }
 
-    if (engOsc1 && engOsc2 && engFilter && !muted) {
-      engOsc1.frequency.value = 48 + p.speed * 1.7;
-      engOsc2.frequency.value = 96 + p.speed * 3.4;
-      engFilter.frequency.value = 280 + p.speed * 10;
-      if (grindGain) grindGain.gain.value = p.grinding && p.alive ? 0.025 * sfxVol : 0;
-      if (sparkGain) sparkGain.gain.value = p.burningRubber && p.alive ? 0.035 * sfxVol : 0;
+    const roundAudioActive = !muted && !attractMode && !paused && running && countdown <= 0 && !celebrating && p && p.alive;
+    if (engOsc1 && engOsc2 && engFilter) {
+      if (roundAudioActive) {
+        engOsc1.frequency.value = 48 + p.speed * 1.7;
+        engOsc2.frequency.value = 96 + p.speed * 3.4;
+        engFilter.frequency.value = 280 + p.speed * 10;
+        if (engGain) engGain.gain.value = 0.04 * sfxVol;
+        if (grindGain) grindGain.gain.value = p.grinding ? 0.025 * sfxVol : 0;
+        if (sparkGain) sparkGain.gain.value = p.burningRubber ? 0.035 * sfxVol : 0;
+      } else {
+        if (engGain) engGain.gain.value = 0;
+        if (grindGain) grindGain.gain.value = 0;
+        if (sparkGain) sparkGain.gain.value = 0;
+      }
     }
 
     const aliveList = cycles.filter(c => c.alive);
@@ -6020,9 +6088,12 @@
     paused = !paused;
     if (isOnlineGame() && netRole === 'host') netBroadcast({ t: 'pause', val: paused });
     document.getElementById('pause-btn').textContent = paused ? 'Resume (P)' : 'Pause (P)';
-    if (engGain) engGain.gain.value = (paused || muted) ? 0 : 0.04 * sfxVol;
-    if (grindGain) grindGain.gain.value = 0;
-    if (sparkGain) sparkGain.gain.value = 0;
+    if (paused || muted) silenceRoundAudio();
+    else {
+      if (engGain) engGain.gain.value = 0.04 * sfxVol;
+      if (grindGain) grindGain.gain.value = 0;
+      if (sparkGain) sparkGain.gain.value = 0;
+    }
     if (paused) openMenu(true, false, false);
     else {
       document.getElementById('overlay').classList.add('hidden');
@@ -6253,7 +6324,7 @@
 
     function playUiClick(freq) {
       if (!audioCtx || muted) return;
-      playTone(freq || 640, 0.05, 'triangle', 0.042, (freq || 640) * 1.35);
+      playTone(freq || 640, 0.05, 'triangle', 0.042, (freq || 640) * 1.35, true);
     }
 
     function syncMenuSummaries() {
@@ -6546,7 +6617,29 @@
       initAudio(); resetGame();
     });
     document.getElementById('pause-btn').addEventListener('click', togglePause);
-    document.getElementById('menu-btn').addEventListener('click', () => { if (!paused && running && !attractMode) togglePause(); else openMenu(false, false, false); });
+    document.getElementById('menu-btn').addEventListener('click', () => {
+      if (celebrating) {
+        clearCelebration();
+        silenceRoundAudio();
+        startAttractDemo();
+        openMenu(false, false, false);
+        return;
+      }
+      if (!paused && running && !attractMode) {
+        if (countdown > 0) {
+          running = false; countdown = 0;
+          document.getElementById('banner').classList.remove('show', 'danger');
+          silenceRoundAudio();
+          startAttractDemo();
+          openMenu(false, false, false);
+        } else {
+          togglePause();
+        }
+      } else {
+        silenceRoundAudio();
+        openMenu(false, false, false);
+      }
+    });
     document.getElementById('cam-cycle-btn').addEventListener('click', cycleCamera);
     const gfxSel = document.getElementById('gfx-select');
     if (gfxSel) gfxSel.value = gfxMode;
