@@ -246,18 +246,18 @@
   /* Official AAA Studio Main Menu & Post-Match Debrief */
   #overlay {
     position: absolute; inset: 0; z-index: 12;
-    background: radial-gradient(circle at 50% 42%, rgba(4, 10, 24, 0.45), rgba(1, 2, 6, 0.88));
+    background: radial-gradient(circle at 50% 42%, rgba(4, 10, 24, 0.22), rgba(1, 3, 10, 0.68));
     display: flex; align-items: center; justify-content: center; pointer-events: auto;
-    padding: 16px;
+    padding: 14px;
   }
   #overlay.hidden { display: none; }
   .studio-shell {
-    max-width: 560px; width: 100%; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    background: rgba(6, 10, 20, 0.92);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(250, 204, 21, 0.55);
-    border-radius: 14px; padding: 20px 22px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(250, 204, 21, 0.12);
+    max-width: 680px; width: 100%; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: rgba(6, 11, 24, 0.78);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    border-radius: 18px; padding: 18px 20px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 42px rgba(56, 189, 248, 0.14);
   }
   #toast {
     position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 20;
@@ -300,8 +300,19 @@
     #btn-brake.toggled { background: rgba(244, 63, 94, 0.3); border-color: #f43f5e; color: #ffffff; box-shadow: 0 0 18px rgba(244, 63, 94, 0.55); }
     #btn-left { grid-column: 1; grid-row: 2; min-height: 58px; font-size: 14px; font-weight: 900; border-color: rgba(250, 204, 21, 0.7); color: #facc15; background: rgba(10, 18, 34, 0.82); }
     #btn-right { grid-column: 2; grid-row: 2; min-height: 58px; font-size: 14px; font-weight: 900; border-color: rgba(250, 204, 21, 0.7); color: #facc15; background: rgba(10, 18, 34, 0.82); }
-    .studio-shell { padding: 14px 14px; border-radius: 12px; }
-    .studio-title { font-size: 20px; }
+    .studio-shell { padding: 12px 14px; border-radius: 14px; }
+    .menu-brand-wrap .studio-title { font-size: 18px; }
+    .menu-brand-wrap .studio-sub { font-size: 10px; }
+    .util-pill { padding: 5px 8px; font-size: 9.5px; }
+    .mode-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .mode-card { padding: 11px 8px 10px; border-radius: 11px; }
+    .mode-icon { width: 34px; height: 34px; margin-bottom: 6px; }
+    .mode-title { font-size: 11.5px; }
+    .mode-desc { font-size: 9.5px; }
+    .arena-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .arena-card { padding: 8px 9px; }
+    .arena-name { font-size: 11.5px; }
+    .arena-meta { font-size: 9.5px; }
     .tabs { flex-wrap: wrap; gap: 4px; margin-bottom: 10px; padding-bottom: 8px; }
     .tab-btn { padding: 7px 10px; font-size: 10.5px; min-height: 36px; }
     .cfg-grid { grid-template-columns: 1fr; gap: 8px; }
@@ -309,6 +320,10 @@
     .swatches { gap: 5px; }
     .net-input, input[type="text"], select { font-size: 16px !important; min-height: 42px; }
     .net-row button, .primary-btn { min-height: 44px; }
+  }
+  @media (max-width: 480px) {
+    .mode-grid { grid-template-columns: 1fr; }
+    .arena-grid { grid-template-columns: 1fr; }
   }
   .studio-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.28em; color: #38bdf8; text-transform: uppercase; margin-bottom: 4px; text-align: center; }
   .studio-title { font-size: 28px; font-weight: 900; letter-spacing: 0.18em; color: #facc15; text-align: center; text-shadow: 0 0 18px rgba(250, 204, 21, 0.45); }
@@ -319,6 +334,170 @@
   .tab-btn.active { background: rgba(250, 204, 21, 0.16); border-color: #facc15; color: #facc15; }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
+
+  /* Hybrid Arcade Menu (Mario Kart Flow + Live 3D Backdrop) */
+  .menu-topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .menu-brand-wrap { text-align: left; }
+  .menu-brand-wrap .studio-tag { text-align: left; margin-bottom: 2px; font-size: 9.5px; letter-spacing: 0.22em; }
+  .menu-brand-wrap .studio-title { text-align: left; font-size: 24px; letter-spacing: 0.14em; line-height: 1.05; }
+  .menu-brand-wrap .studio-sub { text-align: left; margin: 3px 0 0; font-size: 11.5px; color: #94a3b8; }
+  .menu-util-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .util-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 11px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.35); color: #e2e8f0;
+    cursor: pointer; transition: transform 0.12s, border-color 0.15s, background 0.15s;
+  }
+  .util-pill:hover { border-color: #38bdf8; background: rgba(56, 189, 248, 0.16); transform: translateY(-1px); }
+  .util-pill.active { border-color: #facc15; color: #facc15; background: rgba(250, 204, 21, 0.16); }
+
+  .profile-bar {
+    display: flex; align-items: center; gap: 8px; padding: 6px 10px; margin-bottom: 14px;
+    border-radius: 12px; background: rgba(10, 18, 36, 0.65); border: 1px solid rgba(56, 189, 248, 0.22);
+  }
+  .profile-bar label { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: #38bdf8; text-transform: uppercase; white-space: nowrap; }
+  .profile-bar input {
+    flex: 1; min-width: 100px; background: rgba(5, 10, 22, 0.72); border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #f8fafc; padding: 5px 9px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+  }
+  .profile-bar input:focus { outline: none; border-color: #facc15; }
+
+  .menu-view { display: none; animation: menuFadeIn 0.18s ease-out; }
+  .menu-view.active { display: block; }
+  @keyframes menuFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Step 1: Mario Kart Style Mode Cards */
+  .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  .mode-card {
+    position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 18px 12px 15px; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(160deg, rgba(15, 25, 48, 0.85), rgba(7, 12, 26, 0.92));
+    border: 1.5px solid rgba(148, 163, 184, 0.28);
+    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    color: #f8fafc;
+  }
+  .mode-card:hover { transform: translateY(-3px); }
+  .mode-card.mc-solo { border-color: rgba(250, 204, 21, 0.55); box-shadow: 0 10px 26px rgba(250, 204, 21, 0.12); }
+  .mode-card.mc-solo:hover { border-color: #facc15; box-shadow: 0 14px 32px rgba(250, 204, 21, 0.28); background: linear-gradient(160deg, rgba(45, 36, 12, 0.85), rgba(12, 16, 28, 0.92)); }
+  .mode-card.mc-split { border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 10px 26px rgba(56, 189, 248, 0.12); }
+  .mode-card.mc-split:hover { border-color: #38bdf8; box-shadow: 0 14px 32px rgba(56, 189, 248, 0.28); background: linear-gradient(160deg, rgba(10, 38, 56, 0.85), rgba(10, 16, 28, 0.92)); }
+  .mode-card.mc-online { border-color: rgba(217, 70, 239, 0.55); box-shadow: 0 10px 26px rgba(217, 70, 239, 0.12); }
+  .mode-card.mc-online:hover { border-color: #e879f9; box-shadow: 0 14px 32px rgba(217, 70, 239, 0.28); background: linear-gradient(160deg, rgba(44, 14, 54, 0.85), rgba(12, 14, 28, 0.92)); }
+  .mode-icon {
+    width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    margin-bottom: 10px; background: rgba(255, 255, 255, 0.06);
+  }
+  .mc-solo .mode-icon { color: #facc15; background: rgba(250, 204, 21, 0.14); }
+  .mc-split .mode-icon { color: #38bdf8; background: rgba(56, 189, 248, 0.14); }
+  .mc-online .mode-icon { color: #e879f9; background: rgba(232, 121, 249, 0.14); }
+  .mode-badge {
+    font-size: 9px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
+    background: rgba(255, 255, 255, 0.08); color: #cbd5e1;
+  }
+  .mc-solo .mode-badge { color: #fde047; background: rgba(250, 204, 21, 0.15); }
+  .mc-split .mode-badge { color: #7dd3fc; background: rgba(56, 189, 248, 0.15); }
+  .mc-online .mode-badge { color: #f5d0fe; background: rgba(232, 121, 249, 0.16); }
+  .mode-title { font-size: 14px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+  .mode-desc { font-size: 11px; color: #94a3b8; line-height: 1.35; }
+
+  /* Step Header & Breadcrumb */
+  .view-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); color: #e2e8f0;
+    cursor: pointer;
+  }
+  .back-btn:hover { border-color: #facc15; color: #facc15; }
+  .step-crumb { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
+  .step-crumb strong { color: #facc15; }
+
+  .section-lbl {
+    font-size: 10.5px; font-weight: 900; letter-spacing: 0.12em; color: #38bdf8;
+    text-transform: uppercase; margin: 0 0 7px; text-align: left;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* 2P Split Sub-Toggle */
+  .split-toggle-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .split-pill {
+    flex: 1; padding: 8px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800;
+    background: rgba(15, 23, 42, 0.78); border: 1.5px solid rgba(148, 163, 184, 0.25); color: #cbd5e1;
+    cursor: pointer; text-align: center;
+  }
+  .split-pill.selected { border-color: #38bdf8; color: #ffffff; background: rgba(56, 189, 248, 0.2); box-shadow: 0 0 14px rgba(56, 189, 248, 0.22); }
+
+  /* Step 2: Visual Arena Cards (Mario Kart Track Select) */
+  .arena-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+  .arena-card {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+    padding: 11px 12px; border-radius: 12px; cursor: pointer;
+    background: rgba(12, 20, 38, 0.82); border: 1.5px solid rgba(148, 163, 184, 0.24);
+    transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    color: #f8fafc; overflow: hidden;
+  }
+  .arena-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; opacity: 0.85;
+  }
+  .arena-card[data-arena="open"]::before { background: linear-gradient(90deg, #38bdf8, #facc15); }
+  .arena-card[data-arena="pillars"]::before { background: linear-gradient(90deg, #f97316, #f43f5e); }
+  .arena-card[data-arena="reactor"]::before { background: linear-gradient(90deg, #22d3ee, #a855f7); }
+  .arena-card[data-arena="citadel"]::before { background: linear-gradient(90deg, #10b981, #facc15, #e879f9); }
+  .arena-card:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.45); }
+  .arena-card.selected {
+    border-color: #facc15; background: rgba(250, 204, 21, 0.12);
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.22);
+  }
+  .arena-card-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .arena-name { font-size: 13px; font-weight: 900; letter-spacing: 0.05em; }
+  .arena-size {
+    font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16); color: #7dd3fc; white-space: nowrap;
+  }
+  .arena-card.selected .arena-size { background: rgba(250, 204, 21, 0.22); color: #fde047; }
+  .arena-meta { font-size: 10.5px; color: #94a3b8; line-height: 1.3; }
+
+  /* Collapsible Customize Rules Drawer */
+  .rules-toggle-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 12px; border-radius: 10px; margin-bottom: 10px;
+    background: rgba(15, 23, 42, 0.76); border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #cbd5e1; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .rules-toggle-btn:hover { border-color: #38bdf8; color: #f8fafc; }
+  .rules-summary { font-size: 10.5px; font-weight: 700; color: #38bdf8; }
+  .rules-drawer {
+    display: none; padding: 12px; border-radius: 12px; margin-bottom: 12px;
+    background: rgba(8, 14, 28, 0.85); border: 1px solid rgba(56, 189, 248, 0.24);
+  }
+  .rules-drawer.open { display: block; }
+
+  .quick-summary-pill {
+    font-size: 11px; font-weight: 700; color: #94a3b8; text-align: center; margin-bottom: 10px;
+  }
+  .quick-summary-pill strong { color: #38bdf8; }
+
+  .online-arena-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 10px; padding: 8px 10px; border-radius: 10px;
+    background: rgba(12, 20, 38, 0.72); border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+  .online-arena-row span { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; color: #38bdf8; text-transform: uppercase; }
+  .online-arena-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+  .oa-pill {
+    padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 800;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.28); color: #cbd5e1; cursor: pointer;
+  }
+  .oa-pill.selected { border-color: #facc15; color: #facc15; background: rgba(250, 204, 21, 0.16); }
 
   .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
   .swatch {
@@ -478,18 +657,22 @@
     </div>
   </div>
 
-  <!-- Official AAA Studio Main Menu & Post-Match Telemetry Overlay -->
+  <!-- Official AAA Studio Main Menu & Post-Match Telemetry Overlay (Hybrid Arcade Flow) -->
   <div id="overlay">
     <div class="studio-shell">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-        <div class="studio-tag" id="studio-tag" style="margin-bottom:0;">STORM OBSIDIAN • DIRECTOR'S CUT</div>
-        <div style="display:flex;gap:5px;align-items:center;">
-          <button id="lobby-fs-btn" style="padding:3px 9px;font-size:10px;border-color:#38bdf8;color:#38bdf8;">⛶ FULLSCREEN</button>
-          <button id="lobby-audio-btn" style="padding:3px 9px;font-size:10px;border-color:#10b981;color:#10b981;">♪ MUSIC: ON</button>
+      <div class="menu-topbar">
+        <div class="menu-brand-wrap">
+          <div class="studio-tag" id="studio-tag">STORM OBSIDIAN • DIRECTOR'S CUT</div>
+          <div class="studio-title" id="modal-title">GRID CHASE: OBSIDIAN</div>
+          <div class="studio-sub" id="modal-sub">Pick a mode, choose your cycle &amp; arena, and hit the grid</div>
+        </div>
+        <div class="menu-util-bar">
+          <button type="button" class="util-pill" id="nav-settings-btn">⚙ Settings</button>
+          <button type="button" class="util-pill" id="nav-guide-btn">? Guide</button>
+          <button type="button" class="util-pill" id="lobby-audio-btn" style="border-color:rgba(16,185,129,0.55);color:#34d399;">♪ MUSIC: ON</button>
+          <button type="button" class="util-pill" id="lobby-fs-btn" style="border-color:rgba(56,189,248,0.55);color:#38bdf8;">⛶ FULL</button>
         </div>
       </div>
-      <div class="studio-title" id="modal-title">GRID CHASE: OBSIDIAN</div>
-      <div class="studio-sub" id="modal-sub">Competitive 3D Light Cycle Combat Arena</div>
 
       <div id="telemetry-block" style="display:none;">
         <div class="telemetry-grid">
@@ -502,107 +685,216 @@
         </div>
       </div>
 
-      <div class="username-bar">
-        <label for="callsign-input">Username</label>
-        <input id="callsign-input" type="text" maxlength="50" placeholder="Enter username (max 50 chars)" autocomplete="off" />
+      <div class="profile-bar">
+        <label for="callsign-input">Rider</label>
+        <input id="callsign-input" type="text" maxlength="50" placeholder="Enter rider name..." autocomplete="off" />
         <span id="career-badge" class="career-pill">ROOKIE</span>
       </div>
-      <div class="career-strip" id="career-strip">
-        <span>WINS <strong id="c-wins">0</strong></span>
-        <span>STREAK <strong id="c-streak">0</strong> (BEST <strong id="c-best-streak">0</strong>)</span>
-        <span>TAKEDOWNS <strong id="c-kills">0</strong></span>
-        <span>TOP SPEED <strong id="c-topspd">0</strong> km/h</span>
-      </div>
 
-      <div class="tabs" id="menu-tabs">
-        <button class="tab-btn active" data-tab="play">Match Setup</button>
-        <button class="tab-btn" data-tab="online">Online PvP</button>
-        <button class="tab-btn" data-tab="garage">Cycle Garage</button>
-        <button class="tab-btn" data-tab="graphics">Display &amp; Cam</button>
-        <button class="tab-btn" data-tab="guide">How to Play</button>
-      </div>
+      <!-- STEP 1: HOME MODE SELECT (Mario Kart-style big visual cards) -->
+      <div class="menu-view active" id="view-home">
+        <div class="mode-grid">
+          <button type="button" class="mode-card mc-solo" data-pick-mode="solo">
+            <div class="mode-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/>
+                <path d="M9 17.5h5l3-7h-5l-2 3.5H6"/><path d="M14 7h4l2 3.5"/>
+              </svg>
+            </div>
+            <span class="mode-badge">1 Player</span>
+            <div class="mode-title">Solo Play</div>
+            <div class="mode-desc">Race &amp; outlast 3 AI rivals across 4 arenas</div>
+          </button>
 
-      <div class="tab-panel active" id="tab-play">
-        <div class="cfg-item" style="margin-bottom:10px;">
-          <label for="mode-select">Players / Lobby Type</label>
-          <select id="mode-select">
-            <option value="solo">Solo vs. AI (4 Cycles)</option>
-            <option value="split_1v1">2-Player Local Split-Screen (1v1 Duel)</option>
-            <option value="split_ai">2-Player Local Split-Screen (+2 AI Rivals)</option>
-          </select>
+          <button type="button" class="mode-card mc-split" data-pick-mode="split">
+            <div class="mode-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="3"/><line x1="12" y1="4" x2="12" y2="20"/>
+                <circle cx="7" cy="12" r="2"/><circle cx="17" cy="12" r="2"/>
+              </svg>
+            </div>
+            <span class="mode-badge">2 Players</span>
+            <div class="mode-title">2P Split-Screen</div>
+            <div class="mode-desc">Same-device 1v1 duel or 2P + 2 AI chaos</div>
+          </button>
+
+          <button type="button" class="mode-card mc-online" data-pick-mode="online">
+            <div class="mode-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/>
+                <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+              </svg>
+            </div>
+            <span class="mode-badge">Up to 4P</span>
+            <div class="mode-title">Online PvP</div>
+            <div class="mode-desc">Host a room code or join friends anywhere</div>
+          </button>
         </div>
-        <div class="cfg-grid">
-          <div class="cfg-item">
-            <label for="rules-select">Combat Rules Mode</label>
-            <select id="rules-select">
-              <option value="classic">Classic Pure (Standard)</option>
-              <option value="powerups">Power-Up Chaos (Orbs)</option>
-              <option value="storm">Sudden Death Storm (Shrinking)</option>
-              <option value="blitz">Hyper Blitz (Orbs + Storm)</option>
-            </select>
-          </div>
-          <div class="cfg-item">
-            <label for="theme-select">Arena Theme</label>
-            <select id="theme-select">
-              <option value="obsidian">Obsidian Storm (Rain • Cyan/Gold)</option>
-              <option value="crimson">Crimson Reactor (Embers • Hex Steel)</option>
-              <option value="arctic">Arctic Grid (Snow • Aurora Ice)</option>
-              <option value="synthwave">Sunset Synthwave (Retro Sun • Neon)</option>
-            </select>
-          </div>
-          <div class="cfg-item">
-            <label for="arena-select">Arena Sector</label>
-            <select id="arena-select">
-              <option value="open">Open Grid (Classic 180m)</option>
-              <option value="pillars">Titan Foundry (360m · 4× Molten Forge)</option>
-              <option value="reactor">Quantum Reactor (384m · 4.5× Accelerator)</option>
-              <option value="citadel">Skybridge Citadel (408m · 5× 3-Tier Metropolis)</option>
-            </select>
-          </div>
-          <div class="cfg-item">
-            <label for="ai-select">Rival AI Tier</label>
-            <select id="ai-select">
-              <option value="veteran">Veteran (Balanced)</option>
-              <option value="apex">Apex (Ruthless)</option>
-              <option value="rookie">Rookie (Casual)</option>
-            </select>
-          </div>
-          <div class="cfg-item">
-            <label for="trail-select">Light Wall Length</label>
-            <select id="trail-select">
-              <option value="forever">Survival (Forever)</option>
-              <option value="long">Long Ribbon</option>
-              <option value="short">Short Battle Ribbon</option>
-            </select>
-          </div>
-          <div class="cfg-item">
-            <label for="speed-select">Grid Velocity</label>
-            <select id="speed-select">
-              <option value="1">Normal</option>
-              <option value="1.3">Fast</option>
-              <option value="1.65">Hyper</option>
-            </select>
-          </div>
-          <div class="cfg-item">
-            <label for="series-select">Match Format</label>
-            <select id="series-select">
-              <option value="1">Single Round</option>
-              <option value="3">Series: First to 3</option>
-              <option value="5">Series: First to 5</option>
-            </select>
-          </div>
-          <div class="cfg-item">
-            <label for="spawn-select">Spawn Pattern</label>
-            <select id="spawn-select">
-              <option value="offset">Offset Tactical Duel</option>
-              <option value="classic">Classic Cross</option>
-              <option value="parallel">Parallel Sprint</option>
-            </select>
-          </div>
+
+        <div class="quick-summary-pill" id="quick-summary-pill">
+          Ready: <strong id="qs-mode">Solo Play</strong> · <strong id="qs-arena">Open Grid</strong> · <strong id="qs-livery">Solar Gold</strong>
         </div>
       </div>
 
-      <div class="tab-panel" id="tab-online">
+      <!-- STEP 2: CYCLE LIVERY & VISUAL ARENA PICKER -->
+      <div class="menu-view" id="view-setup">
+        <div class="view-head">
+          <button type="button" class="back-btn" data-go-view="home">← Modes</button>
+          <div class="step-crumb">1. Mode &nbsp;›&nbsp; <strong id="setup-mode-label">2. Cycle &amp; Arena</strong></div>
+        </div>
+
+        <div id="split-submode-wrap" style="display:none;">
+          <div class="section-lbl">Split-Screen Format</div>
+          <div class="split-toggle-row">
+            <button type="button" class="split-pill selected" data-split-val="split_1v1">1v1 Pure Duel</button>
+            <button type="button" class="split-pill" data-split-val="split_ai">2P + 2 AI Rivals</button>
+          </div>
+        </div>
+
+        <div class="section-lbl">
+          <span>Choose Your Cycle</span>
+          <span id="livery-caption" style="font-size:10px;color:#cbd5e1;text-transform:none;letter-spacing:0.02em;">P1 Livery: <strong>Solar Gold</strong></span>
+        </div>
+        <div class="swatches" id="livery-swatches">
+          <div class="swatch selected" data-color="0xfacc15" data-name="Solar Gold"><div class="swatch-dot" style="background:#facc15;"></div><span>Solar Gold</span></div>
+          <div class="swatch" data-color="0x38bdf8" data-name="Plasma Cyan"><div class="swatch-dot" style="background:#38bdf8;"></div><span>Plasma Cyan</span></div>
+          <div class="swatch" data-color="0xf43f5e" data-name="Crimson Pulse"><div class="swatch-dot" style="background:#f43f5e;"></div><span>Crimson</span></div>
+          <div class="swatch" data-color="0xf8fafc" data-name="Nova White"><div class="swatch-dot" style="background:#f8fafc;"></div><span>Nova</span></div>
+          <div class="swatch" data-color="0x10b981" data-name="Emerald Volt"><div class="swatch-dot" style="background:#10b981;"></div><span>Emerald</span></div>
+        </div>
+
+        <div id="p2-livery-wrap" style="display:none;">
+          <div class="section-lbl"><span>Player 2 Cycle</span></div>
+          <div class="swatches" id="livery-p2-swatches">
+            <div class="swatch" data-color="0xfacc15" data-name="Solar Gold"><div class="swatch-dot" style="background:#facc15;"></div><span>Gold</span></div>
+            <div class="swatch selected" data-color="0x38bdf8" data-name="Plasma Cyan"><div class="swatch-dot" style="background:#38bdf8;"></div><span>Cyan</span></div>
+            <div class="swatch" data-color="0xf43f5e" data-name="Crimson Pulse"><div class="swatch-dot" style="background:#f43f5e;"></div><span>Red</span></div>
+            <div class="swatch" data-color="0xf8fafc" data-name="Nova White"><div class="swatch-dot" style="background:#f8fafc;"></div><span>Nova</span></div>
+            <div class="swatch" data-color="0x10b981" data-name="Emerald Volt"><div class="swatch-dot" style="background:#10b981;"></div><span>Emerald</span></div>
+          </div>
+        </div>
+
+        <div class="section-lbl"><span>Choose Arena</span><span style="font-size:9.5px;color:#94a3b8;text-transform:none;letter-spacing:0;">Live 3D Preview</span></div>
+        <div class="arena-grid" id="arena-cards">
+          <button type="button" class="arena-card selected" data-arena="open">
+            <div class="arena-card-top"><span class="arena-name">Open Grid</span><span class="arena-size">180m · Classic</span></div>
+            <div class="arena-meta">Pure flat neon combat arena with clean sightlines</div>
+          </button>
+          <button type="button" class="arena-card" data-arena="pillars">
+            <div class="arena-card-top"><span class="arena-name">Titan Foundry</span><span class="arena-size">360m · 4×</span></div>
+            <div class="arena-meta">Molten Overcharge channels, Forge Overpass &amp; vents</div>
+          </button>
+          <button type="button" class="arena-card" data-arena="reactor">
+            <div class="arena-card-top"><span class="arena-name">Quantum Reactor</span><span class="arena-size">384m · 4.5×</span></div>
+            <div class="arena-meta">Slipstream Phase lanes, Core Rings &amp; warp portals</div>
+          </button>
+          <button type="button" class="arena-card" data-arena="citadel">
+            <div class="arena-card-top"><span class="arena-name">Skybridge Citadel</span><span class="arena-size">408m · 5×</span></div>
+            <div class="arena-meta">3-tier vertical metropolis &amp; 18m Crown Overdrive</div>
+          </button>
+        </div>
+
+        <button type="button" class="rules-toggle-btn" id="rules-toggle-btn" aria-expanded="false">
+          <span>⚙ Customize Match Rules</span>
+          <span><span class="rules-summary" id="rules-summary-text">Classic · Veteran · Normal</span> &nbsp;<span id="rules-chevron">▾</span></span>
+        </button>
+
+        <div class="rules-drawer" id="rules-drawer">
+          <div class="cfg-grid" style="margin-bottom:0;">
+            <div class="cfg-item" style="display:none;">
+              <label for="mode-select">Players / Lobby Type</label>
+              <select id="mode-select">
+                <option value="solo">Solo vs. AI (4 Cycles)</option>
+                <option value="split_1v1">2-Player Local Split-Screen (1v1 Duel)</option>
+                <option value="split_ai">2-Player Local Split-Screen (+2 AI Rivals)</option>
+              </select>
+            </div>
+            <div class="cfg-item" style="display:none;">
+              <label for="arena-select">Arena Sector</label>
+              <select id="arena-select">
+                <option value="open">Open Grid (Classic 180m)</option>
+                <option value="pillars">Titan Foundry (360m · 4× Molten Forge)</option>
+                <option value="reactor">Quantum Reactor (384m · 4.5× Accelerator)</option>
+                <option value="citadel">Skybridge Citadel (408m · 5× 3-Tier Metropolis)</option>
+              </select>
+            </div>
+            <div class="cfg-item">
+              <label for="rules-select">Combat Rules Mode</label>
+              <select id="rules-select">
+                <option value="classic">Classic Pure (Standard)</option>
+                <option value="powerups">Power-Up Chaos (Orbs)</option>
+                <option value="storm">Sudden Death Storm (Shrinking)</option>
+                <option value="blitz">Hyper Blitz (Orbs + Storm)</option>
+              </select>
+            </div>
+            <div class="cfg-item">
+              <label for="theme-select">Arena Theme</label>
+              <select id="theme-select">
+                <option value="obsidian">Obsidian Storm (Rain • Cyan/Gold)</option>
+                <option value="crimson">Crimson Reactor (Embers • Hex Steel)</option>
+                <option value="arctic">Arctic Grid (Snow • Aurora Ice)</option>
+                <option value="synthwave">Sunset Synthwave (Retro Sun • Neon)</option>
+              </select>
+            </div>
+            <div class="cfg-item">
+              <label for="ai-select">Rival AI Tier</label>
+              <select id="ai-select">
+                <option value="veteran">Veteran (Balanced)</option>
+                <option value="apex">Apex (Ruthless)</option>
+                <option value="rookie">Rookie (Casual)</option>
+              </select>
+            </div>
+            <div class="cfg-item">
+              <label for="trail-select">Light Wall Length</label>
+              <select id="trail-select">
+                <option value="forever">Survival (Forever)</option>
+                <option value="long">Long Ribbon</option>
+                <option value="short">Short Battle Ribbon</option>
+              </select>
+            </div>
+            <div class="cfg-item">
+              <label for="speed-select">Grid Velocity</label>
+              <select id="speed-select">
+                <option value="1">Normal</option>
+                <option value="1.3">Fast</option>
+                <option value="1.65">Hyper</option>
+              </select>
+            </div>
+            <div class="cfg-item">
+              <label for="series-select">Match Format</label>
+              <select id="series-select">
+                <option value="1">Single Round</option>
+                <option value="3">Series: First to 3</option>
+                <option value="5">Series: First to 5</option>
+              </select>
+            </div>
+            <div class="cfg-item">
+              <label for="spawn-select">Spawn Pattern</label>
+              <select id="spawn-select">
+                <option value="offset">Offset Tactical Duel</option>
+                <option value="classic">Classic Cross</option>
+                <option value="parallel">Parallel Sprint</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW: ONLINE PVP LOBBY -->
+      <div class="menu-view" id="view-online">
+        <div class="view-head">
+          <button type="button" class="back-btn" data-go-view="home">← Modes</button>
+          <div class="step-crumb"><strong>Online PvP Room</strong></div>
+        </div>
+        <div class="online-arena-row">
+          <span>Host Arena</span>
+          <div class="online-arena-pills" id="online-arena-pills">
+            <button type="button" class="oa-pill selected" data-arena="open">Open Grid</button>
+            <button type="button" class="oa-pill" data-arena="pillars">Foundry</button>
+            <button type="button" class="oa-pill" data-arena="reactor">Reactor</button>
+            <button type="button" class="oa-pill" data-arena="citadel">Citadel</button>
+          </div>
+        </div>
         <div class="net-box">
           <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;color:#facc15;text-transform:uppercase;">1. Host a 4-Player Online Room (Cloudflare WebSocket)</div>
           <div class="net-row">
@@ -651,27 +943,18 @@
         </div>
       </div>
 
-      <div class="tab-panel" id="tab-garage">
-        <div class="swatches" id="livery-swatches">
-          <div class="swatch selected" data-color="0xfacc15" data-name="Solar Gold"><div class="swatch-dot" style="background:#facc15;"></div><span>Solar Gold</span></div>
-          <div class="swatch" data-color="0x38bdf8" data-name="Plasma Cyan"><div class="swatch-dot" style="background:#38bdf8;"></div><span>Plasma Cyan</span></div>
-          <div class="swatch" data-color="0xf43f5e" data-name="Crimson Pulse"><div class="swatch-dot" style="background:#f43f5e;"></div><span>Crimson Pulse</span></div>
-          <div class="swatch" data-color="0xf8fafc" data-name="Nova White"><div class="swatch-dot" style="background:#f8fafc;"></div><span>Nova</span></div>
-          <div class="swatch" data-color="0x10b981" data-name="Emerald Volt"><div class="swatch-dot" style="background:#10b981;"></div><span>Emerald</span></div>
+      <!-- VIEW: SETTINGS (Display, Camera, Audio & Career Stats) -->
+      <div class="menu-view" id="view-settings">
+        <div class="view-head">
+          <button type="button" class="back-btn" data-go-view="home">← Done</button>
+          <div class="step-crumb"><strong>Display, Camera &amp; Career</strong></div>
         </div>
-        <div class="studio-sub" id="livery-caption" style="margin-bottom:10px;">P1 Livery: <strong>Solar Gold</strong></div>
-        <div style="font-size:10px;font-weight:800;letter-spacing:0.1em;color:#38bdf8;text-transform:uppercase;margin-bottom:6px;text-align:left;">Player 2 Split-Screen Livery</div>
-        <div class="swatches" id="livery-p2-swatches">
-          <div class="swatch" data-color="0xfacc15" data-name="Solar Gold"><div class="swatch-dot" style="background:#facc15;"></div><span>Gold</span></div>
-          <div class="swatch selected" data-color="0x38bdf8" data-name="Plasma Cyan"><div class="swatch-dot" style="background:#38bdf8;"></div><span>Cyan</span></div>
-          <div class="swatch" data-color="0xf43f5e" data-name="Crimson Pulse"><div class="swatch-dot" style="background:#f43f5e;"></div><span>Red</span></div>
-          <div class="swatch" data-color="0xf8fafc" data-name="Nova White"><div class="swatch-dot" style="background:#f8fafc;"></div><span>Nova</span></div>
-          <div class="swatch" data-color="0x10b981" data-name="Emerald Volt"><div class="swatch-dot" style="background:#10b981;"></div><span>Emerald</span></div>
+        <div class="career-strip" id="career-strip">
+          <span>WINS <strong id="c-wins">0</strong></span>
+          <span>STREAK <strong id="c-streak">0</strong> (BEST <strong id="c-best-streak">0</strong>)</span>
+          <span>TAKEDOWNS <strong id="c-kills">0</strong></span>
+          <span>TOP SPEED <strong id="c-topspd">0</strong> km/h</span>
         </div>
-
-      </div>
-
-      <div class="tab-panel" id="tab-graphics">
         <div class="cfg-grid">
           <div class="cfg-item">
             <label for="gfx-select">Graphics Preset</label>
@@ -720,7 +1003,12 @@
         </div>
       </div>
 
-      <div class="tab-panel" id="tab-guide">
+      <!-- VIEW: HOW TO PLAY GUIDE -->
+      <div class="menu-view" id="view-guide">
+        <div class="view-head">
+          <button type="button" class="back-btn" data-go-view="home">← Back</button>
+          <div class="step-crumb"><strong>How to Play</strong></div>
+        </div>
         <div class="guide-grid">
           <div class="guide-card">
             <h4>PC / Keyboard Controls</h4>
@@ -757,14 +1045,14 @@
             </ul>
           </div>
         </div>
+        <div class="controls-strip">
+          P1: <kbd>A</kbd>/<kbd>D</kbd> (<kbd>Z</kbd>/<kbd>X</kbd>) + <kbd>Space</kbd> Nitro • 2P: <kbd>←</kbd>/<kbd>→</kbd> + <kbd>↑</kbd>/<kbd>R-Shift</kbd> Nitro • <kbd>C</kbd>/<kbd>V</kbd> Cams • <kbd>Tab</kbd> Spectate • <kbd>M</kbd> Mute
+        </div>
       </div>
 
-      <div class="cta-row">
-        <button class="primary-btn" id="start-btn">LAUNCH CYCLE</button>
+      <div class="cta-row" id="menu-cta-row">
+        <button class="primary-btn" id="start-btn">⚡ QUICK PLAY</button>
         <button class="secondary-btn" id="resume-btn" style="display:none;">RESUME MATCH</button>
-      </div>
-      <div class="controls-strip">
-        P1: <kbd>A</kbd>/<kbd>D</kbd> (<kbd>Z</kbd>/<kbd>X</kbd>) + <kbd>Space</kbd> Nitro • 2P: <kbd>←</kbd>/<kbd>→</kbd> + <kbd>↑</kbd>/<kbd>R-Shift</kbd> Nitro • <kbd>C</kbd>/<kbd>V</kbd> Cams • <kbd>Tab</kbd> Spectate • <kbd>M</kbd> Mute
       </div>
     </div>
   </div>
@@ -3284,6 +3572,8 @@
     applyGfxMode();
   }
 
+  let activeMenuView = 'home', showMenuView = null;
+
   function openMenu(isPause, isPostMatch, victory) {
     const ov = document.getElementById('overlay');
     const hud = document.getElementById('hud');
@@ -3321,8 +3611,12 @@
       tel.style.display = 'none';
       document.getElementById('studio-tag').textContent = 'STORM OBSIDIAN • DIRECTOR\'S CUT';
       document.getElementById('modal-title').textContent = 'GRID CHASE: OBSIDIAN';
-      document.getElementById('modal-sub').textContent = 'Competitive 3D Light Cycle Combat Arena';
-      startBtn.textContent = 'LAUNCH CYCLE';
+      document.getElementById('modal-sub').textContent = 'Pick a mode, choose your cycle & arena, and hit the grid';
+      startBtn.textContent = (activeMenuView === 'setup') ? 'LAUNCH CYCLE' : '⚡ QUICK PLAY';
+    }
+    if (typeof showMenuView === 'function') {
+      if (isPostMatch || isPause) showMenuView('home', true);
+      else showMenuView(activeMenuView || 'home', true);
     }
   }
 
@@ -5669,15 +5963,153 @@
     document.getElementById('best').textContent = bestScore;
     document.getElementById('wins').textContent = wins;
 
-    // Menu Tabs
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    // Hybrid Arcade Menu Flow (Mario Kart-style Mode -> Cycle & Arena -> Launch)
+    const ARENA_LABELS = { open: 'Open Grid', pillars: 'Titan Foundry', reactor: 'Quantum Reactor', citadel: 'Skybridge Citadel' };
+    const RULES_LABELS = { classic: 'Classic', powerups: 'Power-Ups', storm: 'Storm', blitz: 'Hyper Blitz' };
+    const AI_LABELS = { rookie: 'Rookie AI', veteran: 'Veteran AI', apex: 'Apex AI' };
+    const SPD_LABELS = { '1': 'Normal', '1.3': 'Fast', '1.65': 'Hyper' };
+
+    function syncMenuSummaries() {
+      const mMode = document.getElementById('mode-select');
+      const mArena = document.getElementById('arena-select');
+      const mRules = document.getElementById('rules-select');
+      const mAi = document.getElementById('ai-select');
+      const mSpd = document.getElementById('speed-select');
+      const modeVal = mMode ? mMode.value : 'solo';
+      const arenaVal = mArena ? mArena.value : 'open';
+      const modeLabel = modeVal === 'solo' ? 'Solo Play' : (modeVal === 'split_1v1' ? '2P 1v1 Duel' : '2P + 2 AI');
+      const selSw = document.querySelector('#livery-swatches .swatch.selected');
+      const livName = selSw ? (selSw.dataset.name || 'Solar Gold') : 'Solar Gold';
+
+      const qsM = document.getElementById('qs-mode');
+      const qsA = document.getElementById('qs-arena');
+      const qsL = document.getElementById('qs-livery');
+      if (qsM) qsM.textContent = modeLabel;
+      if (qsA) qsA.textContent = ARENA_LABELS[arenaVal] || 'Open Grid';
+      if (qsL) qsL.textContent = livName;
+
+      const rSum = document.getElementById('rules-summary-text');
+      if (rSum) {
+        const rl = RULES_LABELS[mRules ? mRules.value : 'classic'] || 'Classic';
+        const al = AI_LABELS[mAi ? mAi.value : 'veteran'] || 'Veteran AI';
+        const sl = SPD_LABELS[mSpd ? mSpd.value : '1'] || 'Normal';
+        rSum.textContent = rl + ' · ' + al + ' · ' + sl;
+      }
+
+      const isSplit = modeVal === 'split_1v1' || modeVal === 'split_ai';
+      const splitWrap = document.getElementById('split-submode-wrap');
+      const p2Wrap = document.getElementById('p2-livery-wrap');
+      if (splitWrap) splitWrap.style.display = isSplit ? 'block' : 'none';
+      if (p2Wrap) p2Wrap.style.display = isSplit ? 'block' : 'none';
+      const setupLbl = document.getElementById('setup-mode-label');
+      if (setupLbl) setupLbl.textContent = isSplit ? '2. 2P Cycles & Arena' : '2. Cycle & Arena';
+
+      document.querySelectorAll('.split-pill').forEach(p => {
+        p.classList.toggle('selected', p.dataset.splitVal === modeVal);
+      });
+      document.querySelectorAll('#arena-cards .arena-card').forEach(c => {
+        c.classList.toggle('selected', c.dataset.arena === arenaVal);
+      });
+      document.querySelectorAll('#online-arena-pills .oa-pill').forEach(p => {
+        p.classList.toggle('selected', p.dataset.arena === arenaVal);
+      });
+    }
+
+    showMenuView = function(viewName, preserveBtnLabel) {
+      activeMenuView = viewName || 'home';
+      document.querySelectorAll('.menu-view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + activeMenuView);
+      if (target) target.classList.add('active');
+      const navSet = document.getElementById('nav-settings-btn');
+      const navGuide = document.getElementById('nav-guide-btn');
+      if (navSet) navSet.classList.toggle('active', activeMenuView === 'settings');
+      if (navGuide) navGuide.classList.toggle('active', activeMenuView === 'guide');
+      const ctaRow = document.getElementById('menu-cta-row');
+      if (ctaRow) {
+        const showCta = (activeMenuView === 'home' || activeMenuView === 'setup');
+        ctaRow.style.display = showCta ? 'flex' : 'none';
+      }
+      if (!preserveBtnLabel && !paused) {
+        const sb = document.getElementById('start-btn');
+        if (sb && document.getElementById('telemetry-block').style.display === 'none') {
+          sb.textContent = (activeMenuView === 'setup') ? 'LAUNCH CYCLE' : '⚡ QUICK PLAY';
+        }
+      }
+      syncMenuSummaries();
+    };
+
+    // Mode Cards (Step 1)
+    document.querySelectorAll('.mode-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const pick = card.dataset.pickMode;
+        const mSel = document.getElementById('mode-select');
+        if (pick === 'online') {
+          showMenuView('online');
+          return;
+        }
+        if (pick === 'split') {
+          if (mSel && mSel.value !== 'split_1v1' && mSel.value !== 'split_ai') {
+            mSel.value = 'split_1v1';
+          }
+          gameMode = mSel ? mSel.value : 'split_1v1';
+        } else {
+          if (mSel) mSel.value = 'solo';
+          gameMode = 'solo';
+        }
+        showMenuView('setup');
       });
     });
+
+    // Back / Utility View Navigation
+    document.querySelectorAll('[data-go-view]').forEach(btn => {
+      btn.addEventListener('click', () => showMenuView(btn.dataset.goView));
+    });
+    const navSetBtn = document.getElementById('nav-settings-btn');
+    if (navSetBtn) navSetBtn.addEventListener('click', () => showMenuView(activeMenuView === 'settings' ? 'home' : 'settings'));
+    const navGuideBtn = document.getElementById('nav-guide-btn');
+    if (navGuideBtn) navGuideBtn.addEventListener('click', () => showMenuView(activeMenuView === 'guide' ? 'home' : 'guide'));
+
+    // 2P Split-Screen Sub-Toggle
+    document.querySelectorAll('.split-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const mSel = document.getElementById('mode-select');
+        if (mSel) mSel.value = pill.dataset.splitVal;
+        gameMode = pill.dataset.splitVal;
+        syncMenuSummaries();
+      });
+    });
+
+    // Visual Arena Cards & Online Arena Pills (2-way synced with #arena-select + live 3D preview)
+    function selectArenaCard(val) {
+      const aSel = document.getElementById('arena-select');
+      if (aSel) aSel.value = val;
+      arenaMode = val;
+      syncMenuSummaries();
+      if (attractMode) startAttractDemo();
+    }
+    document.querySelectorAll('#arena-cards .arena-card').forEach(card => {
+      card.addEventListener('click', () => selectArenaCard(card.dataset.arena));
+    });
+    document.querySelectorAll('#online-arena-pills .oa-pill').forEach(pill => {
+      pill.addEventListener('click', () => selectArenaCard(pill.dataset.arena));
+    });
+
+    // Collapsible Customize Rules Drawer
+    const rulesToggle = document.getElementById('rules-toggle-btn');
+    const rulesDrawer = document.getElementById('rules-drawer');
+    const rulesChev = document.getElementById('rules-chevron');
+    if (rulesToggle && rulesDrawer) {
+      rulesToggle.addEventListener('click', () => {
+        const open = rulesDrawer.classList.toggle('open');
+        rulesToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (rulesChev) rulesChev.textContent = open ? '▴' : '▾';
+      });
+    }
+    ['rules-select', 'ai-select', 'speed-select', 'mode-select', 'arena-select'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', syncMenuSummaries);
+    });
+    syncMenuSummaries();
 
     // Cycle Garage Swatches
     document.querySelectorAll('#livery-swatches .swatch').forEach(sw => {
@@ -5688,14 +6120,14 @@
         try { localStorage.setItem('gc_obsidian_livery', sw.dataset.color); } catch (e) {}
         const capEl = document.getElementById('livery-caption');
         if (capEl) {
-          capEl.textContent = 'Active Livery: ';
+          capEl.textContent = 'P1 Livery: ';
           const st = document.createElement('strong');
           st.textContent = sw.dataset.name || 'Custom';
           capEl.appendChild(st);
-          capEl.appendChild(document.createTextNode(' — Rival colors auto-balance for contrast.'));
         }
         if (netRole === 'host') { lobbySlots[0].color = playerColor; renderLobbyRoster(); broadcastRoster(); }
         else if (netRole === 'guest' && netConn) { netSendTo(netConn, { t: 'hello', name: (playerName && playerName !== 'PLAYER 1') ? playerName : '', color: playerColor }); }
+        if (typeof syncMenuSummaries === 'function') syncMenuSummaries();
         if (attractMode) startAttractDemo();
       });
     });
