@@ -452,6 +452,8 @@
   .arena-card[data-arena="pillars"]::before { background: linear-gradient(90deg, #f97316, #f43f5e); }
   .arena-card[data-arena="reactor"]::before { background: linear-gradient(90deg, #22d3ee, #a855f7); }
   .arena-card[data-arena="citadel"]::before { background: linear-gradient(90deg, #10b981, #facc15, #e879f9); }
+  .arena-card[data-arena="vault"] { grid-column: 1 / -1; background: linear-gradient(135deg, rgba(6, 22, 46, 0.9), rgba(10, 14, 34, 0.88)); border-color: rgba(56, 189, 248, 0.45); }
+  .arena-card[data-arena="vault"]::before { background: linear-gradient(90deg, #0ea5e9, #38bdf8, #facc15, #38bdf8); height: 3.5px; }
   .arena-card:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.45); }
   .arena-card.selected {
     border-color: #facc15; background: rgba(250, 204, 21, 0.12);
@@ -962,6 +964,13 @@
               <div class="arena-meta">3-tier vertical metropolis &amp; 18m Crown Overdrive</div>
             </div>
           </button>
+          <button type="button" class="arena-card p5-card p5-stagger" style="--stagger:4" data-arena="vault">
+            <span class="p5-stamp">LOCKED</span>
+            <div class="p5-inner">
+              <div class="arena-card-top"><span class="arena-name">Subgrid Vault</span><span class="arena-size">396m · 4.8× · 2-Floor Stacked</span></div>
+              <div class="arena-meta">Full 12m Upper Glass Arena stacked directly over a 0m Underground Basement with Light-Well drop shafts, vertical lift pads &amp; cross-level portals</div>
+            </div>
+          </button>
         </div>
 
         <div class="section-lbl"><span>Combat Rules</span><span style="font-size:9.5px;color:#94a3b8;text-transform:none;letter-spacing:0;">Game Mode Modifier</span></div>
@@ -1118,6 +1127,7 @@
               <option value="pillars">Titan Foundry (360m · 4× Molten Forge)</option>
               <option value="reactor">Quantum Reactor (384m · 4.5× Accelerator)</option>
               <option value="citadel">Skybridge Citadel (408m · 5× 3-Tier Metropolis)</option>
+              <option value="vault">Subgrid Vault (396m · 4.8× 2-Floor Stacked Basement)</option>
             </select>
             <select id="rules-select">
               <option value="classic">Classic Pure (Standard)</option>
@@ -1173,6 +1183,7 @@
             <button type="button" class="oa-pill" data-arena="pillars">Foundry</button>
             <button type="button" class="oa-pill" data-arena="reactor">Reactor</button>
             <button type="button" class="oa-pill" data-arena="citadel">Citadel</button>
+            <button type="button" class="oa-pill" data-arena="vault">Vault</button>
           </div>
         </div>
         <div class="net-box">
@@ -3075,10 +3086,11 @@
     jumpPads.push({ x, z, y, height, mesh: g, ring: ring1 });
   }
 
-  function addWarpPortalPair(ax, az, bx, bz, y, colorHex) {
+  function addWarpPortalPair(ax, az, bx, bz, y, colorHex, y2) {
     const idxA = warpPortals.length;
     const idxB = idxA + 1;
-    [[ax, az, idxB], [bx, bz, idxA]].forEach(([px, pz, pairIdx]) => {
+    const elevB = (typeof y2 === 'number') ? y2 : y;
+    [[ax, az, y, idxB], [bx, bz, elevB, idxA]].forEach(([px, pz, py, pairIdx]) => {
       const g = new THREE.Group();
       const outer = new THREE.Mesh(
         new THREE.TorusGeometry(3.2, 0.3, 10, 28),
@@ -3096,10 +3108,10 @@
       );
       base.rotation.x = -Math.PI / 2; base.position.y = 0.08;
       g.add(outer, core, base);
-      g.position.set(px, y, pz);
+      g.position.set(px, py, pz);
       scene.add(g);
       pillarMeshes.push(g);
-      warpPortals.push({ x: px, z: pz, y, pairIdx, color: colorHex, mesh: g, outer });
+      warpPortals.push({ x: px, z: pz, y: py, pairIdx, color: colorHex, mesh: g, outer });
     });
   }
 
@@ -3242,7 +3254,7 @@
   }
 
   function applyArenaScale() {
-    const targetArena = (arenaMode === 'citadel') ? 408 : (arenaMode === 'reactor') ? 384 : (arenaMode === 'pillars') ? 360 : BASE_ARENA;
+    const targetArena = (arenaMode === 'citadel') ? 408 : (arenaMode === 'vault') ? 396 : (arenaMode === 'reactor') ? 384 : (arenaMode === 'pillars') ? 360 : BASE_ARENA;
     ARENA = targetArena;
     HALF = targetArena / 2;
     const s = ARENA / BASE_ARENA;
@@ -3496,6 +3508,98 @@
       crownRing.rotation.x = Math.PI / 2; crownRing.position.set(0, 29, 0);
       scene.add(crownRing); pillarMeshes.push(crownRing);
       animatedMapProps.push({ mesh: crownRing, rz: 0.6, bobAmp: 2.0, bobSpd: 1.6, baseY: 29, phase: 0 });
+    } else if (arenaMode === 'vault') {
+      // MAP 4 — SUBGRID VAULT v3.1 (396m x 396m · 4.84x Area · TWO FULL STACKED ARENAS: 0m Basement + 12m Upper Glass Arena!)
+      // Mechanics: (1) 71.8% Stacked Upper Glass Arena (y=12m) directly above 100% Full Subgrid Basement (y=0m),
+      // (2) 4 Open Light-Well Drop Shafts for instant freefall ambush dives + 4 Basement Vertical Lift Pads (14.5m arc) back to Upper Deck,
+      // (3) 8 Wide Enclosed Mega-Ramps (4 Recessed Outer Bays + 4 Inner Light-Well Dive Ramps, 36m smooth slopes, 22m outer run-out),
+      // (4) 2 Cross-Level Vertical Warp Portal Pairs (12m Upper Corners <-> 0m Basement Opposite Corners),
+      // (5) Basement Sub-Grid Slipstream Overcharge Cross-Tunnels vs. Upper Glass Nexus Overdrive Core (12m), 12 Boosts, 4 Laser Gates
+      const pal = { body: 0x061326, em: 0x0ea5e9, emInt: 0.92, railA: 0x38bdf8, railB: 0xfacc15 };
+      const corePal = { body: 0x0a1e3a, em: 0x38bdf8, emInt: 1.0, railA: 0xfacc15, railB: 0x22d3ee };
+      mapPillarPal = pal;
+      // 8 Subterranean Vault Support Piers (h=11.8m -> strictly on 0m Basement, 100% clear on 12m Upper Glass Deck!)
+      pillars = [
+        { x: -122, z: -122, r: 4.6, h: 11.8 }, { x: 122, z: -122, r: 4.6, h: 11.8 },
+        { x: -122, z: 122, r: 4.6, h: 11.8 }, { x: 122, z: 122, r: 4.6, h: 11.8 },
+        { x: -34, z: -34, r: 3.6, h: 11.8 }, { x: 34, z: -34, r: 3.6, h: 11.8 },
+        { x: -34, z: 34, r: 3.6, h: 11.8 }, { x: 34, z: 34, r: 3.6, h: 11.8 }
+      ];
+      // UPPER GLASS ARENA (y = 12.0m): 4 Huge Corner Sectors + 4 Recessed-Bay Side Terraces + Central Glass Nexus & 4 Bridges
+      addElevatedDeck(-176, -90, -176, -90, 12.0, th, pal);
+      addElevatedDeck(90, 176, -176, -90, 12.0, th, pal);
+      addElevatedDeck(-176, -90, 90, 176, 12.0, th, pal);
+      addElevatedDeck(90, 176, 90, 176, 12.0, th, pal);
+      addElevatedDeck(-90, -12, -176, -90, 12.0, th, pal);
+      addElevatedDeck(12, 90, -176, -90, 12.0, th, pal);
+      addElevatedDeck(-12, 12, -140, -90, 12.0, th, pal);
+      addElevatedDeck(-90, -12, 90, 176, 12.0, th, pal);
+      addElevatedDeck(12, 90, 90, 176, 12.0, th, pal);
+      addElevatedDeck(-12, 12, 90, 140, 12.0, th, pal);
+      addElevatedDeck(-176, -90, -90, -12, 12.0, th, pal);
+      addElevatedDeck(-176, -90, 12, 90, 12.0, th, pal);
+      addElevatedDeck(-140, -90, -12, 12, 12.0, th, pal);
+      addElevatedDeck(90, 176, -90, -12, 12.0, th, pal);
+      addElevatedDeck(90, 176, 12, 90, 12.0, th, pal);
+      addElevatedDeck(90, 140, -12, 12, 12.0, th, pal);
+      addElevatedDeck(-46, 46, -46, 46, 12.0, th, corePal);
+      addElevatedDeck(-26, 26, -90, -46, 12.0, th, pal);
+      addElevatedDeck(-26, 26, 46, 90, 12.0, th, pal);
+      addElevatedDeck(-90, -46, -26, 26, 12.0, th, pal);
+      addElevatedDeck(46, 90, -26, 26, 12.0, th, pal);
+      // 4 Recessed Cardinal Mega-Ramps (0m Basement Outer Ring <-> 12m Upper Glass Deck, 36m long, 22m wall run-out)
+      addSlopedRamp(-12, 12, -176, -140, 'z', -176, -140, 12.0, th, pal, 0);
+      addSlopedRamp(-12, 12, 140, 176, 'z', 176, 140, 12.0, th, pal, 0);
+      addSlopedRamp(-176, -140, -12, 12, 'x', -176, -140, 12.0, th, pal, 0);
+      addSlopedRamp(140, 176, -12, 12, 'x', 176, 140, 12.0, th, pal, 0);
+      // 4 Inner Light-Well Dive Ramps (0m Basement Core <-> 12m Upper Glass Deck)
+      addSlopedRamp(-90, -54, -90, -74, 'x', -54, -90, 12.0, th, corePal, 0);
+      addSlopedRamp(54, 90, 74, 90, 'x', 54, 90, 12.0, th, corePal, 0);
+      addSlopedRamp(74, 90, -90, -54, 'z', -54, -90, 12.0, th, corePal, 0);
+      addSlopedRamp(-90, -74, 54, 90, 'z', 54, 90, 12.0, th, corePal, 0);
+      // Risk/Reward Vertical Tug-of-War: Basement Sub-Grid Slipstream Tunnels (y=0) vs. Upper Glass Nexus Crown (y=12)
+      addHazardZone(-10, 10, -120, 120, 0, 'slipstream');
+      addHazardZone(-120, 120, -10, 10, 0, 'slipstream');
+      addHazardZone(-20, 20, -20, 20, 12.0, 'crown');
+      // 4 Basement Vertical Lift Launch Pads (14.5m arc rockets riders up through the Light-Wells onto the 12m Upper Deck!)
+      addJumpPad(-60, -56, 0, 14.5); addJumpPad(60, 56, 0, 14.5);
+      addJumpPad(56, -60, 0, 14.5); addJumpPad(-56, 60, 0, 14.5);
+      // 12 Boost Strips (4 Upper Glass Express + 4 Basement Conduit + 4 Basement Perimeter)
+      addBoostPad(0, -112, 12.0, 0); addBoostPad(0, 112, 12.0, 0);
+      addBoostPad(-112, 0, 12.0, Math.PI / 2); addBoostPad(112, 0, 12.0, Math.PI / 2);
+      addBoostPad(0, -68, 0, 0); addBoostPad(0, 68, 0, 0);
+      addBoostPad(-68, 0, 0, Math.PI / 2); addBoostPad(68, 0, 0, Math.PI / 2);
+      addBoostPad(-100, -187, 0, Math.PI / 2); addBoostPad(100, 187, 0, Math.PI / 2);
+      addBoostPad(-187, 100, 0, 0); addBoostPad(187, -100, 0, 0);
+      // 2 Cross-Level Vertical Warp Portal Pairs (12m Upper Corners <-> 0m Basement Opposite Outer Corners!)
+      addWarpPortalPair(-148, -148, 185, 185, 12.0, 0x38bdf8, 0);
+      addWarpPortalPair(148, -148, -185, 185, 12.0, 0xfacc15, 0);
+      // 4 Upper Glass Cross-Bridge Laser Gates (y = 12.0m, staggered phases)
+      addLaserGate(-26, -68, 26, -68, 12.0, 0); addLaserGate(-26, 68, 26, 68, 12.0, 2.4);
+      addLaserGate(-68, -26, -68, 26, 12.0, 4.8); addLaserGate(68, -26, 68, 26, 12.0, 7.2);
+      // Subterranean Vault Landmarks: 4 Illuminated Light-Well Holographic Shaft Rings + 8 Basement Ceiling Arches + Sub-Grid Core Spire
+      const cyanGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 });
+      const goldGlow = new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.82 });
+      [[-68, -68], [68, 68], [68, -68], [-68, 68]].forEach(([sx, sz], idx) => {
+        const ringHi = new THREE.Mesh(new THREE.TorusGeometry(18, 0.42, 8, 40), cyanGlow);
+        ringHi.rotation.x = Math.PI / 2; ringHi.position.set(sx, 11.5, sz);
+        const ringMid = new THREE.Mesh(new THREE.TorusGeometry(14, 0.3, 8, 36), goldGlow);
+        ringMid.rotation.x = Math.PI / 2; ringMid.position.set(sx, 6.2, sz);
+        scene.add(ringHi, ringMid); pillarMeshes.push(ringHi, ringMid);
+        animatedMapProps.push({ mesh: ringMid, rz: idx % 2 === 0 ? 0.55 : -0.55, bobAmp: 1.4, bobSpd: 1.8, baseY: 6.2, phase: idx * 1.1 });
+      });
+      [[0, -56, 0], [0, 56, 0], [-56, 0, Math.PI / 2], [56, 0, Math.PI / 2], [0, -108, 0], [0, 108, 0], [-108, 0, Math.PI / 2], [108, 0, Math.PI / 2]].forEach(([ax, az, ry]) => {
+        const rib = new THREE.Mesh(new THREE.TorusGeometry(10.6, 0.35, 8, 28, Math.PI), cyanGlow);
+        rib.position.set(ax, 0.2, az); rib.rotation.y = ry;
+        scene.add(rib); pillarMeshes.push(rib);
+      });
+      const vaultCore = new THREE.Mesh(new THREE.OctahedronGeometry(4.2, 0), goldGlow);
+      vaultCore.position.set(0, 6.0, 0);
+      const vaultHalo = new THREE.Mesh(new THREE.TorusGeometry(8.2, 0.28, 8, 36), cyanGlow);
+      vaultHalo.rotation.x = Math.PI / 2; vaultHalo.position.set(0, 6.0, 0);
+      scene.add(vaultCore, vaultHalo); pillarMeshes.push(vaultCore, vaultHalo);
+      animatedMapProps.push({ mesh: vaultCore, ry: 1.1, bobAmp: 1.2, bobSpd: 2.0, baseY: 6.0, phase: 0 });
+      animatedMapProps.push({ mesh: vaultHalo, rz: -0.7, bobAmp: 0.6, bobSpd: 1.6, baseY: 6.0, phase: 0.5 });
     } else {
       pillars = [];
     }
@@ -3776,12 +3880,14 @@
     const bb = document.getElementById('buff-badge'); if (bb) bb.classList.remove('on');
   }
 
-  function createCycle(id, isPlayer, x, z, dirIdx, colorHex, playerNum) {
+  function createCycle(id, isPlayer, x, z, dirIdx, colorHex, playerNum, startY) {
+    const sy = (typeof startY === 'number') ? startY : (arenaMode === 'vault' ? 12.0 : 0);
     const mesh = buildCycleMesh(colorHex);
-    mesh.position.set(x, 0, z);
+    mesh.position.set(x, sy, z);
     scene.add(mesh);
     return {
-      id, isPlayer, playerNum: playerNum || (isPlayer ? 1 : 0), x, y: 0, vy: 0, z, dir: dirIdx, color: colorHex,
+      id, isPlayer, playerNum: playerNum || (isPlayer ? 1 : 0), x, y: sy, vy: 0, z, dir: dirIdx, color: colorHex,
+      lastDeckTier: sy >= 6 ? 'upper' : 'base',
       alive: true, speed: 36, baseSpeed: 36,
       nitro: 100, rubber: 3.2, maxRubber: 3.2, grinding: false, burningRubber: false,
       phaseTimer: 0, phaseGrace: 0, empTimer: 0, overdriveTimer: 0,
@@ -3890,11 +3996,12 @@
     attractMode = true; running = true; paused = false; countdown = 0;
     clearArena(); rebuildPillars();
     const rc = getRivalColors();
+    const aDist = (arenaMode === 'vault') ? 112 : 56;
     cycles = [
-      createCycle('VEX', false, 0, 56, 0, playerColor),
-      createCycle('APEX-9', false, 0, -56, 2, rc[0]),
-      createCycle('MONARKI', false, -56, 0, 1, rc[1]),
-      createCycle('KRYPT', false, 56, 0, 3, rc[2])
+      createCycle('VEX', false, 0, aDist, 0, playerColor),
+      createCycle('APEX-9', false, 0, -aDist, 2, rc[0]),
+      createCycle('MONARKI', false, -aDist, 0, 1, rc[1]),
+      createCycle('KRYPT', false, aDist, 0, 3, rc[2])
     ];
     cycles.forEach(c => startSegment(c));
     applyGfxMode();
@@ -4427,7 +4534,7 @@
       if (!Array.isArray(msg.spawns) || msg.spawns.length < 1) return;
       const safeSpawns = msg.spawns.slice(0, 4);
       const validModes = ['online_1v1', 'online_4p'];
-      const validArenas = ['open', 'pillars', 'reactor', 'citadel'];
+      const validArenas = ['open', 'pillars', 'reactor', 'citadel', 'vault'];
       const validTrails = ['forever', 'long', 'short'];
       const validRules = ['classic', 'powerups', 'storm', 'blitz'];
       const validThemes = ['obsidian', 'crimson', 'arctic', 'synthwave'];
@@ -4673,7 +4780,7 @@
         // Skip own label when in FPV or low chase for cleanliness
         if (!split && ((isOnlineGame() && netRole === 'guest' && c.slotIdx === mySlot) || (!isOnlineGame() && c.playerNum === 1))) return;
         if (split && ((ci === 0 && c.playerNum === 1) || (ci === 1 && c.playerNum === 2))) return;
-        v.set(c.x, 2.6, c.z).project(cam);
+        v.set(c.x, (c.y || 0) + 2.6, c.z).project(cam);
         if (v.z > 1) return;
         const sx = ox + (v.x * 0.5 + 0.5) * vw;
         const sy = (-v.y * 0.5 + 0.5) * h;
@@ -4769,13 +4876,14 @@
     document.getElementById('p2-wins').textContent = p2Wins;
     const p = cycles[0];
     const pd = DIRS[p.dir];
-    camera.position.set(p.x - pd.x * 13, 5.2, p.z - pd.z * 13);
-    lookTarget.set(p.x + pd.x * 16, 1.0, p.z + pd.z * 16);
+    const py0 = p.y || 0;
+    camera.position.set(p.x - pd.x * 13, py0 + 5.2, p.z - pd.z * 13);
+    lookTarget.set(p.x + pd.x * 16, py0 + 1.0, p.z + pd.z * 16);
     camera.lookAt(lookTarget);
     if (split && cycles[1] && camera2) {
-      const p2 = cycles[1], d2 = DIRS[p2.dir];
-      camera2.position.set(p2.x - d2.x * 13, 5.2, p2.z - d2.z * 13);
-      lookTarget2.set(p2.x + d2.x * 16, 1.0, p2.z + d2.z * 16);
+      const p2 = cycles[1], d2 = DIRS[p2.dir], py2 = p2.y || 0;
+      camera2.position.set(p2.x - d2.x * 13, py2 + 5.2, p2.z - d2.z * 13);
+      lookTarget2.set(p2.x + d2.x * 16, py2 + 1.0, p2.z + d2.z * 16);
       camera2.lookAt(lookTarget2);
     }
     countdown = 2.0; lastCountInt = 4;
@@ -5627,6 +5735,15 @@
         }
       }
       if (Math.abs((c.y || 0) - prevY) > 1.2) startSegment(c);
+      if (arenaMode === 'vault' && c.playerNum === 1 && !attractMode && c.alive) {
+        if ((c.y || 0) <= 1.2 && c.lastDeckTier === 'upper') {
+          c.lastDeckTier = 'base';
+          showCallout('▼ SUBGRID BASEMENT', false);
+        } else if ((c.y || 0) >= 10.8 && c.lastDeckTier === 'base') {
+          c.lastDeckTier = 'upper';
+          showCallout('▲ UPPER GLASS DECK', true);
+        }
+      }
       c.bankAngle += (0 - c.bankAngle) * Math.min(1, dt * 10);
       c.pitchAngle = (c.pitchAngle || 0) + (targetPitch - (c.pitchAngle || 0)) * Math.min(1, dt * 12);
       c.mesh.position.set(c.x, c.y || 0, c.z);
@@ -6316,7 +6433,7 @@
     document.getElementById('wins').textContent = wins;
 
     // Persona 5 Kinetic Hybrid Arcade Menu Controller
-    const ARENA_LABELS = { open: 'Open Grid', pillars: 'Titan Foundry', reactor: 'Quantum Reactor', citadel: 'Skybridge Citadel' };
+    const ARENA_LABELS = { open: 'Open Grid', pillars: 'Titan Foundry', reactor: 'Quantum Reactor', citadel: 'Skybridge Citadel', vault: 'Subgrid Vault' };
     const RULES_LABELS = { classic: 'Classic', powerups: 'Power-Ups', storm: 'Storm', blitz: 'Hyper Blitz' };
     const AI_LABELS = { rookie: 'Rookie AI', veteran: 'Veteran AI', apex: 'Apex AI' };
     const SPD_LABELS = { '1': 'Normal', '1.3': 'Fast', '1.65': 'Hyper' };
