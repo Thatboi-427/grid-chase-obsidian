@@ -577,11 +577,41 @@
   .ok-slide.anim-prev { animation: okSlidePrev 0.26s cubic-bezier(0.22, 1.25, 0.36, 1) both; }
 
   /* Kinetic Obsidian Cards inside Online Slides */
+  .ok-grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 2px 3px; }
   .ok-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; padding: 2px 3px; }
+  .ok-mode-glyph {
+    font-size: 13px; font-weight: 900; letter-spacing: 0.08em; color: var(--ok-accent, #38bdf8);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--ok-accent, #38bdf8) 55%, transparent);
+    margin-bottom: 1px;
+  }
+  .ok-addon-pill {
+    display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 7px;
+    border-radius: 999px; font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+    background: rgba(232,121,249,0.16); border: 1px solid rgba(232,121,249,0.5); color: #f5d0fe;
+  }
+  #obj-hud {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 12; display: none; align-items: center; gap: 12px;
+    padding: 7px 16px; border-radius: 999px;
+    background: rgba(5,10,22,0.82); backdrop-filter: blur(10px);
+    border: 1px solid rgba(56,189,248,0.45);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.5), 0 0 18px rgba(56,189,248,0.18);
+    font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: #f8fafc;
+    text-transform: uppercase; pointer-events: none; white-space: nowrap;
+  }
+  #obj-hud.on { display: inline-flex; }
+  #obj-hud .obj-tag {
+    padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900;
+    background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4);
+  }
+  #obj-hud .obj-main { display: inline-flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+  #obj-hud .obj-sub { font-size: 10px; font-weight: 700; color: #cbd5e1; opacity: 0.9; }
+  #hud.menu-mode #obj-hud { display: none !important; }
   .ok-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 2px 3px; }
   .ok-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 2px 3px; }
   .ok-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 2px 3px; }
   @media (max-width: 640px) {
+    .ok-grid-6 { grid-template-columns: repeat(2, 1fr); }
     .ok-grid-5 { grid-template-columns: repeat(2, 1fr); }
     .ok-grid-4 { grid-template-columns: repeat(2, 1fr); }
     .ok-grid-3 { grid-template-columns: 1fr; }
@@ -942,6 +972,7 @@
         <button id="restart-btn">Restart</button>
       </div>
     </div>
+    <div id="obj-hud"><span class="obj-tag" id="obj-hud-mode">MODE</span><span class="obj-main" id="obj-hud-main"></span><span class="obj-sub" id="obj-hud-sub"></span></div>
     <div id="killfeed"></div>
     <div class="bottom-bar">
       <canvas id="radar" width="118" height="118"></canvas>
@@ -1066,9 +1097,10 @@
             <button type="button" class="ok-arrow-btn" id="sp-slide-prev" aria-label="Previous setup slide">‹</button>
             <div class="ok-tab-strip" id="sp-deck-tabs">
               <button type="button" class="ok-tab-btn active" data-sp-tab="0"><span>01 Cycle</span></button>
-              <button type="button" class="ok-tab-btn" data-sp-tab="1"><span>02 Arena</span></button>
-              <button type="button" class="ok-tab-btn" data-sp-tab="2"><span>03 Combat</span></button>
-              <button type="button" class="ok-tab-btn" data-sp-tab="3"><span>04 Lanes &amp; Tune</span></button>
+              <button type="button" class="ok-tab-btn" data-sp-tab="1"><span>02 Mode</span></button>
+              <button type="button" class="ok-tab-btn" data-sp-tab="2"><span>03 Arena</span></button>
+              <button type="button" class="ok-tab-btn" data-sp-tab="3"><span>04 Combat</span></button>
+              <button type="button" class="ok-tab-btn" data-sp-tab="4"><span>05 Lanes</span></button>
             </div>
             <button type="button" class="ok-arrow-btn" id="sp-slide-next" aria-label="Next setup slide">›</button>
           </div>
@@ -1122,8 +1154,63 @@
               </div>
             </div>
 
-            <!-- SLIDE 2: ARENA -->
+            <!-- SLIDE 2: GAME MODE (CORE OBJECTIVE) -->
             <div class="ok-slide" data-sp-slide="1">
+              <div class="ok-mini-label">Game Mode (Objective · Stacks with Combat Add-On)</div>
+              <div class="ok-grid-6" id="sp-obj-cards">
+                <button type="button" class="ok-card obj-mode-card selected" data-obj="survival" style="--ok-accent:#38bdf8;--stagger:0;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-mode-glyph">◈ 1 LEFT</span>
+                    <span class="ok-title">Last Cycle</span>
+                    <span class="ok-sub">Classic elimination</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card obj-mode-card" data-obj="tdm" style="--ok-accent:#f97316;--stagger:1;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-mode-glyph">⚔ 2v2</span>
+                    <span class="ok-title">Team Deathmatch</span>
+                    <span class="ok-sub">First to 10 kills · Respawn</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card obj-mode-card" data-obj="ctf" style="--ok-accent:#22d3ee;--stagger:2;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-mode-glyph">⚑ 3 CAPS</span>
+                    <span class="ok-title">Capture the Flag</span>
+                    <span class="ok-sub">Steal enemy 3D Data Core</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card obj-mode-card" data-obj="koth" style="--ok-accent:#a855f7;--stagger:3;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-mode-glyph">♛ ZONE</span>
+                    <span class="ok-title">King of the Grid</span>
+                    <span class="ok-sub">Hold shifting beacon to 100%</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card obj-mode-card" data-obj="overcharge" style="--ok-accent:#facc15;--stagger:4;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-mode-glyph">⚡ HOT CORE</span>
+                    <span class="ok-title">Overcharge</span>
+                    <span class="ok-sub">Hold core to score · Steal</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card obj-mode-card" data-obj="juggernaut" style="--ok-accent:#f43f5e;--stagger:5;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-mode-glyph">⛨ 1v3 BOSS</span>
+                    <span class="ok-title">Juggernaut</span>
+                    <span class="ok-sub">Armored boss vs 3 hunters</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- SLIDE 3: ARENA -->
+            <div class="ok-slide" data-sp-slide="2">
               <div class="ok-grid-5" id="arena-cards">
                 <button type="button" class="ok-card arena-card selected" data-arena="open" style="--ok-accent:#38bdf8;--stagger:0;">
                   <span class="ok-lock">SET</span>
@@ -1168,9 +1255,9 @@
               </div>
             </div>
 
-            <!-- SLIDE 3: COMBAT MODE & ARENA THEME -->
-            <div class="ok-slide" data-sp-slide="2">
-              <div class="ok-mini-label">Combat Mode</div>
+            <!-- SLIDE 4: COMBAT ADD-ON & ARENA THEME -->
+            <div class="ok-slide" data-sp-slide="3">
+              <div class="ok-mini-label">Combat Add-On <span class="ok-addon-pill">+ Stacks On Game Mode</span></div>
               <div class="ok-grid-4" id="rules-cards" style="margin-bottom:10px;">
                 <button type="button" class="ok-card rule-mini-card selected" data-rule="classic" style="--ok-accent:#38bdf8;--stagger:0;">
                   <span class="ok-lock">SET</span>
@@ -1243,8 +1330,8 @@
               </div>
             </div>
 
-            <!-- SLIDE 4: START LANES & MATCH TUNING -->
-            <div class="ok-slide" data-sp-slide="3">
+            <!-- SLIDE 5: START LANES & MATCH TUNING -->
+            <div class="ok-slide" data-sp-slide="4">
               <div class="ok-mini-label">Start Lanes (Spawn Formation)</div>
               <div class="ok-grid-3" id="spawn-seg" style="margin-bottom:10px;">
                 <button type="button" class="ok-card p5-seg-btn selected" data-spawn="offset" style="--ok-accent:#38bdf8;--stagger:0;">
@@ -1330,7 +1417,15 @@
               <option value="citadel">Skybridge Citadel (408m · 5× 3-Tier Metropolis)</option>
               <option value="vault">Subgrid Vault (396m · 4.8× 2-Floor Stacked Basement)</option>
             </select>
-            <select id="rules-select">
+            <select id="objective-select">
+            <option value="survival">Last Cycle Standing</option>
+            <option value="tdm">Team Deathmatch</option>
+            <option value="ctf">Capture the Flag</option>
+            <option value="koth">King of the Grid</option>
+            <option value="overcharge">Overcharge</option>
+            <option value="juggernaut">Juggernaut</option>
+          </select>
+          <select id="rules-select">
               <option value="classic">Classic Pure (Standard)</option>
               <option value="powerups">Power-Up Chaos (Orbs)</option>
               <option value="storm">Sudden Death Storm (Shrinking)</option>
@@ -1388,17 +1483,73 @@
           <div class="ok-deck-nav">
             <button type="button" class="ok-arrow-btn" id="ok-slide-prev" aria-label="Previous slide">‹</button>
             <div class="ok-tab-strip" id="ok-deck-tabs">
-              <button type="button" class="ok-tab-btn active" data-ok-tab="0"><span>01 Arena</span></button>
-              <button type="button" class="ok-tab-btn" data-ok-tab="1"><span>02 Combat</span></button>
-              <button type="button" class="ok-tab-btn" data-ok-tab="2"><span>03 Lanes</span></button>
-              <button type="button" class="ok-tab-btn" data-ok-tab="3"><span>04 Room</span></button>
+              <button type="button" class="ok-tab-btn active" data-ok-tab="0"><span>01 Mode</span></button>
+              <button type="button" class="ok-tab-btn" data-ok-tab="1"><span>02 Arena</span></button>
+              <button type="button" class="ok-tab-btn" data-ok-tab="2"><span>03 Combat</span></button>
+              <button type="button" class="ok-tab-btn" data-ok-tab="3"><span>04 Lanes</span></button>
+              <button type="button" class="ok-tab-btn" data-ok-tab="4"><span>05 Room</span></button>
             </div>
             <button type="button" class="ok-arrow-btn" id="ok-slide-next" aria-label="Next slide">›</button>
           </div>
 
           <div class="ok-slide-stage" id="ok-slide-stage">
-            <!-- SLIDE 1: ARENA -->
+            <!-- SLIDE 1: GAME MODE (CORE OBJECTIVE) -->
             <div class="ok-slide active" data-ok-slide="0">
+              <div class="ok-mini-label">Game Mode (Objective · Stacks with Combat Add-On)</div>
+              <div class="ok-grid-6" id="online-obj-pills">
+                <button type="button" class="ok-card oa-pill selected" data-obj="survival" style="--ok-accent:#38bdf8;--stagger:0;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-mode-glyph">◈ 1 LEFT</span>
+                    <span class="ok-title">Last Cycle</span>
+                    <span class="ok-sub">Classic elimination</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-obj="tdm" style="--ok-accent:#f97316;--stagger:1;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-mode-glyph">⚔ 2v2</span>
+                    <span class="ok-title">Team Deathmatch</span>
+                    <span class="ok-sub">First to 10 kills · Respawn</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-obj="ctf" style="--ok-accent:#22d3ee;--stagger:2;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-mode-glyph">⚑ 3 CAPS</span>
+                    <span class="ok-title">Capture the Flag</span>
+                    <span class="ok-sub">Steal enemy 3D Data Core</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-obj="koth" style="--ok-accent:#a855f7;--stagger:3;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-mode-glyph">♛ ZONE</span>
+                    <span class="ok-title">King of the Grid</span>
+                    <span class="ok-sub">Hold shifting beacon to 100%</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-obj="overcharge" style="--ok-accent:#facc15;--stagger:4;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-mode-glyph">⚡ HOT CORE</span>
+                    <span class="ok-title">Overcharge</span>
+                    <span class="ok-sub">Hold core to score · Steal</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-obj="juggernaut" style="--ok-accent:#f43f5e;--stagger:5;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-mode-glyph">⛨ 1v3 BOSS</span>
+                    <span class="ok-title">Juggernaut</span>
+                    <span class="ok-sub">Armored boss vs 3 hunters</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- SLIDE 2: ARENA -->
+            <div class="ok-slide" data-ok-slide="1">
               <div class="ok-grid-5" id="online-arena-pills">
                 <button type="button" class="ok-card oa-pill selected" data-arena="open" style="--ok-accent:#38bdf8;--stagger:0;">
                   <span class="ok-lock">SET</span>
@@ -1443,8 +1594,9 @@
               </div>
             </div>
 
-            <!-- SLIDE 2: COMBAT MODE -->
-            <div class="ok-slide" data-ok-slide="1">
+            <!-- SLIDE 3: COMBAT ADD-ON -->
+            <div class="ok-slide" data-ok-slide="2">
+              <div class="ok-mini-label">Combat Add-On <span class="ok-addon-pill">+ Stacks On Game Mode</span></div>
               <div class="ok-grid-4" id="online-rules-pills">
                 <button type="button" class="ok-card oa-pill selected" data-rule="classic" style="--ok-accent:#38bdf8;--stagger:0;">
                   <span class="ok-lock">SET</span>
@@ -1481,8 +1633,8 @@
               </div>
             </div>
 
-            <!-- SLIDE 3: START LANES -->
-            <div class="ok-slide" data-ok-slide="2">
+            <!-- SLIDE 4: START LANES -->
+            <div class="ok-slide" data-ok-slide="3">
               <div class="ok-grid-3" id="online-spawn-pills">
                 <button type="button" class="ok-card oa-pill selected" data-spawn="offset" style="--ok-accent:#38bdf8;--stagger:0;">
                   <span class="ok-lock">SET</span>
@@ -1511,8 +1663,8 @@
               </div>
             </div>
 
-            <!-- SLIDE 4: ROOM FILL & MATCH TUNING -->
-            <div class="ok-slide" data-ok-slide="3">
+            <!-- SLIDE 5: ROOM FILL & MATCH TUNING -->
+            <div class="ok-slide" data-ok-slide="4">
               <div class="ok-room-subgrid">
                 <div>
                   <div class="ok-mini-label">Room Capacity</div>
@@ -1788,6 +1940,20 @@
   let activeDisc = null, discSpawnTimer = 5.0;
   let activePowerUp = null, powerUpSpawnTimer = 6.5;
   let combatRules = 'classic', arenaTheme = 'obsidian';
+  let objectiveMode = 'survival';
+  const VALID_OBJ_MODES = ['survival', 'tdm', 'ctf', 'koth', 'overcharge', 'juggernaut'];
+  const OBJ_MODE_LABELS = {
+    survival: 'Last Cycle',
+    tdm: 'TDM 2v2',
+    ctf: 'Capture the Flag',
+    koth: 'King of the Grid',
+    overcharge: 'Overcharge',
+    juggernaut: 'Juggernaut'
+  };
+  const TEAM_COLORS = [0x38bdf8, 0xf97316];
+  const TEAM_NAMES = ['CYAN', 'AMBER'];
+  let objGroup = null;
+  let objState = null;
   let arenaHalf = HALF, stormActive = false, stormWarned = false, stormWallGroup = null;
   const STORM_START_SEC = 32, STORM_MIN_HALF = 26, STORM_SHRINK_RATE = 1.85;
   const EMOTE_MAP = { glhf: 'GLHF!', nice: 'NICE ONE!', rematch: 'REMATCH!', gg: 'GG!' };
@@ -2243,6 +2409,8 @@
     if (savedCol2) player2Color = parseInt(savedCol2, 16) || 0x38bdf8;
     const savedName = localStorage.getItem('gc_obsidian_callsign') || localStorage.getItem('tron_gc3d_callsign');
     if (savedName) playerName = sanitizeCallsign(savedName, 'PLAYER 1');
+    const savedObj = localStorage.getItem('gc_obsidian_obj_mode');
+    if (savedObj && VALID_OBJ_MODES.includes(savedObj)) objectiveMode = savedObj;
     const savedRules = localStorage.getItem('gc_obsidian_rules');
     if (['classic', 'powerups', 'storm', 'blitz'].includes(savedRules)) combatRules = savedRules;
     const savedTheme = localStorage.getItem('gc_obsidian_theme');
@@ -4285,7 +4453,653 @@
     activeDisc = { x: dx, z: dz, mesh: g, ring };
   }
 
+
+  function clearObjectiveVisuals() {
+    if (objGroup) {
+      scene.remove(objGroup);
+      objGroup = null;
+    }
+    objState = null;
+    const hudEl = document.getElementById('obj-hud');
+    if (hudEl) hudEl.classList.remove('on');
+  }
+
+  function buildObjectiveBeacon(colorHex, radius, pillarH) {
+    const g = new THREE.Group();
+    const outerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(radius, 0.28, 10, 40),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    outerRing.rotation.x = Math.PI / 2;
+    outerRing.position.y = 0.25;
+    g.add(outerRing);
+
+    const innerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(radius * 0.68, 0.14, 8, 32),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    innerRing.rotation.x = Math.PI / 2;
+    innerRing.position.y = 0.35;
+    g.add(innerRing);
+
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(radius * 0.95, 32),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.14, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.y = 0.12;
+    g.add(disc);
+
+    const pillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius * 0.16, radius * 0.24, pillarH || 26, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.18, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    pillar.position.y = (pillarH || 26) * 0.5;
+    g.add(pillar);
+
+    g.userData = { outerRing, innerRing, disc, pillar };
+    return g;
+  }
+
+  function buildFloatingCoreMesh(colorHex, scale) {
+    const s = scale || 1.0;
+    const g = new THREE.Group();
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(1.35 * s, 0),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.96 })
+    );
+    core.position.y = 2.6;
+    g.add(core);
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(1.9 * s, 0.14, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    halo.position.y = 2.6;
+    g.add(halo);
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28 * s, 0.45 * s, 22, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.26, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    beam.position.y = 11.0;
+    g.add(beam);
+    g.userData = { core, halo, beam };
+    return g;
+  }
+
+  function attachCycleAura(c, colorHex, radius) {
+    if (!c || !c.mesh) return;
+    if (c.mesh.userData.objAura) {
+      c.mesh.remove(c.mesh.userData.objAura);
+      c.mesh.userData.objAura = null;
+    }
+    const aura = new THREE.Mesh(
+      new THREE.TorusGeometry(radius || 2.1, 0.16, 8, 28),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    aura.rotation.x = Math.PI / 2;
+    aura.position.y = 0.22;
+    c.mesh.add(aura);
+    c.mesh.userData.objAura = aura;
+  }
+
+  function getObjectiveZonePos(idx) {
+    const r = Math.round(HALF * 0.44);
+    if (arenaMode === 'vault') {
+      const pts = [
+        [0, 12.0, 0],
+        [r, 0.0, 0],
+        [-r, 12.0, 0],
+        [0, 0.0, r],
+        [0, 12.0, -r]
+      ];
+      return pts[idx % pts.length];
+    }
+    const pts = [
+      [0, 0], [r, 0], [-r, 0], [0, r], [0, -r]
+    ];
+    const p = pts[idx % pts.length];
+    const sy = getSurfaceInfo(p[0], p[1], 18).y;
+    return [p[0], sy, p[1]];
+  }
+
+  function getObjectiveBasePos(teamIdx) {
+    const zOff = Math.round(HALF * 0.62);
+    const z = teamIdx === 0 ? zOff : -zOff;
+    if (arenaMode === 'vault') {
+      return { x: 0, y: teamIdx === 0 ? 12.0 : 0.0, z };
+    }
+    const sy = getSurfaceInfo(0, z, 20).y;
+    return { x: 0, y: sy, z };
+  }
+
+  function triggerObjEventVfx(msg, colHex, x, y, z, doRing) {
+    if (attractMode) return;
+    if (doRing && Number.isFinite(x) && Number.isFinite(z)) {
+      spawnCelebrationRing(x, z, colHex || 0x38bdf8, y || 0);
+      for (let k = 0; k < 10; k++) spawnSpark(x, z, colHex || 0x38bdf8);
+    }
+    if (msg) {
+      showCallout(msg, true);
+      addFeed(msg, colHex || 0x38bdf8);
+    }
+    playTone(620, 0.16, 'triangle', 0.09, 980);
+  }
+
+  function initObjectiveMode(isGuestSync, teamOverrides) {
+    clearObjectiveVisuals();
+    if (attractMode || objectiveMode === 'survival') {
+      cycles.forEach(c => { c.team = -1; c.respawnTimer = 0; c.isJuggernaut = false; c.jugArmor = 0; c.mesh.scale.set(1, 1, 1); });
+      return;
+    }
+    objGroup = new THREE.Group();
+    scene.add(objGroup);
+
+    const isTeamMode = objectiveMode === 'tdm' || objectiveMode === 'ctf';
+    cycles.forEach((c, i) => {
+      c.respawnTimer = 0;
+      c.isJuggernaut = false;
+      c.jugArmor = 0;
+      c.mesh.scale.set(1, 1, 1);
+      if (isTeamMode) {
+        c.team = (Array.isArray(teamOverrides) && Number.isInteger(teamOverrides[i])) ? teamOverrides[i] : (i % 2);
+        attachCycleAura(c, TEAM_COLORS[c.team], 2.15);
+      } else {
+        c.team = -1;
+      }
+    });
+
+    if (objectiveMode === 'tdm') {
+      const target = cycles.length <= 2 ? 5 : 10;
+      objState = { mode: 'tdm', scores: [0, 0], target, timeLeft: 90 };
+    } else if (objectiveMode === 'ctf') {
+      const b0 = getObjectiveBasePos(0);
+      const b1 = getObjectiveBasePos(1);
+      const baseMeshes = [
+        buildObjectiveBeacon(TEAM_COLORS[0], 6.5, 22),
+        buildObjectiveBeacon(TEAM_COLORS[1], 6.5, 22)
+      ];
+      baseMeshes[0].position.set(b0.x, b0.y, b0.z);
+      baseMeshes[1].position.set(b1.x, b1.y, b1.z);
+      objGroup.add(baseMeshes[0], baseMeshes[1]);
+
+      const flagMeshes = [
+        buildFloatingCoreMesh(TEAM_COLORS[0], 1.1),
+        buildFloatingCoreMesh(TEAM_COLORS[1], 1.1)
+      ];
+      flagMeshes[0].position.set(b0.x, b0.y, b0.z);
+      flagMeshes[1].position.set(b1.x, b1.y, b1.z);
+      objGroup.add(flagMeshes[0], flagMeshes[1]);
+
+      objState = {
+        mode: 'ctf', scores: [0, 0], target: 3, timeLeft: 120,
+        bases: [b0, b1],
+        flags: [
+          { x: b0.x, y: b0.y, z: b0.z, carrier: -1, atHome: true, dropTimer: 0, mesh: flagMeshes[0] },
+          { x: b1.x, y: b1.y, z: b1.z, carrier: -1, atHome: true, dropTimer: 0, mesh: flagMeshes[1] }
+        ],
+        baseMeshes
+      };
+    } else if (objectiveMode === 'koth') {
+      const zp = getObjectiveZonePos(0);
+      const zoneMesh = buildObjectiveBeacon(0xa855f7, 15.0, 28);
+      zoneMesh.position.set(zp[0], zp[1], zp[2]);
+      objGroup.add(zoneMesh);
+      objState = {
+        mode: 'koth', zoneIdx: 0, zx: zp[0], zy: zp[1], zz: zp[2], radius: 15.0,
+        shiftTimer: 25, contested: false, owner: -1,
+        points: cycles.map(() => 0), target: 100, zoneMesh
+      };
+    } else if (objectiveMode === 'overcharge') {
+      const cy = arenaMode === 'vault' ? 12.0 : getSurfaceInfo(0, 0, 18).y;
+      const coreMesh = buildFloatingCoreMesh(0xfacc15, 1.25);
+      coreMesh.position.set(0, cy, 0);
+      objGroup.add(coreMesh);
+      objState = {
+        mode: 'overcharge', carrier: -1, cx: 0, cy, cz: 0,
+        points: cycles.map(() => 0), target: 35, coreMesh
+      };
+    } else if (objectiveMode === 'juggernaut') {
+      const initialJug = cycles.length > 1 ? 1 : 0;
+      const jugRing = buildObjectiveBeacon(0xf43f5e, 3.6, 16);
+      objGroup.add(jugRing);
+      objState = {
+        mode: 'juggernaut', jugIdx: initialJug, armor: 2,
+        points: cycles.map(() => 0), target: 30, jugRing
+      };
+      if (!isGuestSync) applyJuggernautRole(initialJug, true);
+    }
+    updateObjectiveHud();
+  }
+
+  function applyJuggernautRole(newIdx, silent) {
+    if (!objState || objState.mode !== 'juggernaut') return;
+    objState.jugIdx = newIdx;
+    objState.armor = 2;
+    cycles.forEach((c, i) => {
+      const isJug = i === newIdx;
+      c.isJuggernaut = isJug;
+      c.jugArmor = isJug ? 2 : 0;
+      c.maxRubber = isJug ? 6.4 : 3.2;
+      c.rubber = Math.min(c.maxRubber, isJug ? 6.4 : 3.2);
+      if (c.mesh) c.mesh.scale.set(isJug ? 1.32 : 1, isJug ? 1.32 : 1, isJug ? 1.32 : 1);
+      if (isJug) attachCycleAura(c, 0xf43f5e, 2.8);
+      else if (c.mesh && c.mesh.userData.objAura) {
+        c.mesh.remove(c.mesh.userData.objAura);
+        c.mesh.userData.objAura = null;
+      }
+    });
+    const jc = cycles[newIdx];
+    if (jc && !silent) {
+      const msg = jc.id + ' IS THE JUGGERNAUT!';
+      triggerObjEventVfx(msg, 0xf43f5e, jc.x, jc.y || 0, jc.z, true);
+      if (isOnlineGame() && netRole === 'host') {
+        netBroadcast({ t: 'obj_ev', msg, col: 0xf43f5e, x: Math.round(jc.x), y: Math.round(jc.y || 0), z: Math.round(jc.z), ring: 1 });
+      }
+    }
+  }
+
+  function respawnObjectiveCycle(c, idx) {
+    const sp = getSpawnCoords(4);
+    let sx = sp[idx % sp.length][0], sz = sp[idx % sp.length][1], sdir = sp[idx % sp.length][2];
+    let sy = 0;
+    if (objState && objState.mode === 'ctf' && c.team >= 0) {
+      const b = objState.bases[c.team];
+      sx = b.x + (idx < 2 ? -10 : 10);
+      sz = b.z + (c.team === 0 ? -12 : 12);
+      sdir = c.team === 0 ? 0 : 2;
+      sy = b.y;
+    } else if (objState && objState.mode === 'tdm' && c.team >= 0) {
+      const zOff = Math.round(HALF * 0.58);
+      sx = (idx < 2 ? -16 : 16);
+      sz = c.team === 0 ? zOff : -zOff;
+      sdir = c.team === 0 ? 0 : 2;
+      sy = arenaMode === 'vault' ? (c.team === 0 ? 12.0 : 0.0) : getSurfaceInfo(sx, sz, 20).y;
+    } else {
+      sx = Math.max(-arenaHalf + 14, Math.min(arenaHalf - 14, sx));
+      sz = Math.max(-arenaHalf + 14, Math.min(arenaHalf - 14, sz));
+      sy = arenaMode === 'vault' ? 12.0 : getSurfaceInfo(sx, sz, 20).y;
+    }
+    c.x = sx; c.z = sz; c.y = sy; c.dir = sdir;
+    c.alive = true; c.respawnTimer = 0;
+    c.speed = c.baseSpeed; c.nitro = 100; c.rubber = c.maxRubber;
+    c.phaseGrace = 1.25; c.turnQueue = []; c.distSinceTurn = 10;
+    c.segments.forEach(seg => { if (seg.mesh) scene.remove(seg.mesh); });
+    c.segments = [];
+    c.mesh.visible = true;
+    c.mesh.position.set(c.x, c.y || 0, c.z);
+    c.mesh.rotation.y = c.dir === 0 ? 0 : c.dir === 1 ? -Math.PI / 2 : c.dir === 2 ? Math.PI : Math.PI / 2;
+    startSegment(c);
+    spawnCelebrationRing(c.x, c.z, c.color, c.y || 0);
+    for (let k = 0; k < 8; k++) spawnSpark(c.x, c.z, c.color);
+    if (isOnlineGame() && netRole === 'host') {
+      netBroadcast({ t: 'respawn', idx, x: Math.round(c.x * 10) / 10, z: Math.round(c.z * 10) / 10, y: Math.round((c.y || 0) * 10) / 10, dir: c.dir });
+    }
+  }
+
+  function handleObjectiveShatter(victim, killer) {
+    if (!objState || attractMode) return;
+    const vIdx = cycles.indexOf(victim);
+    const kIdx = killer && killer !== victim ? cycles.indexOf(killer) : -1;
+    victim.respawnTimer = 2.8;
+
+    if (objState.mode === 'tdm') {
+      const scoreTeam = (killer && killer !== victim && killer.team >= 0) ? killer.team : (victim.team === 0 ? 1 : 0);
+      objState.scores[scoreTeam]++;
+      const msg = TEAM_NAMES[scoreTeam] + ' +1 KILL (' + objState.scores[0] + '-' + objState.scores[1] + ')';
+      triggerObjEventVfx(msg, TEAM_COLORS[scoreTeam], victim.x, victim.y || 0, victim.z, true);
+      if (isOnlineGame() && netRole === 'host') {
+        netBroadcast({ t: 'obj_ev', msg, col: TEAM_COLORS[scoreTeam], x: Math.round(victim.x), y: Math.round(victim.y || 0), z: Math.round(victim.z), ring: 1 });
+      }
+    } else if (objState.mode === 'ctf') {
+      objState.flags.forEach((fl, fi) => {
+        if (fl.carrier === vIdx) {
+          fl.carrier = -1; fl.atHome = false; fl.dropTimer = 14;
+          fl.x = victim.x; fl.y = victim.y || 0; fl.z = victim.z;
+          const msg = TEAM_NAMES[fi] + ' CORE DROPPED!';
+          triggerObjEventVfx(msg, TEAM_COLORS[fi], fl.x, fl.y, fl.z, true);
+          if (isOnlineGame() && netRole === 'host') {
+            netBroadcast({ t: 'obj_ev', msg, col: TEAM_COLORS[fi], x: Math.round(fl.x), y: Math.round(fl.y), z: Math.round(fl.z), ring: 1 });
+          }
+        }
+      });
+    } else if (objState.mode === 'overcharge') {
+      if (objState.carrier === vIdx) {
+        if (kIdx >= 0 && cycles[kIdx] && cycles[kIdx].alive) {
+          objState.carrier = kIdx;
+          const msg = cycles[kIdx].id + ' STOLE OVERCHARGE!';
+          triggerObjEventVfx(msg, 0xfacc15, cycles[kIdx].x, cycles[kIdx].y || 0, cycles[kIdx].z, true);
+          if (isOnlineGame() && netRole === 'host') {
+            netBroadcast({ t: 'obj_ev', msg, col: 0xfacc15, x: Math.round(cycles[kIdx].x), y: Math.round(cycles[kIdx].y || 0), z: Math.round(cycles[kIdx].z), ring: 1 });
+          }
+        } else {
+          objState.carrier = -1;
+          objState.cx = 0; objState.cz = 0;
+          objState.cy = arenaMode === 'vault' ? 12.0 : getSurfaceInfo(0, 0, 18).y;
+          triggerObjEventVfx('OVERCHARGE RESET TO CENTER!', 0xfacc15, 0, objState.cy, 0, true);
+        }
+      }
+    } else if (objState.mode === 'juggernaut') {
+      if (vIdx === objState.jugIdx) {
+        const nextJug = (kIdx >= 0 && cycles[kIdx] && cycles[kIdx].alive)
+          ? kIdx
+          : cycles.findIndex((c, i) => i !== vIdx && c.alive);
+        if (kIdx >= 0) objState.points[kIdx] = Math.min(objState.target, (objState.points[kIdx] || 0) + 5);
+        if (nextJug >= 0) applyJuggernautRole(nextJug, false);
+      }
+    }
+  }
+
+  function updateObjectiveHud() {
+    const hudEl = document.getElementById('obj-hud');
+    if (!hudEl) return;
+    if (!objState || attractMode || !running) { hudEl.classList.remove('on'); return; }
+    hudEl.classList.add('on');
+    const tagEl = document.getElementById('obj-hud-mode');
+    const mainEl = document.getElementById('obj-hud-main');
+    const subEl = document.getElementById('obj-hud-sub');
+    if (objState.mode === 'tdm') {
+      tagEl.textContent = 'TDM 2v2';
+      mainEl.textContent = 'CYAN ' + objState.scores[0] + ' — ' + objState.scores[1] + ' AMBER';
+      subEl.textContent = 'FIRST TO ' + objState.target + ' · ' + Math.ceil(Math.max(0, objState.timeLeft)) + 's';
+    } else if (objState.mode === 'ctf') {
+      tagEl.textContent = 'CTF';
+      const f0 = objState.flags[0].carrier >= 0 ? 'TAKEN' : (objState.flags[0].atHome ? 'HOME' : 'DROP');
+      const f1 = objState.flags[1].carrier >= 0 ? 'TAKEN' : (objState.flags[1].atHome ? 'HOME' : 'DROP');
+      mainEl.textContent = 'CYAN ' + objState.scores[0] + ' — ' + objState.scores[1] + ' AMBER';
+      subEl.textContent = 'CYA:' + f0 + ' · AMB:' + f1 + ' · ' + Math.ceil(Math.max(0, objState.timeLeft)) + 's';
+    } else if (objState.mode === 'koth') {
+      tagEl.textContent = 'KING OF GRID';
+      let bestI = 0;
+      objState.points.forEach((pt, i) => { if (pt > objState.points[bestI]) bestI = i; });
+      const leader = cycles[bestI] ? cycles[bestI].id : 'LEAD';
+      mainEl.textContent = leader + ' ' + Math.round(objState.points[bestI] || 0) + '%';
+      subEl.textContent = (objState.contested ? 'CONTESTED · ' : '') + 'SHIFT ' + Math.ceil(Math.max(0, objState.shiftTimer)) + 's';
+    } else if (objState.mode === 'overcharge') {
+      tagEl.textContent = 'OVERCHARGE';
+      let bestI = 0;
+      objState.points.forEach((pt, i) => { if (pt > objState.points[bestI]) bestI = i; });
+      const carName = objState.carrier >= 0 && cycles[objState.carrier] ? cycles[objState.carrier].id : 'FREE AT CENTER';
+      mainEl.textContent = 'CORE: ' + carName;
+      subEl.textContent = 'LEAD ' + Math.floor(objState.points[bestI] || 0) + '/' + objState.target;
+    } else if (objState.mode === 'juggernaut') {
+      tagEl.textContent = 'JUGGERNAUT';
+      const jName = cycles[objState.jugIdx] ? cycles[objState.jugIdx].id : 'BOSS';
+      let bestI = 0;
+      objState.points.forEach((pt, i) => { if (pt > objState.points[bestI]) bestI = i; });
+      mainEl.textContent = 'BOSS: ' + jName + ' (⛨' + objState.armor + ')';
+      subEl.textContent = 'LEAD ' + Math.floor(objState.points[bestI] || 0) + '/' + objState.target;
+    }
+  }
+
+  function updateObjectiveMode(dt, isGuest) {
+    if (!objState || attractMode) return null;
+    const nowT = performance.now() * 0.003;
+
+    if (objState.mode === 'ctf') {
+      objState.baseMeshes.forEach((bm, i) => {
+        if (bm.userData.outerRing) bm.userData.outerRing.rotation.z = nowT * (i === 0 ? 1 : -1);
+        if (bm.userData.innerRing) bm.userData.innerRing.rotation.z = -nowT * 1.6;
+      });
+      objState.flags.forEach((fl, fi) => {
+        if (fl.carrier >= 0 && cycles[fl.carrier] && cycles[fl.carrier].alive) {
+          const car = cycles[fl.carrier];
+          fl.x = car.x; fl.y = (car.y || 0) + 1.8; fl.z = car.z;
+          if (Math.random() < 0.65) spawnSpark(car.x, car.z, TEAM_COLORS[fi]);
+        }
+        if (fl.mesh) {
+          fl.mesh.position.set(fl.x, fl.y + Math.sin(nowT * 2 + fi) * 0.35, fl.z);
+          if (fl.mesh.userData.core) fl.mesh.userData.core.rotation.y = nowT * 1.4;
+          if (fl.mesh.userData.halo) fl.mesh.userData.halo.rotation.x = nowT * 1.8;
+          if (fl.mesh.userData.beam) fl.mesh.userData.beam.visible = fl.carrier < 0;
+        }
+      });
+    } else if (objState.mode === 'koth' && objState.zoneMesh) {
+      objState.zoneMesh.position.set(objState.zx, objState.zy, objState.zz);
+      if (objState.zoneMesh.userData.outerRing) objState.zoneMesh.userData.outerRing.rotation.z = nowT;
+      if (objState.zoneMesh.userData.innerRing) objState.zoneMesh.userData.innerRing.rotation.z = -nowT * 1.7;
+      const zCol = objState.contested ? 0xfacc15 : (objState.owner >= 0 && cycles[objState.owner] ? cycles[objState.owner].color : 0xa855f7);
+      if (objState.zoneMesh.userData.outerRing) objState.zoneMesh.userData.outerRing.material.color.setHex(zCol);
+      if (objState.zoneMesh.userData.pillar) objState.zoneMesh.userData.pillar.material.color.setHex(zCol);
+    } else if (objState.mode === 'overcharge' && objState.coreMesh) {
+      if (objState.carrier >= 0 && cycles[objState.carrier] && cycles[objState.carrier].alive) {
+        const car = cycles[objState.carrier];
+        objState.cx = car.x; objState.cy = (car.y || 0) + 2.0; objState.cz = car.z;
+        if (Math.random() < 0.72) spawnSpark(car.x, car.z, 0xfacc15);
+      }
+      objState.coreMesh.position.set(objState.cx, objState.cy + Math.sin(nowT * 2.2) * 0.35, objState.cz);
+      if (objState.coreMesh.userData.core) objState.coreMesh.userData.core.rotation.y = nowT * 2.0;
+      if (objState.coreMesh.userData.halo) objState.coreMesh.userData.halo.rotation.z = nowT * 2.4;
+      if (objState.coreMesh.userData.beam) objState.coreMesh.userData.beam.visible = objState.carrier < 0;
+    } else if (objState.mode === 'juggernaut' && objState.jugRing) {
+      const jc = cycles[objState.jugIdx];
+      objState.jugRing.visible = !!(jc && jc.alive);
+      if (jc && jc.alive) {
+        objState.jugRing.position.set(jc.x, jc.y || 0, jc.z);
+        if (objState.jugRing.userData.outerRing) objState.jugRing.userData.outerRing.rotation.z = nowT * 1.5;
+        if (Math.random() < 0.5) spawnSpark(jc.x, jc.z, 0xf43f5e);
+      }
+    }
+
+    if (isGuest) {
+      updateObjectiveHud();
+      return null;
+    }
+
+    cycles.forEach((c, idx) => {
+      if (!c.alive) {
+        c.respawnTimer = (c.respawnTimer || 2.8) - dt;
+        if (c.respawnTimer <= 0) respawnObjectiveCycle(c, idx);
+      }
+    });
+
+    if (objState.mode === 'tdm') {
+      objState.timeLeft = Math.max(0, objState.timeLeft - dt);
+      if (objState.scores[0] >= objState.target) return { winnerTeam: 0, winnerIdx: 0, winnerText: 'CYAN TEAM VICTORY!' };
+      if (objState.scores[1] >= objState.target) return { winnerTeam: 1, winnerIdx: 1, winnerText: 'AMBER TEAM VICTORY!' };
+      if (objState.timeLeft <= 0) {
+        if (objState.scores[0] > objState.scores[1]) return { winnerTeam: 0, winnerIdx: 0, winnerText: 'CYAN TEAM WINS ON TIME!' };
+        if (objState.scores[1] > objState.scores[0]) return { winnerTeam: 1, winnerIdx: 1, winnerText: 'AMBER TEAM WINS ON TIME!' };
+        return { winnerTeam: -1, winnerIdx: -1, winnerText: 'TDM GRID DRAW' };
+      }
+    } else if (objState.mode === 'ctf') {
+      objState.timeLeft = Math.max(0, objState.timeLeft - dt);
+      objState.flags.forEach((fl, fi) => {
+        if (fl.carrier < 0 && !fl.atHome) {
+          fl.dropTimer -= dt;
+          if (fl.dropTimer <= 0) {
+            const b = objState.bases[fi];
+            fl.x = b.x; fl.y = b.y; fl.z = b.z; fl.atHome = true;
+            triggerObjEventVfx(TEAM_NAMES[fi] + ' CORE AUTO-RETURNED', TEAM_COLORS[fi], b.x, b.y, b.z, true);
+          }
+        }
+      });
+      cycles.forEach((c, ci) => {
+        if (!c.alive || c.team < 0) return;
+        const myTeam = c.team, enemyTeam = myTeam === 0 ? 1 : 0;
+        const eFlag = objState.flags[enemyTeam];
+        const mFlag = objState.flags[myTeam];
+        if (eFlag.carrier < 0 && Math.abs((c.y || 0) - eFlag.y) < 3.5 && Math.hypot(c.x - eFlag.x, c.z - eFlag.z) < 6.0) {
+          eFlag.carrier = ci; eFlag.atHome = false;
+          const msg = c.id + ' STOLE ' + TEAM_NAMES[enemyTeam] + ' CORE!';
+          triggerObjEventVfx(msg, TEAM_COLORS[enemyTeam], c.x, c.y || 0, c.z, true);
+          if (isOnlineGame() && netRole === 'host') {
+            netBroadcast({ t: 'obj_ev', msg, col: TEAM_COLORS[enemyTeam], x: Math.round(c.x), y: Math.round(c.y || 0), z: Math.round(c.z), ring: 1 });
+          }
+        }
+        if (mFlag.carrier < 0 && !mFlag.atHome && Math.abs((c.y || 0) - mFlag.y) < 3.5 && Math.hypot(c.x - mFlag.x, c.z - mFlag.z) < 6.0) {
+          const b = objState.bases[myTeam];
+          mFlag.x = b.x; mFlag.y = b.y; mFlag.z = b.z; mFlag.atHome = true;
+          const msg = c.id + ' RETURNED ' + TEAM_NAMES[myTeam] + ' CORE!';
+          triggerObjEventVfx(msg, TEAM_COLORS[myTeam], b.x, b.y, b.z, true);
+          if (isOnlineGame() && netRole === 'host') {
+            netBroadcast({ t: 'obj_ev', msg, col: TEAM_COLORS[myTeam], x: Math.round(b.x), y: Math.round(b.y), z: Math.round(b.z), ring: 1 });
+          }
+        }
+        if (eFlag.carrier === ci && mFlag.atHome) {
+          const b = objState.bases[myTeam];
+          if (Math.abs((c.y || 0) - b.y) < 3.5 && Math.hypot(c.x - b.x, c.z - b.z) < 7.5) {
+            objState.scores[myTeam]++;
+            const eb = objState.bases[enemyTeam];
+            eFlag.carrier = -1; eFlag.atHome = true; eFlag.x = eb.x; eFlag.y = eb.y; eFlag.z = eb.z;
+            if (c.playerNum === 1) score += 1000;
+            const msg = TEAM_NAMES[myTeam] + ' CAPTURED CORE! (' + objState.scores[0] + '-' + objState.scores[1] + ')';
+            triggerObjEventVfx(msg, TEAM_COLORS[myTeam], b.x, b.y, b.z, true);
+            if (isOnlineGame() && netRole === 'host') {
+              netBroadcast({ t: 'obj_ev', msg, col: TEAM_COLORS[myTeam], x: Math.round(b.x), y: Math.round(b.y), z: Math.round(b.z), ring: 1 });
+            }
+          }
+        }
+      });
+      if (objState.scores[0] >= objState.target) return { winnerTeam: 0, winnerIdx: 0, winnerText: 'CYAN TEAM CAPTURE VICTORY!' };
+      if (objState.scores[1] >= objState.target) return { winnerTeam: 1, winnerIdx: 1, winnerText: 'AMBER TEAM CAPTURE VICTORY!' };
+      if (objState.timeLeft <= 0) {
+        if (objState.scores[0] > objState.scores[1]) return { winnerTeam: 0, winnerIdx: 0, winnerText: 'CYAN TEAM WINS CTF!' };
+        if (objState.scores[1] > objState.scores[0]) return { winnerTeam: 1, winnerIdx: 1, winnerText: 'AMBER TEAM WINS CTF!' };
+        return { winnerTeam: -1, winnerIdx: -1, winnerText: 'CTF GRID DRAW' };
+      }
+    } else if (objState.mode === 'koth') {
+      objState.shiftTimer -= dt;
+      if (objState.shiftTimer <= 0) {
+        objState.shiftTimer = 25;
+        objState.zoneIdx = (objState.zoneIdx + 1) % 5;
+        const zp = getObjectiveZonePos(objState.zoneIdx);
+        objState.zx = zp[0]; objState.zy = zp[1]; objState.zz = zp[2];
+        const flLbl = arenaMode === 'vault' ? (zp[1] > 6 ? ' (UPPER DECK)' : ' (BASEMENT)') : '';
+        const msg = 'CONTROL ZONE SHIFTED' + flLbl + '!';
+        triggerObjEventVfx(msg, 0xa855f7, zp[0], zp[1], zp[2], true);
+        if (isOnlineGame() && netRole === 'host') {
+          netBroadcast({ t: 'obj_ev', msg, col: 0xa855f7, x: Math.round(zp[0]), y: Math.round(zp[1]), z: Math.round(zp[2]), ring: 1 });
+        }
+      }
+      const inside = [];
+      cycles.forEach((c, ci) => {
+        if (c.alive && Math.abs((c.y || 0) - objState.zy) < 3.5 && Math.hypot(c.x - objState.zx, c.z - objState.zz) <= objState.radius) {
+          inside.push(ci);
+        }
+      });
+      objState.contested = inside.length > 1;
+      objState.owner = inside.length === 1 ? inside[0] : -1;
+      if (inside.length === 1) {
+        const ci = inside[0];
+        objState.points[ci] = Math.min(objState.target, (objState.points[ci] || 0) + dt * 10);
+        if (cycles[ci] && cycles[ci].playerNum === 1) score += Math.round(dt * 40);
+        if (objState.points[ci] >= objState.target) {
+          return { winnerTeam: -1, winnerIdx: ci, winnerText: cycles[ci].id + ' — KING OF THE GRID!' };
+        }
+      }
+    } else if (objState.mode === 'overcharge') {
+      if (objState.carrier < 0) {
+        for (let ci = 0; ci < cycles.length; ci++) {
+          const c = cycles[ci];
+          if (c.alive && Math.abs((c.y || 0) - objState.cy) < 3.5 && Math.hypot(c.x - objState.cx, c.z - objState.cz) < 6.0) {
+            objState.carrier = ci;
+            const msg = c.id + ' GRABBED OVERCHARGE!';
+            triggerObjEventVfx(msg, 0xfacc15, c.x, c.y || 0, c.z, true);
+            if (isOnlineGame() && netRole === 'host') {
+              netBroadcast({ t: 'obj_ev', msg, col: 0xfacc15, x: Math.round(c.x), y: Math.round(c.y || 0), z: Math.round(c.z), ring: 1 });
+            }
+            break;
+          }
+        }
+      } else {
+        const ci = objState.carrier;
+        if (cycles[ci] && cycles[ci].alive) {
+          objState.points[ci] = Math.min(objState.target, (objState.points[ci] || 0) + dt);
+          if (cycles[ci].playerNum === 1) score += Math.round(dt * 35);
+          if (objState.points[ci] >= objState.target) {
+            return { winnerTeam: -1, winnerIdx: ci, winnerText: cycles[ci].id + ' — OVERCHARGE CHAMPION!' };
+          }
+        }
+      }
+    } else if (objState.mode === 'juggernaut') {
+      const ji = objState.jugIdx;
+      if (cycles[ji] && cycles[ji].alive) {
+        objState.points[ji] = Math.min(objState.target, (objState.points[ji] || 0) + dt * 1.5);
+        if (cycles[ji].playerNum === 1) score += Math.round(dt * 45);
+      }
+      for (let ci = 0; ci < cycles.length; ci++) {
+        if ((objState.points[ci] || 0) >= objState.target) {
+          return { winnerTeam: -1, winnerIdx: ci, winnerText: cycles[ci].id + ' — JUGGERNAUT CHAMPION!' };
+        }
+      }
+    }
+
+    updateObjectiveHud();
+    return null;
+  }
+
+  function serializeObjectiveState() {
+    if (!objState) return undefined;
+    if (objState.mode === 'tdm') {
+      return { m: 'tdm', sc: objState.scores, t: Math.round(objState.timeLeft) };
+    }
+    if (objState.mode === 'ctf') {
+      return {
+        m: 'ctf', sc: objState.scores, t: Math.round(objState.timeLeft),
+        f: objState.flags.map(fl => [Math.round(fl.x * 10) / 10, Math.round(fl.y * 10) / 10, Math.round(fl.z * 10) / 10, fl.carrier, fl.atHome ? 1 : 0])
+      };
+    }
+    if (objState.mode === 'koth') {
+      return {
+        m: 'koth', z: [Math.round(objState.zx), Math.round(objState.zy), Math.round(objState.zz), objState.contested ? 1 : 0, objState.owner],
+        p: objState.points.map(v => Math.round(v)), sh: Math.round(objState.shiftTimer)
+      };
+    }
+    if (objState.mode === 'overcharge') {
+      return {
+        m: 'overcharge', car: objState.carrier,
+        cx: Math.round(objState.cx * 10) / 10, cy: Math.round(objState.cy * 10) / 10, cz: Math.round(objState.cz * 10) / 10,
+        p: objState.points.map(v => Math.round(v * 10) / 10)
+      };
+    }
+    if (objState.mode === 'juggernaut') {
+      return {
+        m: 'juggernaut', jug: objState.jugIdx, arm: objState.armor,
+        p: objState.points.map(v => Math.round(v * 10) / 10)
+      };
+    }
+    return undefined;
+  }
+
+  function applyGuestObjectiveState(o) {
+    if (!o || typeof o !== 'object' || !objState || o.m !== objState.mode) return;
+    if (o.m === 'tdm') {
+      if (Array.isArray(o.sc) && o.sc.length === 2) objState.scores = [o.sc[0] | 0, o.sc[1] | 0];
+      if (typeof o.t === 'number') objState.timeLeft = o.t;
+    } else if (o.m === 'ctf') {
+      if (Array.isArray(o.sc) && o.sc.length === 2) objState.scores = [o.sc[0] | 0, o.sc[1] | 0];
+      if (typeof o.t === 'number') objState.timeLeft = o.t;
+      if (Array.isArray(o.f) && o.f.length === 2) {
+        o.f.forEach((arr, i) => {
+          if (Array.isArray(arr) && arr.length >= 5 && objState.flags[i]) {
+            objState.flags[i].x = arr[0]; objState.flags[i].y = arr[1]; objState.flags[i].z = arr[2];
+            objState.flags[i].carrier = arr[3]; objState.flags[i].atHome = !!arr[4];
+          }
+        });
+      }
+    } else if (o.m === 'koth') {
+      if (Array.isArray(o.z) && o.z.length >= 5) {
+        objState.zx = o.z[0]; objState.zy = o.z[1]; objState.zz = o.z[2];
+        objState.contested = !!o.z[3]; objState.owner = o.z[4];
+      }
+      if (Array.isArray(o.p)) objState.points = o.p.slice(0, 4);
+      if (typeof o.sh === 'number') objState.shiftTimer = o.sh;
+    } else if (o.m === 'overcharge') {
+      if (Number.isInteger(o.car)) objState.carrier = o.car;
+      if (typeof o.cx === 'number') objState.cx = o.cx;
+      if (typeof o.cy === 'number') objState.cy = o.cy;
+      if (typeof o.cz === 'number') objState.cz = o.cz;
+      if (Array.isArray(o.p)) objState.points = o.p.slice(0, 4);
+    } else if (o.m === 'juggernaut') {
+      if (Number.isInteger(o.jug) && o.jug !== objState.jugIdx) applyJuggernautRole(o.jug, true);
+      if (typeof o.arm === 'number') objState.armor = o.arm;
+      if (Array.isArray(o.p)) objState.points = o.p.slice(0, 4);
+    }
+    updateObjectiveHud();
+  }
+
   function clearArena() {
+    clearObjectiveVisuals();
     wallMeshes.forEach(m => scene.remove(m)); wallMeshes = [];
     dissolvingWalls.forEach(d => scene.remove(d.mesh)); dissolvingWalls = [];
     shards.forEach(s => scene.remove(s.mesh)); shards = [];
@@ -4593,7 +5407,7 @@
     netBroadcast({
       t: 'roster', slots: summary, maxS: maxOnlineSlots(), aiFill: fillEmptyWithAI,
       cfg: {
-        arena: arenaMode, rules: combatRules, spawn: spawnPattern, theme: arenaTheme,
+        obj: objectiveMode, arena: arenaMode, rules: combatRules, spawn: spawnPattern, theme: arenaTheme,
         speed: speedMult, trail: trailMode, ai: aiDiff, series: seriesTarget
       }
     });
@@ -4959,6 +5773,10 @@
         const validTrails = ['forever', 'long', 'short'];
         const validAi = ['rookie', 'veteran', 'apex'];
         const prevArena = arenaMode;
+        if (VALID_OBJ_MODES.includes(msg.cfg.obj)) {
+          objectiveMode = msg.cfg.obj;
+          const el = document.getElementById('objective-select'); if (el) el.value = objectiveMode;
+        }
         if (validArenas.includes(msg.cfg.arena)) {
           arenaMode = msg.cfg.arena;
           const el = document.getElementById('arena-select'); if (el) el.value = arenaMode;
@@ -5016,6 +5834,7 @@
       gameMode = validModes.includes(msg.mode) ? msg.mode : 'online_4p';
       arenaMode = validArenas.includes(msg.arena) ? msg.arena : 'open';
       trailMode = validTrails.includes(msg.trail) ? msg.trail : 'forever';
+      objectiveMode = VALID_OBJ_MODES.includes(msg.obj) ? msg.obj : 'survival';
       combatRules = validRules.includes(msg.rules) ? msg.rules : 'classic';
       if (validSpawns.includes(msg.spawn)) spawnPattern = msg.spawn;
       if (validThemes.includes(msg.theme)) applyArenaTheme(msg.theme);
@@ -5046,6 +5865,7 @@
         return c;
       });
       cycles.forEach(c => startSegment(c));
+      initObjectiveMode(true, msg.teams);
       applyGfxMode();
       const me = cycles.find(c => c.slotIdx === mySlot) || cycles[0];
       const d = DIRS[me.dir];
@@ -5122,6 +5942,25 @@
       } else {
         showCallout(hasKiller ? `${killerId} SHATTERED ${c.id}!` : `${c.id} SHATTERED!`, false);
       }
+    } else if (msg.t === 'respawn' && Number.isInteger(msg.idx) && cycles[msg.idx]) {
+      const c = cycles[msg.idx];
+      const rx = (typeof msg.x === 'number' && Number.isFinite(msg.x)) ? Math.max(-HALF, Math.min(HALF, msg.x)) : 0;
+      const rz = (typeof msg.z === 'number' && Number.isFinite(msg.z)) ? Math.max(-HALF, Math.min(HALF, msg.z)) : 0;
+      const ry = (typeof msg.y === 'number' && Number.isFinite(msg.y)) ? Math.max(0, Math.min(24, msg.y)) : 0;
+      const rd = (Number.isInteger(msg.dir) && msg.dir >= 0 && msg.dir <= 3) ? msg.dir : 0;
+      c.x = rx; c.z = rz; c.y = ry; c.dir = rd;
+      c.alive = true; c.mesh.visible = true;
+      c.segments.forEach(seg => { if (seg.mesh) scene.remove(seg.mesh); });
+      c.segments = [];
+      c.mesh.position.set(rx, ry, rz);
+      c.mesh.rotation.y = rd === 0 ? 0 : rd === 1 ? -Math.PI / 2 : rd === 2 ? Math.PI : Math.PI / 2;
+      startSegment(c);
+      spawnCelebrationRing(rx, rz, c.color, ry);
+      for (let k = 0; k < 8; k++) spawnSpark(rx, rz, c.color);
+    } else if (msg.t === 'obj_ev') {
+      const cleanMsg = String(msg.msg || '').replace(/[<>]/g, '').slice(0, 80);
+      const col = sanitizeColor(msg.col, 0x38bdf8);
+      triggerObjEventVfx(cleanMsg, col, Number(msg.x) || 0, Number(msg.y) || 0, Number(msg.z) || 0, !!msg.ring);
     } else if (msg.t === 'go') {
       countdown = 0;
       document.getElementById('banner').classList.remove('show');
@@ -5213,6 +6052,7 @@
           if (!c.alive) c.mesh.visible = false;
         });
       }
+      if (msg.o) applyGuestObjectiveState(msg.o);
     } else if (msg.t === 'celebrate') {
       if (typeof msg.sc === 'number' && Number.isFinite(msg.sc)) score = Math.max(0, Math.round(msg.sc));
       guestReady = false;
@@ -5221,7 +6061,9 @@
       const me = cycles.find(c => c.slotIdx === mySlot);
       const winIdx = (typeof msg.winnerIdx === 'number' && cycles[msg.winnerIdx]) ? msg.winnerIdx : -1;
       const cleanWinText = String(msg.winnerText || 'ARENA CHAMPION').replace(/[<>]/g, '').slice(0, 80);
-      const guestWon = !!(me && me.alive);
+      const guestWon = (typeof msg.winnerTeam === 'number' && msg.winnerTeam >= 0 && me)
+        ? (me.team === msg.winnerTeam)
+        : (winIdx >= 0 && me && cycles[winIdx] === me) || !!(me && me.alive && objectiveMode === 'survival');
       if (guestWon) {
         wins++;
         const wEl = document.getElementById('wins'); if (wEl) wEl.textContent = wins;
@@ -5283,7 +6125,7 @@
           tag.style.left = sx.toFixed(0) + 'px';
           tag.style.top = sy.toFixed(0) + 'px';
           tag.style.color = hex;
-          tag.textContent = c.id;
+          tag.textContent = (c.team >= 0 ? '[' + (c.team === 0 ? 'CYA' : 'AMB') + '] ' : '') + c.id;
           frag.appendChild(tag);
         }
       });
@@ -5357,6 +6199,7 @@
       ];
     }
     cycles.forEach(c => startSegment(c));
+    initObjectiveMode(false, null);
     applyGfxMode();
     document.getElementById('hud').classList.toggle('split-active', split);
     document.getElementById('split-divider').classList.toggle('on', split);
@@ -5384,8 +6227,9 @@
     document.getElementById('overlay').classList.add('hidden');
     if (isOnlineGame() && netRole === 'host') {
       netBroadcast({
-        t: 'start', mode: gameMode, arena: arenaMode, trail: trailMode, speed: speedMult, series: seriesTarget,
+        t: 'start', mode: gameMode, obj: objectiveMode, arena: arenaMode, trail: trailMode, speed: speedMult, series: seriesTarget,
         rules: combatRules, theme: arenaTheme, spawn: spawnPattern,
+        teams: cycles.map(c => c.team >= 0 ? c.team : -1),
         colors: cycles.map(c => c.color), ids: cycles.map(c => c.id),
         slots: cycles.map(c => c.slotIdx),
         spawns: cycles.map(c => [c.x, c.z, c.dir])
@@ -5554,9 +6398,27 @@
       return;
     }
 
-    const target = activeDisc && Math.hypot(activeDisc.x - c.x, activeDisc.z - c.z) < 42
-      ? activeDisc
-      : (cycles[0] && cycles[0].alive ? cycles[0] : null);
+    let target = null;
+    if (objState && !attractMode) {
+      const ci = cycles.indexOf(c);
+      if (objState.mode === 'ctf' && c.team >= 0) {
+        const eFlag = objState.flags[c.team === 0 ? 1 : 0];
+        target = (eFlag.carrier === ci) ? objState.bases[c.team] : eFlag;
+      } else if (objState.mode === 'koth') {
+        target = { x: objState.zx, z: objState.zz };
+      } else if (objState.mode === 'overcharge') {
+        target = (objState.carrier === ci) ? null : { x: objState.cx, z: objState.cz };
+      } else if (objState.mode === 'juggernaut') {
+        target = (ci === objState.jugIdx) ? null : (cycles[objState.jugIdx] && cycles[objState.jugIdx].alive ? cycles[objState.jugIdx] : null);
+      } else if (objState.mode === 'tdm' && c.team >= 0) {
+        target = cycles.find(o => o.alive && o.team !== c.team) || null;
+      }
+    }
+    if (!target) {
+      target = activeDisc && Math.hypot(activeDisc.x - c.x, activeDisc.z - c.z) < 42
+        ? activeDisc
+        : (cycles[0] && cycles[0].alive && cycles[0] !== c ? cycles[0] : null);
+    }
 
     if (c.aiCooldown <= 0 && target && (aiDiff !== 'rookie' || attractMode)) {
       const lead = (!activeDisc && target.dir !== undefined) ? (aiDiff === 'apex' ? 20 : 11) : 0;
@@ -5995,6 +6857,7 @@
       if (c.overdriveTimer > 0) targetSpeed = Math.max(targetSpeed, 64) * 1.15;
       if (c.padBoostTimer > 0) targetSpeed = Math.max(targetSpeed, 68) + 8;
       if (nearWall) targetSpeed += 14;
+      if (objState && objState.mode === 'overcharge' && objState.carrier === cycles.indexOf(c)) targetSpeed *= 1.12;
       if (c.empTimer > 0) targetSpeed *= 0.60;
       targetSpeed *= speedMult;
       c.speed += (targetSpeed - c.speed) * Math.min(1, dt * 11);
@@ -6133,6 +6996,7 @@
       if (!hit) {
         for (let i = 0; i < cycles.length; i++) {
           const o = cycles[i];
+          if (objState && (objState.mode === 'tdm' || objState.mode === 'ctf') && o !== c && c.team >= 0 && o.team === c.team) continue;
           for (let j = 0; j < o.segments.length; j++) {
             if (o === c && j >= o.segments.length - 2) continue;
             const s = o.segments[j];
@@ -6159,6 +7023,17 @@
           c.burningRubber = true;
           c.rubber = Math.max(0, c.rubber - dt * 5.2);
           spawnSpark(c.x, c.z, 0xf43f5e);
+          return;
+        } else if (objState && objState.mode === 'juggernaut' && c.isJuggernaut && objState.armor > 0) {
+          objState.armor--;
+          c.jugArmor = objState.armor;
+          c.phaseGrace = 0.85;
+          c.rubber = c.maxRubber * 0.7;
+          const msg = 'JUGGERNAUT ARMOR CRACKED! (' + objState.armor + ' LEFT)';
+          triggerObjEventVfx(msg, 0xfacc15, c.x, c.y || 0, c.z, true);
+          if (isOnlineGame() && netRole === 'host') {
+            netBroadcast({ t: 'obj_ev', msg, col: 0xfacc15, x: Math.round(c.x), y: Math.round(c.y || 0), z: Math.round(c.z), ring: 1 });
+          }
           return;
         } else {
           c.alive = false; c.mesh.visible = false;
@@ -6188,6 +7063,7 @@
               haptic([40, 30, 60]); showElimBanner(killerId ? `${killerId} SHATTERED YOU` : 'YOU SHATTERED', true, 1.8);
             }
           }
+          handleObjectiveShatter(c, hitOwner);
           return;
         }
       } else {
@@ -6533,6 +7409,8 @@
 
     renderSpeedLines(p.speed);
 
+    const objWin = updateObjectiveMode(dt, isGuest);
+
     if (isOnlineGame() && netRole === 'host') {
       netTickAcc += rawDt;
       if (netTickAcc >= 0.066) {
@@ -6543,6 +7421,7 @@
           pu: activePowerUp ? [Math.round(activePowerUp.x * 10) / 10, Math.round(activePowerUp.z * 10) / 10, activePowerUp.kind] : null,
           ah: stormModeEnabled() ? (Math.round(arenaHalf * 10) / 10) : HALF,
           bp: boostPads.length ? boostPads.map(b => Math.round(b.cooldown * 10) / 10) : undefined,
+          o: serializeObjectiveState(),
           c: cycles.map(c => [Math.round(c.x * 10) / 10, Math.round(c.z * 10) / 10, c.dir, Math.round(c.speed * 10) / 10, Math.round(c.nitro), Math.round(c.rubber * 10) / 10, c.alive ? 1 : 0, c.grinding ? 1 : 0, c.burningRubber ? 1 : 0, Math.round((c.y || 0) * 10) / 10])
         });
       }
@@ -6550,8 +7429,32 @@
 
     const isMultiHuman = isSplitScreen() || isOnlineGame();
     const anyHumanAlive = cycles.some(c => c.isPlayer && c.alive);
-    const splitEnd = isGuest ? false : (aliveList.length <= 1);
+    const splitEnd = isGuest ? false : (objState ? !!objWin : (aliveList.length <= 1));
     if (splitEnd && slowMo <= 0.05) {
+      if (objState && objWin) {
+        running = false; postMatchLockout = 0.8;
+        const winIdx = (typeof objWin.winnerIdx === 'number' && cycles[objWin.winnerIdx]) ? objWin.winnerIdx : -1;
+        const localWon = (objWin.winnerTeam >= 0 && myCyc) ? (myCyc.team === objWin.winnerTeam) : (winIdx >= 0 && cycles[winIdx] === myCyc);
+        splitWinnerText = objWin.winnerText || 'MATCH COMPLETE';
+        if (isOnlineGame() && netRole === 'host') {
+          netBroadcast({ t: 'celebrate', winnerIdx: winIdx, winnerTeam: objWin.winnerTeam, winnerText: splitWinnerText, sc: score, kills: takedowns });
+          for (let i = 1; i < 4; i++) {
+            if (lobbySlots[i].type === 'guest') lobbySlots[i].ready = false;
+          }
+          renderLobbyRoster();
+          broadcastRoster();
+        }
+        if (localWon) wins++;
+        try {
+          localStorage.setItem('gc_obsidian_best', String(bestScore));
+          localStorage.setItem('gc_obsidian_wins', String(wins));
+        } catch (e) {}
+        recordMatchCareer(localWon, takedowns, peakKmh);
+        document.getElementById('wins').textContent = wins;
+        startWinnerCelebration(winIdx, splitWinnerText, localWon);
+        drawRadar();
+        return;
+      }
       running = false; postMatchLockout = 0.8;
       if (isMultiHuman) {
         const winCyc = aliveList.length === 1 ? aliveList[0] : null;
@@ -6666,6 +7569,33 @@
     if (activePowerUp && POWERUP_META[activePowerUp.kind]) {
       ctx.fillStyle = POWERUP_META[activePowerUp.kind].hex;
       ctx.beginPath(); ctx.arc((activePowerUp.x + HALF) * scale, (activePowerUp.z + HALF) * scale, 3.8, 0, Math.PI * 2); ctx.fill();
+    }
+    if (objState) {
+      if (objState.mode === 'ctf') {
+        objState.bases.forEach((b, i) => {
+          ctx.strokeStyle = i === 0 ? '#38bdf8' : '#f97316';
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect((b.x + HALF) * scale - 4, (b.z + HALF) * scale - 4, 8, 8);
+        });
+        objState.flags.forEach((fl, i) => {
+          ctx.fillStyle = i === 0 ? '#38bdf8' : '#f97316';
+          ctx.beginPath(); ctx.arc((fl.x + HALF) * scale, (fl.z + HALF) * scale, 3.6, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (objState.mode === 'koth') {
+        ctx.strokeStyle = objState.contested ? '#facc15' : '#a855f7';
+        ctx.fillStyle = objState.contested ? 'rgba(250,204,21,0.22)' : 'rgba(168,85,247,0.22)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc((objState.zx + HALF) * scale, (objState.zz + HALF) * scale, objState.radius * scale, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      } else if (objState.mode === 'overcharge') {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc((objState.cx + HALF) * scale, (objState.cz + HALF) * scale, 4.2, 0, Math.PI * 2); ctx.fill();
+      } else if (objState.mode === 'juggernaut' && cycles[objState.jugIdx] && cycles[objState.jugIdx].alive) {
+        const jc = cycles[objState.jugIdx];
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc((jc.x + HALF) * scale, (jc.z + HALF) * scale, 5.2, 0, Math.PI * 2); ctx.stroke();
+      }
     }
     cycles.forEach(c => {
       ctx.strokeStyle = '#' + c.color.toString(16).padStart(6, '0');
@@ -6951,6 +7881,7 @@
     syncMenuSummaries = function() {
       const mMode = document.getElementById('mode-select');
       const mArena = document.getElementById('arena-select');
+      const mObj = document.getElementById('objective-select');
       const mRules = document.getElementById('rules-select');
       const mTheme = document.getElementById('theme-select');
       const mAi = document.getElementById('ai-select');
@@ -6961,6 +7892,7 @@
 
       const modeVal = mMode ? mMode.value : 'solo';
       const arenaVal = mArena ? mArena.value : 'open';
+      const objVal = mObj ? mObj.value : objectiveMode;
       const rulesVal = mRules ? mRules.value : 'classic';
       const themeVal = mTheme ? mTheme.value : 'obsidian';
       const aiVal = mAi ? mAi.value : 'veteran';
@@ -6999,14 +7931,16 @@
       if (spTitle) spTitle.textContent = isSplit ? '2P Split-Screen Match Deck' : 'Solo Match Deck';
       const spLoadout = document.getElementById('sp-loadout-text');
       if (spLoadout) {
+        const oLbl = (OBJ_MODE_LABELS[objVal] || 'Last Cycle').toUpperCase();
         const aLbl = (ARENA_LABELS[arenaVal] || 'Open Grid').toUpperCase();
-        const rLbl = ({ classic: 'CLASSIC', powerups: 'POWER-UP ORBS', storm: 'STORM', blitz: 'HYPER BLITZ' }[rulesVal] || 'CLASSIC');
+        const rLbl = ({ classic: 'CLASSIC', powerups: 'ORBS', storm: 'STORM', blitz: 'HYPER BLITZ' }[rulesVal] || 'CLASSIC');
         const spLbl = ({ offset: 'OFFSET', classic: 'CROSS', parallel: 'PARALLEL' }[spawnVal] || 'OFFSET');
-        const aiLbl = (AI_LABELS[aiVal] || 'Veteran AI').toUpperCase();
-        spLoadout.textContent = livName.toUpperCase() + ' · ' + aLbl + ' · ' + rLbl + ' · ' + spLbl + ' · ' + aiLbl;
+        spLoadout.textContent = oLbl + ' + ' + rLbl + ' · ' + aLbl + ' · ' + spLbl + ' · ' + livName.toUpperCase();
       }
 
       document.querySelectorAll('.split-pill').forEach(p => p.classList.toggle('selected', p.dataset.splitVal === modeVal));
+      document.querySelectorAll('#sp-obj-cards .obj-mode-card').forEach(c => c.classList.toggle('selected', c.dataset.obj === objVal));
+      document.querySelectorAll('#online-obj-pills .oa-pill').forEach(b => b.classList.toggle('selected', b.dataset.obj === objVal));
       document.querySelectorAll('#arena-cards .arena-card').forEach(c => c.classList.toggle('selected', c.dataset.arena === arenaVal));
       document.querySelectorAll('#online-arena-pills .oa-pill').forEach(p => p.classList.toggle('selected', p.dataset.arena === arenaVal));
       document.querySelectorAll('#rules-cards .rule-mini-card').forEach(c => c.classList.toggle('selected', c.dataset.rule === rulesVal));
@@ -7030,11 +7964,11 @@
       document.querySelectorAll('#online-fill-cards .ok-card').forEach(b => b.classList.toggle('selected', b.dataset.aiFill === (fillEmptyWithAI ? 'on' : 'off')));
       const oLoadout = document.getElementById('ok-loadout-text');
       if (oLoadout) {
+        const oLbl = (OBJ_MODE_LABELS[objVal] || 'Last Cycle').toUpperCase();
         const aLbl = (ARENA_LABELS[arenaVal] || 'Open Grid').toUpperCase();
-        const rLbl = ({ classic: 'CLASSIC', powerups: 'POWER-UP ORBS', storm: 'STORM', blitz: 'HYPER BLITZ' }[rulesVal] || 'CLASSIC');
-        const spLbl = ({ offset: 'OFFSET', classic: 'CROSS', parallel: 'PARALLEL' }[spawnVal] || 'OFFSET');
-        const rmLbl = (onlineMode === 'online_1v1' ? '1v1' : '4P') + (fillEmptyWithAI ? ' + AI FILL' : ' HUMANS');
-        oLoadout.textContent = aLbl + ' · ' + rLbl + ' · ' + spLbl + ' · ' + rmLbl;
+        const rLbl = ({ classic: 'CLASSIC', powerups: 'ORBS', storm: 'STORM', blitz: 'HYPER BLITZ' }[rulesVal] || 'CLASSIC');
+        const rmLbl = (onlineMode === 'online_1v1' ? '1v1' : '4P') + (fillEmptyWithAI ? ' + AI' : ' PVP');
+        oLoadout.textContent = oLbl + ' + ' + rLbl + ' · ' + aLbl + ' · ' + rmLbl;
       }
       const oCfg = document.getElementById('online-host-cfg');
       const oBadge = document.getElementById('online-cfg-role-badge');
@@ -7328,7 +8262,33 @@
       });
     }
 
-    // Promoted Combat Rules Cards
+    // Game Mode (Core Objective) Cards — Solo & Online (2-way synced, independent of Combat Add-On)
+    function selectObjectiveMode(val, broadcast) {
+      if (!VALID_OBJ_MODES.includes(val)) return;
+      playUiClick(760);
+      objectiveMode = val;
+      const oSel = document.getElementById('objective-select');
+      if (oSel) oSel.value = objectiveMode;
+      try { localStorage.setItem('gc_obsidian_obj_mode', objectiveMode); } catch (_) {}
+      syncMenuSummaries();
+      if (broadcast && netRole === 'host') broadcastRoster();
+    }
+    document.querySelectorAll('#sp-obj-cards .obj-mode-card').forEach(card => {
+      card.addEventListener('click', () => selectObjectiveMode(card.dataset.obj, false));
+    });
+    document.querySelectorAll('#online-obj-pills .oa-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (netRole === 'guest') return;
+        selectObjectiveMode(pill.dataset.obj, true);
+      });
+    });
+    const objSelInit = document.getElementById('objective-select');
+    if (objSelInit) {
+      objSelInit.value = objectiveMode;
+      objSelInit.addEventListener('change', e => selectObjectiveMode(e.target.value, netRole === 'host'));
+    }
+
+    // Promoted Combat Add-On Cards (Stacks on top of any Game Mode)
     document.querySelectorAll('#rules-cards .rule-mini-card').forEach(card => {
       card.addEventListener('click', () => {
         playUiClick(780);
