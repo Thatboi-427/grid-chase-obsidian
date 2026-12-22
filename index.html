@@ -499,7 +499,39 @@
     padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 800;
     background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.28); color: #cbd5e1; cursor: pointer;
   }
-  .oa-pill.selected { border-color: #facc15; color: #facc15; background: rgba(250, 204, 21, 0.16); }
+  .oa-pill { transition: transform 0.14s, border-color 0.14s, background 0.14s, color 0.14s; transform: skewX(-6deg); }
+  .oa-pill:hover { transform: skewX(-6deg) translateY(-1px); border-color: #38bdf8; color: #f8fafc; }
+  .oa-pill.selected { border-color: #facc15; color: #facc15; background: rgba(250, 204, 21, 0.18); box-shadow: 0 0 10px rgba(250, 204, 21, 0.25); }
+  .online-cfg-box {
+    background: rgba(10, 18, 36, 0.82); border: 1px solid rgba(56, 189, 248, 0.30);
+    border-radius: 10px; padding: 10px 11px; margin-bottom: 10px; text-align: left;
+  }
+  .online-cfg-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+  }
+  .online-cfg-title { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: #38bdf8; text-transform: uppercase; }
+  .online-cfg-role {
+    font-size: 9px; font-weight: 800; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 999px;
+    background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.45); color: #facc15; text-transform: uppercase;
+  }
+  .online-cfg-box.guest-locked .online-cfg-role {
+    background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc;
+  }
+  .online-cfg-box.guest-locked .online-arena-pills { pointer-events: none; opacity: 0.82; }
+  .online-cfg-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 5px 0; border-top: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .online-cfg-row:first-of-type { border-top: none; padding-top: 0; }
+  .online-cfg-row > span { font-size: 9.5px; font-weight: 800; letter-spacing: 0.09em; color: #94a3b8; text-transform: uppercase; min-width: 82px; }
+  .online-tuning-toggle {
+    width: 100%; margin-top: 6px; padding: 5px 9px; border-radius: 7px; cursor: pointer;
+    background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.22); color: #cbd5e1;
+    display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+  }
+  .online-tuning-toggle:hover { border-color: rgba(56, 189, 248, 0.5); color: #f8fafc; }
+  .online-tuning-drawer { display: none; margin-top: 6px; padding-top: 4px; border-top: 1px dashed rgba(56, 189, 248, 0.25); }
+  .online-tuning-drawer.open { display: block; }
 
   /* Persona 5 Kinetic Angled Cards, Staggered Whip-In & Interactive Rule Widgets */
   .menu-view.slide-fwd { animation: p5SlideFwd 0.24s cubic-bezier(0.22, 1.25, 0.36, 1) both; }
@@ -1176,14 +1208,85 @@
           <button type="button" class="back-btn" data-go-view="home">← Modes</button>
           <div class="step-crumb"><strong>Online PvP Room</strong></div>
         </div>
-        <div class="online-arena-row">
-          <span>Host Arena</span>
-          <div class="online-arena-pills" id="online-arena-pills">
-            <button type="button" class="oa-pill selected" data-arena="open">Open Grid</button>
-            <button type="button" class="oa-pill" data-arena="pillars">Foundry</button>
-            <button type="button" class="oa-pill" data-arena="reactor">Reactor</button>
-            <button type="button" class="oa-pill" data-arena="citadel">Citadel</button>
-            <button type="button" class="oa-pill" data-arena="vault">Vault</button>
+        <div class="online-cfg-box" id="online-host-cfg">
+          <div class="online-cfg-head">
+            <span class="online-cfg-title">Host Match Rules &amp; Starting Lanes</span>
+            <span class="online-cfg-role" id="online-cfg-role-badge">Host Controls</span>
+          </div>
+          <div class="online-cfg-row">
+            <span>Arena</span>
+            <div class="online-arena-pills" id="online-arena-pills">
+              <button type="button" class="oa-pill selected" data-arena="open">Open Grid</button>
+              <button type="button" class="oa-pill" data-arena="pillars">Foundry</button>
+              <button type="button" class="oa-pill" data-arena="reactor">Reactor</button>
+              <button type="button" class="oa-pill" data-arena="citadel">Citadel</button>
+              <button type="button" class="oa-pill" data-arena="vault">Vault</button>
+            </div>
+          </div>
+          <div class="online-cfg-row">
+            <span>Combat Mode</span>
+            <div class="online-arena-pills" id="online-rules-pills">
+              <button type="button" class="oa-pill selected" data-rule="classic">Classic</button>
+              <button type="button" class="oa-pill" data-rule="powerups">Orbs &amp; Power-Ups</button>
+              <button type="button" class="oa-pill" data-rule="storm">Storm</button>
+              <button type="button" class="oa-pill" data-rule="blitz">Hyper Blitz</button>
+            </div>
+          </div>
+          <div class="online-cfg-row">
+            <span>Start Lanes</span>
+            <div class="online-arena-pills" id="online-spawn-pills">
+              <button type="button" class="oa-pill selected" data-spawn="offset">Offset Duel</button>
+              <button type="button" class="oa-pill" data-spawn="classic">Classic Cross</button>
+              <button type="button" class="oa-pill" data-spawn="parallel">Parallel Sprint</button>
+            </div>
+          </div>
+          <button type="button" class="online-tuning-toggle" id="online-tuning-toggle" aria-expanded="false">
+            <span>More Match Tuning (Theme · Speed · Trail · AI · Format)</span>
+            <span id="online-tuning-summary" style="color:#38bdf8;">Obsidian · Normal · Forever ▾</span>
+          </button>
+          <div class="online-tuning-drawer" id="online-tuning-drawer">
+            <div class="online-cfg-row">
+              <span>Theme</span>
+              <div class="online-arena-pills" id="online-theme-pills">
+                <button type="button" class="oa-pill selected" data-theme="obsidian">Obsidian</button>
+                <button type="button" class="oa-pill" data-theme="crimson">Crimson</button>
+                <button type="button" class="oa-pill" data-theme="arctic">Arctic</button>
+                <button type="button" class="oa-pill" data-theme="synthwave">Synthwave</button>
+              </div>
+            </div>
+            <div class="online-cfg-row">
+              <span>Velocity</span>
+              <div class="online-arena-pills" id="online-speed-pills">
+                <button type="button" class="oa-pill" data-speed="0.82">Chill</button>
+                <button type="button" class="oa-pill selected" data-speed="1">Normal</button>
+                <button type="button" class="oa-pill" data-speed="1.25">Hyper</button>
+                <button type="button" class="oa-pill" data-speed="1.5">Insane</button>
+              </div>
+            </div>
+            <div class="online-cfg-row">
+              <span>Light Wall</span>
+              <div class="online-arena-pills" id="online-trail-pills">
+                <button type="button" class="oa-pill selected" data-trail="forever">Forever</button>
+                <button type="button" class="oa-pill" data-trail="long">Long</button>
+                <button type="button" class="oa-pill" data-trail="short">Short</button>
+              </div>
+            </div>
+            <div class="online-cfg-row">
+              <span>AI Fill Tier</span>
+              <div class="online-arena-pills" id="online-ai-pills">
+                <button type="button" class="oa-pill" data-ai="rookie">Rookie</button>
+                <button type="button" class="oa-pill selected" data-ai="veteran">Veteran</button>
+                <button type="button" class="oa-pill" data-ai="apex">Apex</button>
+              </div>
+            </div>
+            <div class="online-cfg-row">
+              <span>Series</span>
+              <div class="online-arena-pills" id="online-series-pills">
+                <button type="button" class="oa-pill selected" data-series="1">1 Round</button>
+                <button type="button" class="oa-pill" data-series="2">Best of 3</button>
+                <button type="button" class="oa-pill" data-series="3">Best of 5</button>
+              </div>
+            </div>
           </div>
         </div>
         <div class="net-box">
@@ -1876,7 +1979,7 @@
     career.totalKills += Math.max(0, kills || 0);
     if ((topSpd || 0) > career.topSpeed) career.topSpeed = Math.round(topSpd);
     saveCareerStats();
-    syncMenuSummaries();
+    if (typeof syncMenuSummaries === 'function') syncMenuSummaries();
     updateCareerUI();
   }
   function playLobbyChime(kind) {
@@ -2121,7 +2224,7 @@
     if (vb) vb.classList.remove('show');
   }
 
-  function spawnCelebrationRing(x, z, colorHex) {
+  function spawnCelebrationRing(x, z, colorHex, y = 0) {
     if (celebrateRingGroup && scene) { scene.remove(celebrateRingGroup); celebrateRingGroup = null; }
     const g = new THREE.Group();
     const col = sanitizeColor(colorHex, 0xfacc15);
@@ -2145,7 +2248,7 @@
     );
     aura.position.y = 3.75;
     g.add(aura);
-    g.position.set(x, 0, z);
+    g.position.set(x, y || 0, z);
     g.userData = { outerRing, innerRing, aura };
     scene.add(g);
     celebrateRingGroup = g;
@@ -2181,7 +2284,7 @@
       vb.style.borderColor = hex;
       vb.classList.add('show');
     }
-    if (wc) spawnCelebrationRing(wc.x, wc.z, wc.color);
+    if (wc) spawnCelebrationRing(wc.x, wc.z, wc.color, wc.y || 0);
     playVictoryFanfare();
   }
 
@@ -4007,7 +4110,7 @@
     applyGfxMode();
   }
 
-  let activeMenuView = 'home', showMenuView = null;
+  let activeMenuView = 'home', showMenuView = null, syncMenuSummaries = null;
 
   function openMenu(isPause, isPostMatch, victory) {
     silenceRoundAudio();
@@ -4057,7 +4160,8 @@
       startBtn.textContent = (activeMenuView === 'setup') ? 'LAUNCH CYCLE' : '⚡ QUICK PLAY';
     }
     if (typeof showMenuView === 'function') {
-      if (isPostMatch || isPause) showMenuView('home', true);
+      if (isPostMatch && isOnlineGame() && netRole !== 'none') showMenuView('online', true);
+      else if (isPostMatch || isPause) showMenuView('home', true);
       else showMenuView(activeMenuView || 'home', true);
     }
   }
@@ -4168,7 +4272,13 @@
   function broadcastRoster() {
     if (netRole !== 'host') return;
     const summary = lobbySlots.map(sl => ({ type: sl.type, name: sl.name, color: sl.color, ready: sl.ready }));
-    netBroadcast({ t: 'roster', slots: summary, maxS: maxOnlineSlots(), aiFill: fillEmptyWithAI });
+    netBroadcast({
+      t: 'roster', slots: summary, maxS: maxOnlineSlots(), aiFill: fillEmptyWithAI,
+      cfg: {
+        arena: arenaMode, rules: combatRules, spawn: spawnPattern, theme: arenaTheme,
+        speed: speedMult, trail: trailMode, ai: aiDiff, series: seriesTarget
+      }
+    });
   }
 
   function disconnectOnline() {
@@ -4192,6 +4302,7 @@
     document.getElementById('lobby-roster').style.display = 'none';
     document.getElementById('host-launch-row').style.display = 'none';
     setNetStatus('Disconnected. Host a 4-player room or join a friend anytime.', '');
+    if (typeof syncMenuSummaries === 'function') syncMenuSummaries();
   }
 
   function netSendTo(conn, payload) {
@@ -4522,7 +4633,50 @@
           }
         });
       }
+      if (msg.cfg && typeof msg.cfg === 'object') {
+        const validArenas = ['open', 'pillars', 'reactor', 'citadel', 'vault'];
+        const validRules = ['classic', 'powerups', 'storm', 'blitz'];
+        const validSpawns = ['offset', 'classic', 'parallel'];
+        const validThemes = ['obsidian', 'crimson', 'arctic', 'synthwave'];
+        const validTrails = ['forever', 'long', 'short'];
+        const validAi = ['rookie', 'veteran', 'apex'];
+        const prevArena = arenaMode;
+        if (validArenas.includes(msg.cfg.arena)) {
+          arenaMode = msg.cfg.arena;
+          const el = document.getElementById('arena-select'); if (el) el.value = arenaMode;
+        }
+        if (validRules.includes(msg.cfg.rules)) {
+          combatRules = msg.cfg.rules;
+          const el = document.getElementById('rules-select'); if (el) el.value = combatRules;
+        }
+        if (validSpawns.includes(msg.cfg.spawn)) {
+          spawnPattern = msg.cfg.spawn;
+          const el = document.getElementById('spawn-select'); if (el) el.value = spawnPattern;
+        }
+        if (validThemes.includes(msg.cfg.theme) && msg.cfg.theme !== arenaTheme) {
+          const el = document.getElementById('theme-select'); if (el) el.value = msg.cfg.theme;
+          applyArenaTheme(msg.cfg.theme);
+        }
+        if (typeof msg.cfg.speed === 'number' && Number.isFinite(msg.cfg.speed)) {
+          speedMult = Math.max(0.5, Math.min(2.5, msg.cfg.speed));
+          const el = document.getElementById('speed-select'); if (el) el.value = String(speedMult);
+        }
+        if (validTrails.includes(msg.cfg.trail)) {
+          trailMode = msg.cfg.trail;
+          const el = document.getElementById('trail-select'); if (el) el.value = trailMode;
+        }
+        if (validAi.includes(msg.cfg.ai)) {
+          aiDiff = msg.cfg.ai;
+          const el = document.getElementById('ai-select'); if (el) el.value = aiDiff;
+        }
+        if (typeof msg.cfg.series === 'number' && Number.isFinite(msg.cfg.series)) {
+          seriesTarget = Math.max(1, Math.min(9, Math.round(msg.cfg.series)));
+          const el = document.getElementById('series-select'); if (el) el.value = String(seriesTarget);
+        }
+        if (attractMode && prevArena !== arenaMode) startAttractDemo();
+      }
       renderLobbyRoster();
+      if (typeof syncMenuSummaries === 'function') syncMenuSummaries();
     } else if (msg.t === 'ping') {
       lastHostPong = performance.now();
       netSendTo(netConn, { t: 'pong', ts: msg.ts });
@@ -4538,15 +4692,19 @@
       const validTrails = ['forever', 'long', 'short'];
       const validRules = ['classic', 'powerups', 'storm', 'blitz'];
       const validThemes = ['obsidian', 'crimson', 'arctic', 'synthwave'];
+      const validSpawns = ['offset', 'classic', 'parallel'];
+      silenceRoundAudio();
+      clearCelebration();
       gameMode = validModes.includes(msg.mode) ? msg.mode : 'online_4p';
       arenaMode = validArenas.includes(msg.arena) ? msg.arena : 'open';
       trailMode = validTrails.includes(msg.trail) ? msg.trail : 'forever';
       combatRules = validRules.includes(msg.rules) ? msg.rules : 'classic';
+      if (validSpawns.includes(msg.spawn)) spawnPattern = msg.spawn;
       if (validThemes.includes(msg.theme)) applyArenaTheme(msg.theme);
       speedMult = (typeof msg.speed === 'number' && Number.isFinite(msg.speed)) ? Math.max(0.5, Math.min(2.5, msg.speed)) : 1;
       seriesTarget = (typeof msg.series === 'number' && Number.isFinite(msg.series)) ? Math.max(1, Math.min(9, Math.round(msg.series))) : 1;
       attractMode = false; specIdx = -1; roundKills = 0;
-      clearArena(); rebuildPillars();
+      clearArena(); rebuildPillars(); ensureStormWalls();
       score = 0; takedowns = 0; clutches = 0; discsGrabbed = 0; peakKmh = 0; matchTime = 0;
       slowMo = 0; shake = 0; paused = false; camBank = 0; wasBurning = false; calloutTimer = 0; bannerTimer = 0; document.getElementById('banner').classList.remove('show', 'danger');
     boostHeld = false; brakeHeld = false; boostHeld2 = false; brakeHeld2 = false; syncTouchToggleUI();
@@ -4573,21 +4731,23 @@
       applyGfxMode();
       const me = cycles.find(c => c.slotIdx === mySlot) || cycles[0];
       const d = DIRS[me.dir];
-      camera.position.set(me.x - d.x * 13, 5.2, me.z - d.z * 13);
-      lookTarget.set(me.x + d.x * 16, 1.0, me.z + d.z * 16);
+      const my0 = me.y || 0;
+      camera.position.set(me.x - d.x * 13, my0 + 5.2, me.z - d.z * 13);
+      lookTarget.set(me.x + d.x * 16, my0 + 1.0, me.z + d.z * 16);
       camera.lookAt(lookTarget);
       lastHostPong = performance.now(); countdown = 2.0; lastCountInt = 4; running = true;
     } else if (msg.t === 'turn_ev' && Number.isInteger(msg.idx) && cycles[msg.idx]) {
       const c = cycles[msg.idx];
       const nx = (typeof msg.x === 'number' && Number.isFinite(msg.x)) ? Math.max(-HALF, Math.min(HALF, msg.x)) : c.x;
       const nz = (typeof msg.z === 'number' && Number.isFinite(msg.z)) ? Math.max(-HALF, Math.min(HALF, msg.z)) : c.z;
+      const ny = (typeof msg.y === 'number' && Number.isFinite(msg.y)) ? Math.max(0, Math.min(24, msg.y)) : (c.y || 0);
       const nd = (Number.isInteger(msg.dir) && msg.dir >= 0 && msg.dir <= 3) ? msg.dir : c.dir;
       const nDelta = msg.delta === -1 ? -1 : 1;
       if (c.segments.length > 0) {
         const cur = c.segments[c.segments.length - 1];
-        cur.x2 = nx; cur.z2 = nz; updateSegmentMesh(cur);
+        cur.x2 = nx; cur.z2 = nz; cur.y2 = ny; updateSegmentMesh(cur);
       }
-      c.x = nx; c.z = nz; c.dir = nd;
+      c.x = nx; c.z = nz; c.y = ny; c.dir = nd;
       c.bankAngle = nDelta * 0.46;
       if (gfxMode !== 'clean') { for (let k = 0; k < 5; k++) spawnSpark(c.x, c.z, c.color); }
       if (c.slotIdx === mySlot) { camBank = nDelta * 0.09; playTone(nDelta > 0 ? 640 : 520, 0.04, 'triangle', 0.07); }
@@ -4625,10 +4785,13 @@
       playLobbyChime('emote');
     } else if ((msg.t === 'shatter' || msg.t === 'derez') && cycles[msg.idx]) {
       const c = cycles[msg.idx];
+      if (!c.alive) return;
       c.alive = false; c.mesh.visible = false;
       c.segments.forEach(seg => { if (seg.mesh) dissolvingWalls.push({ mesh: seg.mesh, life: 0.55 }); });
       c.segments = [];
-      spawnShatter(msg.x, msg.z, c.color);
+      const sx = (typeof msg.x === 'number' && Number.isFinite(msg.x)) ? msg.x : c.x;
+      const sz = (typeof msg.z === 'number' && Number.isFinite(msg.z)) ? msg.z : c.z;
+      spawnShatter(sx, sz, c.color);
       const killerId = msg.killerId ? sanitizeCallsign(msg.killerId, '') : '';
       const hasKiller = killerId && killerId !== c.id;
       addFeed(hasKiller ? `${killerId} SHATTERED ${c.id}` : `${c.id} SHATTERED`, c.color);
@@ -4650,7 +4813,8 @@
       paused = !!msg.val;
       lastHostPong = performance.now();
       document.getElementById('pause-btn').textContent = paused ? 'Resume (P)' : 'Pause (P)';
-      if (engGain) engGain.gain.value = (paused || muted) ? 0 : 0.04 * sfxVol;
+      if (paused || muted) silenceRoundAudio();
+      else if (engGain) engGain.gain.value = 0.04 * sfxVol;
       if (paused) openMenu(true, false, false);
       else { document.getElementById('overlay').classList.add('hidden'); document.getElementById('hud').classList.remove('menu-mode'); }
     } else if (msg.t === 'state' && running) {
@@ -4718,13 +4882,21 @@
           if (typeof st[3] === 'number' && Number.isFinite(st[3])) c.speed = Math.max(0, Math.min(200, st[3]));
           if (typeof st[4] === 'number' && Number.isFinite(st[4])) c.nitro = Math.max(0, Math.min(100, st[4]));
           if (typeof st[5] === 'number' && Number.isFinite(st[5])) c.rubber = Math.max(0, Math.min(10, st[5]));
-          c.alive = !!st[6]; c.grinding = !!st[7]; c.burningRubber = !!st[8];
+          const prevY = c.y || 0;
+          const hostAlive = !!st[6];
+          if (!hostAlive && c.alive) {
+            c.alive = false; c.mesh.visible = false;
+            c.segments.forEach(seg => { if (seg.mesh) dissolvingWalls.push({ mesh: seg.mesh, life: 0.55 }); });
+            c.segments = [];
+          }
+          c.grinding = !!st[7]; c.burningRubber = !!st[8];
           if (typeof st[9] === 'number' && Number.isFinite(st[9])) c.y = Math.max(0, Math.min(24, st[9]));
+          if (c.alive && (c.segments.length === 0 || Math.abs((c.y || 0) - prevY) > 1.2)) startSegment(c);
           if (!c.alive) c.mesh.visible = false;
         });
       }
     } else if (msg.t === 'celebrate') {
-      score = msg.sc;
+      if (typeof msg.sc === 'number' && Number.isFinite(msg.sc)) score = Math.max(0, Math.round(msg.sc));
       guestReady = false;
       const rBtn = document.getElementById('ready-btn');
       if (rBtn) rBtn.textContent = 'READY UP';
@@ -4732,16 +4904,19 @@
       const winIdx = (typeof msg.winnerIdx === 'number' && cycles[msg.winnerIdx]) ? msg.winnerIdx : -1;
       const cleanWinText = String(msg.winnerText || 'ARENA CHAMPION').replace(/[<>]/g, '').slice(0, 80);
       const guestWon = !!(me && me.alive);
-      if (guestWon) { wins++; try { localStorage.setItem('gc_obsidian_wins', String(wins)); } catch (e) {} }
+      if (guestWon) {
+        wins++;
+        const wEl = document.getElementById('wins'); if (wEl) wEl.textContent = wins;
+        try { localStorage.setItem('gc_obsidian_wins', String(wins)); } catch (e) {}
+      }
       recordMatchCareer(guestWon, takedowns, peakKmh);
       startWinnerCelebration(winIdx, cleanWinText, guestWon);
     } else if (msg.t === 'end') {
       if (celebrating) return;
       running = false; postMatchLockout = 0.8;
-      score = msg.sc; splitWinnerText = msg.winnerText;
-      if (engGain) engGain.gain.value = 0;
-      if (grindGain) grindGain.gain.value = 0;
-      if (sparkGain) sparkGain.gain.value = 0;
+      if (typeof msg.sc === 'number' && Number.isFinite(msg.sc)) score = Math.max(0, Math.round(msg.sc));
+      splitWinnerText = String(msg.winnerText || '').replace(/[<>]/g, '').slice(0, 80);
+      silenceRoundAudio();
       document.getElementById('spec-bar').classList.remove('on');
       guestReady = false;
       const rBtn = document.getElementById('ready-btn');
@@ -4892,7 +5067,7 @@
     if (isOnlineGame() && netRole === 'host') {
       netBroadcast({
         t: 'start', mode: gameMode, arena: arenaMode, trail: trailMode, speed: speedMult, series: seriesTarget,
-        rules: combatRules, theme: arenaTheme,
+        rules: combatRules, theme: arenaTheme, spawn: spawnPattern,
         colors: cycles.map(c => c.color), ids: cycles.map(c => c.id),
         slots: cycles.map(c => c.slotIdx),
         spawns: cycles.map(c => [c.x, c.z, c.dir])
@@ -4926,7 +5101,7 @@
     }
     if (isOnlineGame() && netRole === 'host') {
       const idx = cycles.indexOf(c);
-      if (idx >= 0) netBroadcast({ t: 'turn_ev', idx, x: c.x, z: c.z, dir: c.dir, delta });
+      if (idx >= 0) netBroadcast({ t: 'turn_ev', idx, x: c.x, z: c.z, y: Math.round((c.y || 0) * 10) / 10, dir: c.dir, delta });
     }
   }
 
@@ -5170,8 +5345,9 @@
     if (dustPoints) dustPoints.rotation.y += rawDt * 0.015;
     skyUniforms.uTime.value += rawDt;
     wallFieldUniforms.uTime.value += rawDt;
-    if (cycles[0] && cycles[0].alive && !attractMode) {
-      const edgeDist = Math.min(HALF - Math.abs(cycles[0].x), HALF - Math.abs(cycles[0].z));
+    const alertCyc = (isOnlineGame() && netRole === 'guest') ? (cycles.find(c => c.slotIdx === mySlot) || cycles[0]) : cycles[0];
+    if (alertCyc && alertCyc.alive && !attractMode) {
+      const edgeDist = Math.min(HALF - Math.abs(alertCyc.x), HALF - Math.abs(alertCyc.z));
       const targetAlert = edgeDist < 14 ? Math.max(0, Math.min(1, (14 - edgeDist) / 10)) : 0;
       wallFieldUniforms.uAlert.value += (targetAlert - wallFieldUniforms.uAlert.value) * Math.min(1, rawDt * 8);
     } else {
@@ -5335,24 +5511,25 @@
       celebrateAngle += rawDt * 0.72;
       const wc = (celebrateWinnerIdx >= 0 && cycles[celebrateWinnerIdx]) ? cycles[celebrateWinnerIdx] : null;
       if (wc) {
+        const wy = wc.y || 0;
         const d = DIRS[wc.dir];
         const slowStep = wc.speed * 0.24 * rawDt;
         const nx = wc.x + d.x * slowStep, nz = wc.z + d.z * slowStep;
         if (Math.abs(nx) < HALF - 6 && Math.abs(nz) < HALF - 6) {
           wc.x = nx; wc.z = nz;
-          wc.mesh.position.set(wc.x, 0, wc.z);
+          wc.mesh.position.set(wc.x, wy, wc.z);
           if (wc.mesh.userData.frontWheel) {
             wc.mesh.userData.frontWheel.rotation.x -= slowStep * 1.4;
             wc.mesh.userData.rearWheel.rotation.x -= slowStep * 1.4;
           }
           if (wc.segments.length > 0) {
             const curSeg = wc.segments[wc.segments.length - 1];
-            curSeg.x2 = wc.x; curSeg.z2 = wc.z;
+            curSeg.x2 = wc.x; curSeg.z2 = wc.z; curSeg.y2 = wy;
             updateSegmentMesh(curSeg);
           }
         }
         if (celebrateRingGroup) {
-          celebrateRingGroup.position.set(wc.x, 0, wc.z);
+          celebrateRingGroup.position.set(wc.x, wy, wc.z);
           const pulse = 1.0 + Math.sin(performance.now() * 0.006) * 0.06;
           celebrateRingGroup.userData.outerRing.scale.set(pulse, pulse, 1);
           celebrateRingGroup.userData.innerRing.rotation.z += rawDt * 1.9;
@@ -5362,8 +5539,8 @@
         const orbitR = 14.5;
         const cx = Math.max(-HALF + 4, Math.min(HALF - 4, wc.x + Math.cos(celebrateAngle) * orbitR));
         const cz = Math.max(-HALF + 4, Math.min(HALF - 4, wc.z + Math.sin(celebrateAngle) * orbitR));
-        camera.position.lerp(new THREE.Vector3(cx, 5.4, cz), Math.min(1, rawDt * 4.5));
-        lookTarget.lerp(new THREE.Vector3(wc.x, 1.35, wc.z), Math.min(1, rawDt * 6.0));
+        camera.position.lerp(new THREE.Vector3(cx, wy + 5.4, cz), Math.min(1, rawDt * 4.5));
+        lookTarget.lerp(new THREE.Vector3(wc.x, wy + 1.35, wc.z), Math.min(1, rawDt * 6.0));
         camera.lookAt(lookTarget);
         if (isSplitScreen() && camera2) {
           camera2.position.copy(camera.position);
@@ -5416,6 +5593,7 @@
 
     const isGuest = isOnlineGame() && netRole === 'guest';
     const myCyc = isGuest ? (cycles.find(c => c.slotIdx === mySlot) || cycles[0]) : cycles[0];
+    if (!myCyc) return;
     // G1: Spectator Chase Cam if local player shattered while 2+ bikes remain alive
     let p = myCyc;
     const liveSurvivors = cycles.filter(c => c.alive);
@@ -6115,7 +6293,7 @@
     const rc = document.getElementById('radar'), ctx = rc.getContext('2d');
     ctx.fillStyle = '#02050c'; ctx.fillRect(0, 0, rc.width, rc.height);
     const scale = rc.width / ARENA;
-    const myCyc = cycles[mySlot] || cycles[0];
+    const myCyc = (isOnlineGame() && netRole === 'guest') ? (cycles.find(c => c.slotIdx === mySlot) || cycles[0]) : cycles[0];
     const headingUp = camMode === 'fpv' && running && !attractMode && myCyc && myCyc.alive;
     ctx.save();
     if (headingUp) {
@@ -6374,7 +6552,15 @@
     if (e.key === 'ArrowUp' || e.code === 'ShiftRight') boostHeld2 = false;
     if (e.key === 'ArrowDown') brakeHeld2 = false;
   });
-  window.addEventListener('blur', () => { fpvGlanceTarget = 0; });
+  window.addEventListener('blur', () => {
+    fpvGlanceTarget = 0;
+    if (boostHeld || brakeHeld) {
+      boostHeld = false; brakeHeld = false;
+      syncTouchToggleUI();
+      if (isOnlineGame() && netRole === 'guest' && netConn) netSendTo(netConn, { t: 'ctrl', b: false, k: false });
+    }
+    boostHeld2 = false; brakeHeld2 = false;
+  });
 
   window.onload = function() {
     initThree();
@@ -6444,7 +6630,7 @@
       playTone(freq || 640, 0.05, 'triangle', 0.042, (freq || 640) * 1.35, true);
     }
 
-    function syncMenuSummaries() {
+    syncMenuSummaries = function() {
       const mMode = document.getElementById('mode-select');
       const mArena = document.getElementById('arena-select');
       const mRules = document.getElementById('rules-select');
@@ -6502,6 +6688,28 @@
       document.querySelectorAll('#trail-seg .p5-seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.trail === trailVal));
       document.querySelectorAll('#series-seg .p5-seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.series === seriesVal));
       document.querySelectorAll('#spawn-seg .p5-seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.spawn === spawnVal));
+
+      // Sync Online PvP Host Match Rules panel
+      document.querySelectorAll('#online-rules-pills .oa-pill').forEach(b => b.classList.toggle('selected', b.dataset.rule === rulesVal));
+      document.querySelectorAll('#online-spawn-pills .oa-pill').forEach(b => b.classList.toggle('selected', b.dataset.spawn === spawnVal));
+      document.querySelectorAll('#online-theme-pills .oa-pill').forEach(b => b.classList.toggle('selected', b.dataset.theme === themeVal));
+      document.querySelectorAll('#online-speed-pills .oa-pill').forEach(b => b.classList.toggle('selected', b.dataset.speed === spdVal));
+      document.querySelectorAll('#online-trail-pills .oa-pill').forEach(b => b.classList.toggle('selected', b.dataset.trail === trailVal));
+      document.querySelectorAll('#online-ai-pills .oa-pill').forEach(b => b.classList.toggle('selected', b.dataset.ai === aiVal));
+      document.querySelectorAll('#online-series-pills .oa-pill').forEach(b => b.classList.toggle('selected', b.dataset.series === seriesVal));
+
+      const oCfg = document.getElementById('online-host-cfg');
+      const oBadge = document.getElementById('online-cfg-role-badge');
+      if (oCfg) oCfg.classList.toggle('guest-locked', netRole === 'guest');
+      if (oBadge) oBadge.textContent = (netRole === 'guest') ? 'Synced From Host' : 'Host Controls';
+      const oSum = document.getElementById('online-tuning-summary');
+      if (oSum) {
+        const themeShort = { obsidian: 'Obsidian', crimson: 'Crimson', arctic: 'Arctic', synthwave: 'Synthwave' }[themeVal] || 'Obsidian';
+        const spdShort = SPD_LABELS[spdVal] || 'Normal';
+        const trShort = { forever: 'Forever', long: 'Long', short: 'Short' }[trailVal] || 'Forever';
+        const drOpen = document.getElementById('online-tuning-drawer') && document.getElementById('online-tuning-drawer').classList.contains('open');
+        oSum.textContent = themeShort + ' · ' + spdShort + ' · ' + trShort + (drOpen ? ' ▴' : ' ▾');
+      }
     }
 
     showMenuView = function(viewName, preserveBtnLabel) {
@@ -6587,8 +6795,104 @@
       card.addEventListener('click', () => selectArenaCard(card.dataset.arena));
     });
     document.querySelectorAll('#online-arena-pills .oa-pill').forEach(pill => {
-      pill.addEventListener('click', () => selectArenaCard(pill.dataset.arena));
+      pill.addEventListener('click', () => {
+        if (netRole === 'guest') return;
+        selectArenaCard(pill.dataset.arena);
+        if (netRole === 'host') broadcastRoster();
+      });
     });
+
+    // Online Host Match Rules & Start Lanes Pills (synced 2-way with Single-Player setup + broadcast to Guests)
+    document.querySelectorAll('#online-rules-pills .oa-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (netRole === 'guest') return;
+        playUiClick(780);
+        const rSel = document.getElementById('rules-select');
+        if (rSel) rSel.value = pill.dataset.rule;
+        combatRules = pill.dataset.rule;
+        try { localStorage.setItem('gc_obsidian_rules', combatRules); } catch (_) {}
+        syncMenuSummaries();
+        if (netRole === 'host') broadcastRoster();
+      });
+    });
+    document.querySelectorAll('#online-spawn-pills .oa-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (netRole === 'guest') return;
+        playUiClick(670);
+        const el = document.getElementById('spawn-select');
+        if (el) el.value = pill.dataset.spawn;
+        spawnPattern = pill.dataset.spawn;
+        syncMenuSummaries();
+        if (netRole === 'host') broadcastRoster();
+      });
+    });
+    document.querySelectorAll('#online-theme-pills .oa-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (netRole === 'guest') return;
+        playUiClick(720);
+        const el = document.getElementById('theme-select');
+        if (el) el.value = pill.dataset.theme;
+        applyArenaTheme(pill.dataset.theme);
+        try { localStorage.setItem('gc_obsidian_theme', arenaTheme); } catch (_) {}
+        syncMenuSummaries();
+        if (netRole === 'host') broadcastRoster();
+      });
+    });
+    document.querySelectorAll('#online-speed-pills .oa-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (netRole === 'guest') return;
+        playUiClick(760);
+        const el = document.getElementById('speed-select');
+        if (el) el.value = pill.dataset.speed;
+        speedMult = parseFloat(pill.dataset.speed) || 1;
+        syncMenuSummaries();
+        if (netRole === 'host') broadcastRoster();
+      });
+    });
+    document.querySelectorAll('#online-trail-pills .oa-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (netRole === 'guest') return;
+        playUiClick(650);
+        const el = document.getElementById('trail-select');
+        if (el) el.value = pill.dataset.trail;
+        trailMode = pill.dataset.trail;
+        syncMenuSummaries();
+        if (netRole === 'host') broadcastRoster();
+      });
+    });
+    document.querySelectorAll('#online-ai-pills .oa-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (netRole === 'guest') return;
+        playUiClick(680);
+        const el = document.getElementById('ai-select');
+        if (el) el.value = pill.dataset.ai;
+        aiDiff = pill.dataset.ai;
+        syncMenuSummaries();
+        if (netRole === 'host') broadcastRoster();
+      });
+    });
+    document.querySelectorAll('#online-series-pills .oa-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (netRole === 'guest') return;
+        playUiClick(700);
+        const el = document.getElementById('series-select');
+        if (el) el.value = pill.dataset.series;
+        seriesTarget = parseInt(pill.dataset.series, 10) || 1;
+        seriesScores = [0, 0, 0, 0];
+        syncMenuSummaries();
+        if (netRole === 'host') broadcastRoster();
+      });
+    });
+    const onlineTuningToggle = document.getElementById('online-tuning-toggle');
+    const onlineTuningDrawer = document.getElementById('online-tuning-drawer');
+    if (onlineTuningToggle && onlineTuningDrawer) {
+      onlineTuningToggle.addEventListener('click', () => {
+        playUiClick(560);
+        const open = onlineTuningDrawer.classList.toggle('open');
+        onlineTuningToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        syncMenuSummaries();
+      });
+    }
 
     // Promoted Combat Rules Cards
     document.querySelectorAll('#rules-cards .rule-mini-card').forEach(card => {
@@ -6620,7 +6924,9 @@
         playUiClick(680);
         const el = document.getElementById('ai-select');
         if (el) el.value = btn.dataset.ai;
+        aiDiff = btn.dataset.ai;
         syncMenuSummaries();
+        if (netRole === 'host') broadcastRoster();
       });
     });
     document.querySelectorAll('#speed-seg .p5-seg-btn').forEach(btn => {
@@ -6628,7 +6934,9 @@
         playUiClick(760);
         const el = document.getElementById('speed-select');
         if (el) el.value = btn.dataset.speed;
+        speedMult = parseFloat(btn.dataset.speed) || 1;
         syncMenuSummaries();
+        if (netRole === 'host') broadcastRoster();
       });
     });
     document.querySelectorAll('#trail-seg .p5-seg-btn').forEach(btn => {
