@@ -503,27 +503,146 @@
   .oa-pill:hover { transform: skewX(-6deg) translateY(-1px); border-color: #38bdf8; color: #f8fafc; }
   .oa-pill.selected { border-color: #facc15; color: #facc15; background: rgba(250, 204, 21, 0.18); box-shadow: 0 0 10px rgba(250, 204, 21, 0.25); }
   .online-cfg-box {
-    background: rgba(10, 18, 36, 0.82); border: 1px solid rgba(56, 189, 248, 0.30);
-    border-radius: 10px; padding: 10px 11px; margin-bottom: 10px; text-align: left;
+    background: linear-gradient(155deg, rgba(9, 17, 36, 0.92), rgba(5, 11, 24, 0.94));
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    border-radius: 12px; padding: 11px 12px 12px; margin-bottom: 12px; text-align: left;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 24px rgba(2, 6, 23, 0.45);
+    overflow: hidden;
   }
   .online-cfg-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
   }
-  .online-cfg-title { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: #38bdf8; text-transform: uppercase; }
+  .online-cfg-title { font-size: 10px; font-weight: 900; letter-spacing: 0.14em; color: #38bdf8; text-transform: uppercase; }
   .online-cfg-role {
-    font-size: 9px; font-weight: 800; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 999px;
-    background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.45); color: #facc15; text-transform: uppercase;
+    font-size: 9px; font-weight: 900; letter-spacing: 0.09em; padding: 2px 8px; border-radius: 4px;
+    transform: skewX(-8deg);
+    background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.5); color: #facc15; text-transform: uppercase;
   }
   .online-cfg-box.guest-locked .online-cfg-role {
-    background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc;
   }
-  .online-cfg-box.guest-locked .online-arena-pills { pointer-events: none; opacity: 0.82; }
+  .online-cfg-box.guest-locked .ok-card,
+  .online-cfg-box.guest-locked .online-arena-pills { pointer-events: none; opacity: 0.84; }
+
+  /* Obsidian Kinetic Slide Deck Navigation */
+  .ok-summary-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 9px; margin-bottom: 8px; border-radius: 7px;
+    background: rgba(15, 23, 42, 0.78); border-left: 3px solid #facc15;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em; color: #e2e8f0;
+  }
+  .ok-summary-bar span { color: #38bdf8; font-weight: 900; }
+  .ok-deck-nav {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+  }
+  .ok-arrow-btn {
+    flex: 0 0 28px; height: 28px; border-radius: 6px; cursor: pointer;
+    background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #38bdf8; font-size: 14px; font-weight: 900; line-height: 1;
+    transform: skewX(-8deg); transition: transform 0.14s, background 0.14s, color 0.14s, border-color 0.14s;
+  }
+  .ok-arrow-btn:hover { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #ffffff; transform: skewX(-8deg) scale(1.06); }
+  .ok-arrow-btn:active { transform: skewX(-8deg) scale(0.95); }
+  .ok-tab-strip {
+    flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+  }
+  .ok-tab-btn {
+    position: relative; overflow: hidden; padding: 6px 6px; border-radius: 6px; cursor: pointer;
+    background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #94a3b8; font-size: 9.5px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
+    transform: skewX(-8deg); transition: transform 0.16s cubic-bezier(0.22, 1.32, 0.36, 1), border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .ok-tab-btn > span { display: block; transform: skewX(8deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ok-tab-btn:hover { color: #f8fafc; border-color: rgba(56, 189, 248, 0.55); transform: skewX(-8deg) translateY(-1px); }
+  .ok-tab-btn.active {
+    background: linear-gradient(120deg, rgba(56, 189, 248, 0.24), rgba(250, 204, 21, 0.18));
+    border-color: #facc15; color: #facc15;
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.22);
+    transform: skewX(-8deg) translateY(-2px);
+  }
+
+  /* Directional Slide Panels */
+  @keyframes okSlideNext {
+    from { opacity: 0; transform: translateX(34px) skewX(-3deg) scale(0.97); }
+    to { opacity: 1; transform: translateX(0) skewX(0) scale(1); }
+  }
+  @keyframes okSlidePrev {
+    from { opacity: 0; transform: translateX(-34px) skewX(3deg) scale(0.97); }
+    to { opacity: 1; transform: translateX(0) skewX(0) scale(1); }
+  }
+  .ok-slide-stage { position: relative; min-height: 112px; }
+  .ok-slide { display: none; }
+  .ok-slide.active { display: block; }
+  .ok-slide.anim-next { animation: okSlideNext 0.26s cubic-bezier(0.22, 1.25, 0.36, 1) both; }
+  .ok-slide.anim-prev { animation: okSlidePrev 0.26s cubic-bezier(0.22, 1.25, 0.36, 1) both; }
+
+  /* Kinetic Obsidian Cards inside Online Slides */
+  .ok-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; padding: 2px 3px; }
+  .ok-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 2px 3px; }
+  .ok-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 2px 3px; }
+  .ok-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 2px 3px; }
+  @media (max-width: 640px) {
+    .ok-grid-5 { grid-template-columns: repeat(2, 1fr); }
+    .ok-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .ok-grid-3 { grid-template-columns: 1fr; }
+    .ok-tab-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  .ok-card {
+    position: relative; overflow: hidden; cursor: pointer; text-align: left;
+    padding: 9px 10px; border-radius: 9px;
+    background: rgba(13, 23, 44, 0.88); border: 1.5px solid rgba(148, 163, 184, 0.24);
+    color: #f8fafc; transform: skewX(-6deg);
+    transition: transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1), border-color 0.16s, box-shadow 0.18s, background 0.16s;
+  }
+  .ok-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--ok-accent, #38bdf8); opacity: 0.55; transition: opacity 0.16s, height 0.16s;
+  }
+  .ok-card::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.2) 50%, transparent 80%);
+    transform: translateX(-135%); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ok-card:hover::after, .ok-card.selected::after { transform: translateX(135%); }
+  .ok-card:hover { transform: skewX(-6deg) translateY(-3px) scale(1.025); border-color: var(--ok-accent, #38bdf8); }
+  .ok-card:active { transform: skewX(-6deg) translateY(0) scale(0.98); }
+  .ok-card.selected {
+    border-color: var(--ok-accent, #facc15);
+    background: linear-gradient(145deg, rgba(18, 32, 62, 0.96), rgba(30, 41, 59, 0.82));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--ok-accent, #facc15) 34%, transparent);
+    transform: skewX(-6deg) translateY(-2px);
+  }
+  .ok-card.selected::before { opacity: 1; height: 4px; }
+  .ok-inner { transform: skewX(6deg); display: flex; flex-direction: column; gap: 2px; }
+  .ok-kicker {
+    font-size: 8px; font-weight: 900; letter-spacing: 0.11em; text-transform: uppercase;
+    color: var(--ok-accent, #38bdf8);
+  }
+  .ok-title { font-size: 11px; font-weight: 900; letter-spacing: 0.04em; color: #f8fafc; line-height: 1.15; }
+  .ok-sub { font-size: 9px; color: #94a3b8; line-height: 1.25; margin-top: 1px; }
+  .ok-lock {
+    display: none; position: absolute; top: 5px; right: 6px; z-index: 2;
+    font-size: 7.5px; font-weight: 900; letter-spacing: 0.08em; padding: 1.5px 5px; border-radius: 3px;
+    background: var(--ok-accent, #facc15); color: #050810;
+  }
+  .ok-card.selected .ok-lock { display: inline-block; animation: p5StampPop 0.2s cubic-bezier(0.22, 1.4, 0.36, 1) both; }
+  .ok-lane-glyph {
+    font-family: monospace; font-size: 11px; font-weight: 900; letter-spacing: 0.14em;
+    color: var(--ok-accent, #38bdf8); margin-bottom: 2px;
+  }
+  .ok-slide.active .ok-card {
+    animation: p5WhipIn 0.24s cubic-bezier(0.22, 1.28, 0.36, 1) both;
+    animation-delay: calc(var(--stagger, 0) * 35ms);
+  }
   .online-cfg-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     padding: 5px 0; border-top: 1px solid rgba(148, 163, 184, 0.12);
   }
   .online-cfg-row:first-of-type { border-top: none; padding-top: 0; }
-  .online-cfg-row > span { font-size: 9.5px; font-weight: 800; letter-spacing: 0.09em; color: #94a3b8; text-transform: uppercase; min-width: 82px; }
+  .online-cfg-row > span { font-size: 9px; font-weight: 800; letter-spacing: 0.09em; color: #94a3b8; text-transform: uppercase; min-width: 72px; }
+  .ok-room-subgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  @media (max-width: 640px) { .ok-room-subgrid { grid-template-columns: 1fr; } }
+  .ok-mini-label { font-size: 8.5px; font-weight: 900; letter-spacing: 0.12em; color: #94a3b8; text-transform: uppercase; margin-bottom: 4px; }
   .online-tuning-toggle {
     width: 100%; margin-top: 6px; padding: 5px 9px; border-radius: 7px; cursor: pointer;
     background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.22); color: #cbd5e1;
@@ -1210,97 +1329,246 @@
         </div>
         <div class="online-cfg-box" id="online-host-cfg">
           <div class="online-cfg-head">
-            <span class="online-cfg-title">Host Match Rules &amp; Starting Lanes</span>
+            <span class="online-cfg-title">Online Match Deck</span>
             <span class="online-cfg-role" id="online-cfg-role-badge">Host Controls</span>
           </div>
-          <div class="online-cfg-row">
-            <span>Arena</span>
-            <div class="online-arena-pills" id="online-arena-pills">
-              <button type="button" class="oa-pill selected" data-arena="open">Open Grid</button>
-              <button type="button" class="oa-pill" data-arena="pillars">Foundry</button>
-              <button type="button" class="oa-pill" data-arena="reactor">Reactor</button>
-              <button type="button" class="oa-pill" data-arena="citadel">Citadel</button>
-              <button type="button" class="oa-pill" data-arena="vault">Vault</button>
-            </div>
+          <div class="ok-summary-bar" id="ok-summary-bar">
+            <div>ACTIVE LOADOUT: <span id="ok-loadout-text">OPEN GRID · CLASSIC · OFFSET · 4P + AI FILL</span></div>
           </div>
-          <div class="online-cfg-row">
-            <span>Combat Mode</span>
-            <div class="online-arena-pills" id="online-rules-pills">
-              <button type="button" class="oa-pill selected" data-rule="classic">Classic</button>
-              <button type="button" class="oa-pill" data-rule="powerups">Orbs &amp; Power-Ups</button>
-              <button type="button" class="oa-pill" data-rule="storm">Storm</button>
-              <button type="button" class="oa-pill" data-rule="blitz">Hyper Blitz</button>
+          <div class="ok-deck-nav">
+            <button type="button" class="ok-arrow-btn" id="ok-slide-prev" aria-label="Previous slide">‹</button>
+            <div class="ok-tab-strip" id="ok-deck-tabs">
+              <button type="button" class="ok-tab-btn active" data-ok-tab="0"><span>01 Arena</span></button>
+              <button type="button" class="ok-tab-btn" data-ok-tab="1"><span>02 Combat</span></button>
+              <button type="button" class="ok-tab-btn" data-ok-tab="2"><span>03 Lanes</span></button>
+              <button type="button" class="ok-tab-btn" data-ok-tab="3"><span>04 Room</span></button>
             </div>
+            <button type="button" class="ok-arrow-btn" id="ok-slide-next" aria-label="Next slide">›</button>
           </div>
-          <div class="online-cfg-row">
-            <span>Start Lanes</span>
-            <div class="online-arena-pills" id="online-spawn-pills">
-              <button type="button" class="oa-pill selected" data-spawn="offset">Offset Duel</button>
-              <button type="button" class="oa-pill" data-spawn="classic">Classic Cross</button>
-              <button type="button" class="oa-pill" data-spawn="parallel">Parallel Sprint</button>
-            </div>
-          </div>
-          <button type="button" class="online-tuning-toggle" id="online-tuning-toggle" aria-expanded="false">
-            <span>More Match Tuning (Theme · Speed · Trail · AI · Format)</span>
-            <span id="online-tuning-summary" style="color:#38bdf8;">Obsidian · Normal · Forever ▾</span>
-          </button>
-          <div class="online-tuning-drawer" id="online-tuning-drawer">
-            <div class="online-cfg-row">
-              <span>Theme</span>
-              <div class="online-arena-pills" id="online-theme-pills">
-                <button type="button" class="oa-pill selected" data-theme="obsidian">Obsidian</button>
-                <button type="button" class="oa-pill" data-theme="crimson">Crimson</button>
-                <button type="button" class="oa-pill" data-theme="arctic">Arctic</button>
-                <button type="button" class="oa-pill" data-theme="synthwave">Synthwave</button>
+
+          <div class="ok-slide-stage" id="ok-slide-stage">
+            <!-- SLIDE 1: ARENA -->
+            <div class="ok-slide active" data-ok-slide="0">
+              <div class="ok-grid-5" id="online-arena-pills">
+                <button type="button" class="ok-card oa-pill selected" data-arena="open" style="--ok-accent:#38bdf8;--stagger:0;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-kicker">180m</span>
+                    <span class="ok-title">Open Grid</span>
+                    <span class="ok-sub">Pure classic</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-arena="pillars" style="--ok-accent:#f97316;--stagger:1;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-kicker">360m</span>
+                    <span class="ok-title">Foundry</span>
+                    <span class="ok-sub">Magma + ramps</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-arena="reactor" style="--ok-accent:#22d3ee;--stagger:2;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-kicker">360m</span>
+                    <span class="ok-title">Reactor</span>
+                    <span class="ok-sub">Slipstream warps</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-arena="citadel" style="--ok-accent:#facc15;--stagger:3;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-kicker">420m</span>
+                    <span class="ok-title">Citadel</span>
+                    <span class="ok-sub">Apex skybridge</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-arena="vault" style="--ok-accent:#a855f7;--stagger:4;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-kicker">2-LAYER</span>
+                    <span class="ok-title">Subgrid Vault</span>
+                    <span class="ok-sub">Glass + basement</span>
+                  </div>
+                </button>
               </div>
             </div>
-            <div class="online-cfg-row">
-              <span>Velocity</span>
-              <div class="online-arena-pills" id="online-speed-pills">
-                <button type="button" class="oa-pill" data-speed="0.82">Chill</button>
-                <button type="button" class="oa-pill selected" data-speed="1">Normal</button>
-                <button type="button" class="oa-pill" data-speed="1.25">Hyper</button>
-                <button type="button" class="oa-pill" data-speed="1.5">Insane</button>
+
+            <!-- SLIDE 2: COMBAT MODE -->
+            <div class="ok-slide" data-ok-slide="1">
+              <div class="ok-grid-4" id="online-rules-pills">
+                <button type="button" class="ok-card oa-pill selected" data-rule="classic" style="--ok-accent:#38bdf8;--stagger:0;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-kicker">PURE</span>
+                    <span class="ok-title">Classic</span>
+                    <span class="ok-sub">Skill &amp; light walls only</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-rule="powerups" style="--ok-accent:#e879f9;--stagger:1;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-kicker">ORBS</span>
+                    <span class="ok-title">Power-Up Chaos</span>
+                    <span class="ok-sub">Phase, EMP &amp; Overdrive</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-rule="storm" style="--ok-accent:#f43f5e;--stagger:2;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-kicker">ZONE</span>
+                    <span class="ok-title">Sudden Storm</span>
+                    <span class="ok-sub">Shrinking laser ring</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-rule="blitz" style="--ok-accent:#facc15;--stagger:3;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-kicker">MAX CHAOS</span>
+                    <span class="ok-title">Hyper Blitz</span>
+                    <span class="ok-sub">Orbs + shrinking storm</span>
+                  </div>
+                </button>
               </div>
             </div>
-            <div class="online-cfg-row">
-              <span>Light Wall</span>
-              <div class="online-arena-pills" id="online-trail-pills">
-                <button type="button" class="oa-pill selected" data-trail="forever">Forever</button>
-                <button type="button" class="oa-pill" data-trail="long">Long</button>
-                <button type="button" class="oa-pill" data-trail="short">Short</button>
+
+            <!-- SLIDE 3: START LANES -->
+            <div class="ok-slide" data-ok-slide="2">
+              <div class="ok-grid-3" id="online-spawn-pills">
+                <button type="button" class="ok-card oa-pill selected" data-spawn="offset" style="--ok-accent:#38bdf8;--stagger:0;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-lane-glyph">↗ ↙ ↘ ↖</span>
+                    <span class="ok-title">Offset Duel</span>
+                    <span class="ok-sub">Staggered tactical flanks</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-spawn="classic" style="--ok-accent:#a855f7;--stagger:1;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-lane-glyph">↑ ↓ → ←</span>
+                    <span class="ok-title">Classic Cross</span>
+                    <span class="ok-sub">4-way center showdown</span>
+                  </div>
+                </button>
+                <button type="button" class="ok-card oa-pill" data-spawn="parallel" style="--ok-accent:#10b981;--stagger:2;">
+                  <span class="ok-lock">SET</span>
+                  <div class="ok-inner">
+                    <span class="ok-lane-glyph">↑ ↑ ↑ ↑</span>
+                    <span class="ok-title">Parallel Sprint</span>
+                    <span class="ok-sub">Side-by-side drag lanes</span>
+                  </div>
+                </button>
               </div>
             </div>
-            <div class="online-cfg-row">
-              <span>AI Fill Tier</span>
-              <div class="online-arena-pills" id="online-ai-pills">
-                <button type="button" class="oa-pill" data-ai="rookie">Rookie</button>
-                <button type="button" class="oa-pill selected" data-ai="veteran">Veteran</button>
-                <button type="button" class="oa-pill" data-ai="apex">Apex</button>
+
+            <!-- SLIDE 4: ROOM FILL & MATCH TUNING -->
+            <div class="ok-slide" data-ok-slide="3">
+              <div class="ok-room-subgrid">
+                <div>
+                  <div class="ok-mini-label">Room Capacity</div>
+                  <div class="ok-grid-2" id="online-size-cards">
+                    <button type="button" class="ok-card selected" data-room-size="online_4p" style="--ok-accent:#facc15;--stagger:0;">
+                      <span class="ok-lock">SET</span>
+                      <div class="ok-inner">
+                        <span class="ok-kicker">SQUAD</span>
+                        <span class="ok-title">4P Arena</span>
+                        <span class="ok-sub">Up to 4 riders</span>
+                      </div>
+                    </button>
+                    <button type="button" class="ok-card" data-room-size="online_1v1" style="--ok-accent:#38bdf8;--stagger:1;">
+                      <span class="ok-lock">SET</span>
+                      <div class="ok-inner">
+                        <span class="ok-kicker">DUEL</span>
+                        <span class="ok-title">1v1 Head-On</span>
+                        <span class="ok-sub">2 riders max</span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <div class="ok-mini-label">Fill Empty Slots</div>
+                  <div class="ok-grid-2" id="online-fill-cards">
+                    <button type="button" class="ok-card selected" data-ai-fill="on" style="--ok-accent:#10b981;--stagger:2;">
+                      <span class="ok-lock">SET</span>
+                      <div class="ok-inner">
+                        <span class="ok-kicker">AUTO</span>
+                        <span class="ok-title">AI Bot Fill</span>
+                        <span class="ok-sub">Full 4-bike grid</span>
+                      </div>
+                    </button>
+                    <button type="button" class="ok-card" data-ai-fill="off" style="--ok-accent:#f43f5e;--stagger:3;">
+                      <span class="ok-lock">SET</span>
+                      <div class="ok-inner">
+                        <span class="ok-kicker">PVP</span>
+                        <span class="ok-title">Humans Only</span>
+                        <span class="ok-sub">No AI bots</span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div class="online-cfg-row">
-              <span>Series</span>
-              <div class="online-arena-pills" id="online-series-pills">
-                <button type="button" class="oa-pill selected" data-series="1">1 Round</button>
-                <button type="button" class="oa-pill" data-series="2">Best of 3</button>
-                <button type="button" class="oa-pill" data-series="3">Best of 5</button>
+              <button type="button" class="online-tuning-toggle" id="online-tuning-toggle" aria-expanded="false">
+                <span>Extra Tuning (Theme · Speed · Trail · AI · Series)</span>
+                <span id="online-tuning-summary" style="color:#38bdf8;">Obsidian · Normal · Forever ▾</span>
+              </button>
+              <div class="online-tuning-drawer" id="online-tuning-drawer">
+                <div class="online-cfg-row">
+                  <span>Theme</span>
+                  <div class="online-arena-pills" id="online-theme-pills">
+                    <button type="button" class="oa-pill selected" data-theme="obsidian">Obsidian</button>
+                    <button type="button" class="oa-pill" data-theme="crimson">Crimson</button>
+                    <button type="button" class="oa-pill" data-theme="arctic">Arctic</button>
+                    <button type="button" class="oa-pill" data-theme="synthwave">Synthwave</button>
+                  </div>
+                </div>
+                <div class="online-cfg-row">
+                  <span>Velocity</span>
+                  <div class="online-arena-pills" id="online-speed-pills">
+                    <button type="button" class="oa-pill selected" data-speed="1">Normal</button>
+                    <button type="button" class="oa-pill" data-speed="1.3">Fast</button>
+                    <button type="button" class="oa-pill" data-speed="1.65">Hyper</button>
+                  </div>
+                </div>
+                <div class="online-cfg-row">
+                  <span>Light Wall</span>
+                  <div class="online-arena-pills" id="online-trail-pills">
+                    <button type="button" class="oa-pill selected" data-trail="forever">Forever</button>
+                    <button type="button" class="oa-pill" data-trail="long">Long</button>
+                    <button type="button" class="oa-pill" data-trail="short">Short</button>
+                  </div>
+                </div>
+                <div class="online-cfg-row">
+                  <span>AI Tier</span>
+                  <div class="online-arena-pills" id="online-ai-pills">
+                    <button type="button" class="oa-pill" data-ai="rookie">Rookie</button>
+                    <button type="button" class="oa-pill selected" data-ai="veteran">Veteran</button>
+                    <button type="button" class="oa-pill" data-ai="apex">Apex</button>
+                  </div>
+                </div>
+                <div class="online-cfg-row">
+                  <span>Series</span>
+                  <div class="online-arena-pills" id="online-series-pills">
+                    <button type="button" class="oa-pill selected" data-series="1">1 Round</button>
+                    <button type="button" class="oa-pill" data-series="3">First to 3</button>
+                    <button type="button" class="oa-pill" data-series="5">First to 5</button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
         <div class="net-box">
-          <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;color:#facc15;text-transform:uppercase;">1. Host a 4-Player Online Room (Cloudflare WebSocket)</div>
+          <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;color:#facc15;text-transform:uppercase;">1. Host an Online Room (Cloudflare WebSocket)</div>
           <div class="net-row">
-            <select id="online-mode-select" aria-label="Online Room Size">
+            <select id="online-mode-select" aria-label="Online Room Size" style="display:none;">
               <option value="online_4p">Up to 4 Players</option>
               <option value="online_1v1">1v1 Duel (2 Max)</option>
             </select>
-            <select id="ai-fill-select" aria-label="Fill Empty Slots with AI">
+            <select id="ai-fill-select" aria-label="Fill Empty Slots with AI" style="display:none;">
               <option value="on">Empty Slots: Fill with AI</option>
               <option value="off">Empty Slots: Humans Only</option>
             </select>
-            <button id="host-btn" style="background:#facc15;color:#050810;border:none;">Host Room</button>
+            <button id="host-btn" style="background:#facc15;color:#050810;border:none;flex:1;padding:9px 16px;font-weight:900;letter-spacing:0.08em;">⚡ HOST ONLINE ROOM</button>
           </div>
           <div class="net-row" id="host-code-row" style="display:none;">
             <span id="room-code-display" class="net-code">----</span>
@@ -6698,6 +6966,16 @@
       document.querySelectorAll('#online-ai-pills .oa-pill').forEach(b => b.classList.toggle('selected', b.dataset.ai === aiVal));
       document.querySelectorAll('#online-series-pills .oa-pill').forEach(b => b.classList.toggle('selected', b.dataset.series === seriesVal));
 
+      document.querySelectorAll('#online-size-cards .ok-card').forEach(b => b.classList.toggle('selected', b.dataset.roomSize === onlineMode));
+      document.querySelectorAll('#online-fill-cards .ok-card').forEach(b => b.classList.toggle('selected', b.dataset.aiFill === (fillEmptyWithAI ? 'on' : 'off')));
+      const oLoadout = document.getElementById('ok-loadout-text');
+      if (oLoadout) {
+        const aLbl = (ARENA_LABELS[arenaVal] || 'Open Grid').toUpperCase();
+        const rLbl = ({ classic: 'CLASSIC', powerups: 'POWER-UP ORBS', storm: 'STORM', blitz: 'HYPER BLITZ' }[rulesVal] || 'CLASSIC');
+        const spLbl = ({ offset: 'OFFSET', classic: 'CROSS', parallel: 'PARALLEL' }[spawnVal] || 'OFFSET');
+        const rmLbl = (onlineMode === 'online_1v1' ? '1v1' : '4P') + (fillEmptyWithAI ? ' + AI FILL' : ' HUMANS');
+        oLoadout.textContent = aLbl + ' · ' + rLbl + ' · ' + spLbl + ' · ' + rmLbl;
+      }
       const oCfg = document.getElementById('online-host-cfg');
       const oBadge = document.getElementById('online-cfg-role-badge');
       if (oCfg) oCfg.classList.toggle('guest-locked', netRole === 'guest');
@@ -6883,6 +7161,70 @@
         if (netRole === 'host') broadcastRoster();
       });
     });
+    // Interactive Kinetic Slide-Deck Switcher (Tabs + Prev/Next Arrows)
+    let okSlideIdx = 0;
+    const okSlides = Array.from(document.querySelectorAll('#ok-slide-stage .ok-slide'));
+    const okTabs = Array.from(document.querySelectorAll('#ok-deck-tabs .ok-tab-btn'));
+    function setOkSlide(nextIdx, dirHint) {
+      if (!okSlides.length) return;
+      const total = okSlides.length;
+      const target = ((nextIdx % total) + total) % total;
+      const dir = dirHint || (target >= okSlideIdx ? 1 : -1);
+      okSlideIdx = target;
+      okSlides.forEach((sl, i) => {
+        sl.classList.remove('active', 'anim-next', 'anim-prev');
+        if (i === okSlideIdx) {
+          void sl.offsetWidth;
+          sl.classList.add('active', dir >= 0 ? 'anim-next' : 'anim-prev');
+        }
+      });
+      okTabs.forEach((tb, i) => tb.classList.toggle('active', i === okSlideIdx));
+    }
+    okTabs.forEach(tb => {
+      tb.addEventListener('click', () => {
+        const idx = parseInt(tb.dataset.okTab, 10) || 0;
+        if (idx === okSlideIdx) return;
+        playUiClick(640 + idx * 40);
+        setOkSlide(idx, idx > okSlideIdx ? 1 : -1);
+      });
+    });
+    const okPrev = document.getElementById('ok-slide-prev');
+    const okNext = document.getElementById('ok-slide-next');
+    if (okPrev) okPrev.addEventListener('click', () => { playUiClick(560); setOkSlide(okSlideIdx - 1, -1); });
+    if (okNext) okNext.addEventListener('click', () => { playUiClick(740); setOkSlide(okSlideIdx + 1, 1); });
+
+    // Room Capacity & Fill Empty Slots Kinetic Cards (synced with hidden selects)
+    document.querySelectorAll('#online-size-cards .ok-card').forEach(card => {
+      card.addEventListener('click', () => {
+        if (netRole === 'guest') return;
+        playUiClick(720);
+        const sel = document.getElementById('online-mode-select');
+        if (sel) {
+          sel.value = card.dataset.roomSize;
+          sel.dispatchEvent(new Event('change'));
+        } else {
+          onlineMode = card.dataset.roomSize;
+          renderLobbyRoster(); broadcastRoster();
+        }
+        syncMenuSummaries();
+      });
+    });
+    document.querySelectorAll('#online-fill-cards .ok-card').forEach(card => {
+      card.addEventListener('click', () => {
+        if (netRole === 'guest') return;
+        playUiClick(690);
+        const sel = document.getElementById('ai-fill-select');
+        if (sel) {
+          sel.value = card.dataset.aiFill;
+          sel.dispatchEvent(new Event('change'));
+        } else {
+          fillEmptyWithAI = card.dataset.aiFill === 'on';
+          renderLobbyRoster(); broadcastRoster();
+        }
+        syncMenuSummaries();
+      });
+    });
+
     const onlineTuningToggle = document.getElementById('online-tuning-toggle');
     const onlineTuningDrawer = document.getElementById('online-tuning-drawer');
     if (onlineTuningToggle && onlineTuningDrawer) {
