@@ -4948,6 +4948,31 @@
     playTone(620, 0.16, 'triangle', 0.09, 980);
   }
 
+  function applyTeamCycleColor(c, teamHex) {
+    if (!c || typeof teamHex !== 'number') return;
+    if (c.color === teamHex) return;
+    c.color = teamHex;
+    if (c.mesh) {
+      const prevPos = c.mesh.position.clone();
+      const prevRot = c.mesh.rotation.clone();
+      const prevScale = c.mesh.scale.clone();
+      const prevVis = c.mesh.visible;
+      scene.remove(c.mesh);
+      const nextMesh = buildCycleMesh(teamHex);
+      nextMesh.position.copy(prevPos);
+      nextMesh.rotation.copy(prevRot);
+      nextMesh.scale.copy(prevScale);
+      nextMesh.visible = prevVis;
+      scene.add(nextMesh);
+      c.mesh = nextMesh;
+    }
+    if (Array.isArray(c.segments) && c.segments.length > 0) {
+      c.segments.forEach(seg => { if (seg.mesh) scene.remove(seg.mesh); });
+      c.segments = [];
+      startSegment(c);
+    }
+  }
+
   function initObjectiveMode(isGuestSync, teamOverrides, jugIdxOverride) {
     clearObjectiveVisuals();
     if (attractMode || objectiveMode === 'survival') {
@@ -4968,6 +4993,7 @@
       c.mesh.scale.set(1, 1, 1);
       if (isTeamMode) {
         c.team = (Array.isArray(teamOverrides) && Number.isInteger(teamOverrides[i])) ? teamOverrides[i] : (i % 2);
+        applyTeamCycleColor(c, TEAM_COLORS[c.team]);
         attachCycleAura(c, TEAM_COLORS[c.team], 2.15);
       } else {
         c.team = -1;
@@ -5068,6 +5094,7 @@
       c.wallCrackCd = 0;
       c.maxRubber = isJug ? 6.4 : 3.2;
       c.rubber = Math.min(c.maxRubber, isJug ? 6.4 : 3.2);
+      applyTeamCycleColor(c, isJug ? 0xf43f5e : 0x38bdf8);
       if (c.mesh) c.mesh.scale.set(isJug ? 1.32 : 1, isJug ? 1.32 : 1, isJug ? 1.32 : 1);
       if (isJug) {
         attachCycleAura(c, 0xf43f5e, 2.9);
