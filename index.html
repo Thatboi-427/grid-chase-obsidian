@@ -2378,7 +2378,7 @@
   let lastLocalEmote = 0;
   let sceneAmbientLight = null, sceneDirLight = null, sceneHemiLight = null, sceneBounceLight = null;
   let sceneFloorMat = null, sceneWallMat = null, sceneRailGoldMat = null, sceneRailCyanMat = null;
-  let pmremGen = null, volGodRaysGroup = null;
+  let pmremGen = null, volLightRaysGroup = null;
   const pmremEnvCache = {};
   const volRayUniforms = {
     uTime: { value: 0 },
@@ -2695,7 +2695,7 @@
     });
   }
 
-  // === PHASE 2 GRAPHICS: GLOBAL ILLUMINATION (PMREM), VOLUMETRIC GOD RAYS & FRESNEL RIM LIGHTING ===
+  // === PHASE 2 GRAPHICS: GLOBAL ILLUMINATION (PMREM), VOLUMETRIC LIGHT RAYS & FRESNEL RIM LIGHTING ===
   function buildArenaPMREMEnv(themeKey) {
     if (!renderer || typeof THREE.PMREMGenerator !== 'function') return null;
     const key = ARENA_THEMES[themeKey] ? themeKey : 'obsidian';
@@ -2784,9 +2784,9 @@
     });
   }
 
-  function buildVolumetricGodRays(parentGroup) {
-    if (volGodRaysGroup && volGodRaysGroup.parent) volGodRaysGroup.parent.remove(volGodRaysGroup);
-    volGodRaysGroup = new THREE.Group();
+  function buildVolumetricLightRays(parentGroup) {
+    if (volLightRaysGroup && volLightRaysGroup.parent) volLightRaysGroup.parent.remove(volLightRaysGroup);
+    volLightRaysGroup = new THREE.Group();
     const shaftMat = createVolumetricShaftMaterial();
     const shaftGeo = new THREE.CylinderGeometry(3.2, 13.5, 118, 16, 1, true);
     const positions = [
@@ -2799,9 +2799,9 @@
       // Angle shafts consistently along the primary directional light vector for unified depth
       m.rotation.z = -0.22 + (i % 2 === 0 ? 0.04 : -0.04);
       m.rotation.x = 0.18;
-      volGodRaysGroup.add(m);
+      volLightRaysGroup.add(m);
     });
-    parentGroup.add(volGodRaysGroup);
+    parentGroup.add(volLightRaysGroup);
   }
 
   // Fresnel Rim Lighting shader: adds crisp view-dependent neon edge highlights to cycles & interactive pickups
@@ -4546,7 +4546,7 @@
       arenaShellGroup.add(field);
     });
 
-    buildVolumetricGodRays(arenaShellGroup);
+    buildVolumetricLightRays(arenaShellGroup);
     buildSkyline();
     buildCinematicEnvironment();
     buildAmbientDust();
@@ -6565,8 +6565,8 @@
     if (dustPoints) dustPoints.visible = gfxMode === 'ultra';
     if (weatherPoints) weatherPoints.visible = gfxMode === 'ultra';
     if (directorsCutGroup) directorsCutGroup.visible = gfxMode !== 'clean';
-    if (volGodRaysGroup) {
-      volGodRaysGroup.visible = gfxMode !== 'clean';
+    if (volLightRaysGroup) {
+      volLightRaysGroup.visible = gfxMode !== 'clean';
       volRayUniforms.uOpacity.value = gfxMode === 'ultra' ? 0.14 : 0.08;
     }
     if (postMat) {
