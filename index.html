@@ -3193,19 +3193,19 @@
     const c = document.createElement('canvas');
     c.width = 512; c.height = 512;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#282828';
+    // Matte-satin obsidian roughness map (high values = low glare, clear path visibility)
+    ctx.fillStyle = '#c2c2c2';
     ctx.fillRect(0, 0, 512, 512);
-    // Glossy rain-puddle patches (dark = mirror slick, lighter = brushed obsidian glass)
-    for (let i = 0; i < 65; i++) {
-      const x = Math.random() * 512, y = Math.random() * 512, r = 18 + Math.random() * 54;
+    for (let i = 0; i < 55; i++) {
+      const x = Math.random() * 512, y = Math.random() * 512, r = 18 + Math.random() * 50;
       const g = ctx.createRadialGradient(x, y, 2, x, y, r);
-      g.addColorStop(0, i % 2 === 0 ? 'rgba(8,8,8,0.85)' : 'rgba(72,72,72,0.55)');
-      g.addColorStop(1, 'rgba(40,40,40,0)');
+      g.addColorStop(0, i % 2 === 0 ? 'rgba(156,156,156,0.45)' : 'rgba(220,220,220,0.45)');
+      g.addColorStop(1, 'rgba(194,194,194,0)');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     }
-    // Fine metallic brushed streaks
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    // Subtle brushed grain
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
     ctx.lineWidth = 1;
     for (let i = 0; i < 180; i++) {
       const y = Math.random() * 512;
@@ -4289,7 +4289,7 @@
     group.add(contactAO);
 
     // Real-time mirrored wet-obsidian under-bike reflection (visible beneath y=0 glass floor!)
-    const reflMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false });
+    const reflMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.11, blending: THREE.AdditiveBlending, depthWrite: false });
     const fRefl = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.14, 8, 20), reflMat);
     fRefl.rotation.y = Math.PI / 2; fRefl.position.set(0, -0.58, -1.42);
     const rRefl = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.14, 8, 20), reflMat);
@@ -4625,14 +4625,14 @@
     const gridTex = createGridTextures();
     sceneFloorMat = new THREE.MeshPhysicalMaterial({
       color: 0x030712, map: gridTex,
-      normalMap: createFloorNormalTexture(), normalScale: new THREE.Vector2(0.35, 0.35),
+      normalMap: createFloorNormalTexture(), normalScale: new THREE.Vector2(0.25, 0.25),
       roughnessMap: createWetRoughnessTexture(),
       metalnessMap: createFloorMetalnessTexture(),
-      emissive: 0x0c2448, emissiveMap: gridTex, emissiveIntensity: 0.95,
-      metalness: 0.48, roughness: 0.56,
-      clearcoat: 0.14, clearcoatRoughness: 0.48,
-      envMapIntensity: 0.34,
-      transparent: true, opacity: 0.92
+      emissive: 0x0c2448, emissiveMap: gridTex, emissiveIntensity: 0.78,
+      metalness: 0.22, roughness: 0.88,
+      clearcoat: 0.0, clearcoatRoughness: 0.85,
+      envMapIntensity: 0.14,
+      transparent: true, opacity: 0.96
     });
     arenaShellGroup = new THREE.Group();
     scene.add(arenaShellGroup);
@@ -6659,7 +6659,7 @@
       halo.position.y = 1.05;
       const refl = new THREE.Mesh(
         SHARED_SEG_REFL,
-        new THREE.MeshBasicMaterial({ color: c.color, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: c.color, transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending, depthWrite: false })
       );
       refl.position.y = -0.75;
       g.add(halo, refl);
