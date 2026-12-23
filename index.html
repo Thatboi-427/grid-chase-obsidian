@@ -2420,7 +2420,7 @@
     { type: 'open', name: 'OPEN SLOT', color: 0xa855f7, ready: false, conn: null, lastPong: 0, boost: false, brake: false },
     { type: 'open', name: 'OPEN SLOT', color: 0xf43f5e, ready: false, conn: null, lastPong: 0, boost: false, brake: false }
   ];
-  let guestReady = false, netTickAcc = 0, pingAcc = 0, currentPing = 0, lastHostPong = 0;
+  let guestReady = false, netTickAcc = 0, pingAcc = 0, currentPing = 0, lastHostPong = 0, lastHostStateTs = 0, hostAutoPausedByTab = false;
   let lookTarget = new THREE.Vector3();
   let wasBurning = false, calloutTimer = 0, bannerTimer = 0;
   let celebrating = false, celebrateTimer = 0, celebrateDuration = 4.2, celebrateWinnerIdx = -1;
@@ -2465,6 +2465,7 @@
   const TEXEL_WORLD_TILE_M = 10.0;
   let _pbrFloorNormalTex = null, _pbrFloorMetalTex = null, _pbrFloorRoughTex = null;
   let _pbrPerimNormalTex = null, _pbrPerimRoughTex = null, _pbrCycleCarbonNormalTex = null;
+  let _pbrCycleCarbonRoughTex = null, _pbrCycleCarbonMetalTex = null, _pbrTireTreadNormalTex = null;
 
   function getMaxTexAnisotropy() {
     if (renderer && renderer.capabilities && typeof renderer.capabilities.getMaxAnisotropy === 'function') {
@@ -2552,9 +2553,9 @@
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const ctx = c.getContext('2d');
-    // Polished metallic obsidian tile centers (0.94) vs recessed dielectric grooves (0.28)
-    ctx.fillStyle = '#f0f0f0'; ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = '#464646'; ctx.lineWidth = 4;
+    // Satin obsidian tile centers (0.58) vs matte recessed grooves (0.18) for glare-free visibility
+    ctx.fillStyle = '#949494'; ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = '#2e2e2e'; ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, 252, 252);
     ctx.strokeStyle = '#909090'; ctx.lineWidth = 1.2;
     for (let i = 32; i < 256; i += 32) {
@@ -2613,6 +2614,130 @@
     }
     _pbrCycleCarbonNormalTex = heightCanvasToNormalTexture(c, 1.25, 6, 6);
     return _pbrCycleCarbonNormalTex;
+  }
+
+  function createCycleCarbonRoughnessTexture() {
+    if (_pbrCycleCarbonRoughTex) return _pbrCycleCarbonRoughTex;
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#262626'; ctx.fillRect(0, 0, 64, 64);
+    for (let y = 0; y < 64; y += 8) {
+      for (let x = 0; x < 64; x += 8) {
+        ctx.fillStyle = ((x + y) % 16 === 0) ? '#343434' : '#1b1b1b';
+        ctx.fillRect(x, y, 6, 4);
+      }
+    }
+    _pbrCycleCarbonRoughTex = configureTextureSampling(new THREE.CanvasTexture(c), 6, 6);
+    return _pbrCycleCarbonRoughTex;
+  }
+
+  function createCycleCarbonMetalnessTexture() {
+    if (_pbrCycleCarbonMetalTex) return _pbrCycleCarbonMetalTex;
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#d8d8d8'; ctx.fillRect(0, 0, 64, 64);
+    ctx.strokeStyle = '#606060'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 64; i += 16) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 64); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(64, i); ctx.stroke();
+    }
+    _pbrCycleCarbonMetalTex = configureTextureSampling(new THREE.CanvasTexture(c), 6, 6);
+    return _pbrCycleCarbonMetalTex;
+  }
+
+  function createTireTreadNormalTexture() {
+    if (_pbrTireTreadNormalTex) return _pbrTireTreadNormalTex;
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#787878'; ctx.fillRect(0, 0, 128, 128);
+    ctx.strokeStyle = '#1c1c1c'; ctx.lineWidth = 5;
+    for (let y = 0; y < 128; y += 16) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(64, y + 8); ctx.lineTo(128, y); ctx.stroke();
+    }
+    _pbrTireTreadNormalTex = heightCanvasToNormalTexture(c, 2.4, 6, 2);
+    return _pbrTireTreadNormalTex;
+  }
+
+  function createVolumetricHeadlightMat(colorHex) {
+    return new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uColor: { value: new THREE.Color(colorHex) },
+        uTime: volRayUniforms.uTime
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormalV;
+        varying vec3 vViewDir;
+        void main() {
+          vUv = uv;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vNormalV = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uTime;
+        varying vec2 vUv;
+        varying vec3 vNormalV;
+        varying vec3 vViewDir;
+        void main() {
+          float edgeSoft = pow(abs(dot(normalize(vNormalV), normalize(vViewDir))), 1.55);
+          float axialFade = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.08, vUv.y);
+          float shimmer = 0.88 + 0.12 * sin(vUv.y * 18.0 - uTime * 5.0 + vUv.x * 12.56);
+          float alpha = edgeSoft * axialFade * shimmer * 0.22;
+          vec3 col = mix(uColor, vec3(1.0), smoothstep(0.65, 1.0, vUv.y) * 0.35);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+  }
+
+  function createPlasmaJetMat(colorHex) {
+    return new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uColor: { value: new THREE.Color(colorHex) },
+        uTime: volRayUniforms.uTime
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormalV;
+        varying vec3 vViewDir;
+        void main() {
+          vUv = uv;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vNormalV = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uTime;
+        varying vec2 vUv;
+        varying vec3 vNormalV;
+        varying vec3 vViewDir;
+        void main() {
+          float fresnel = pow(abs(dot(normalize(vNormalV), normalize(vViewDir))), 0.85);
+          float pulse = 0.82 + 0.18 * sin(uTime * 34.0 - vUv.y * 14.0);
+          float tipFade = smoothstep(0.0, 0.85, vUv.y);
+          vec3 col = mix(uColor, vec3(1.0), pow(vUv.y, 1.8) * 0.85);
+          gl_FragColor = vec4(col, fresnel * tipFade * pulse * 0.88);
+        }
+      `
+    });
   }
 
   // Keep floor & perimeter UV repeats strictly matched to world-space texel density across all 5 arenas
@@ -3068,19 +3193,19 @@
     const c = document.createElement('canvas');
     c.width = 512; c.height = 512;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#282828';
+    // Matte-satin obsidian roughness map (high values = low glare, clear path visibility)
+    ctx.fillStyle = '#c2c2c2';
     ctx.fillRect(0, 0, 512, 512);
-    // Glossy rain-puddle patches (dark = mirror slick, lighter = brushed obsidian glass)
-    for (let i = 0; i < 65; i++) {
-      const x = Math.random() * 512, y = Math.random() * 512, r = 18 + Math.random() * 54;
+    for (let i = 0; i < 55; i++) {
+      const x = Math.random() * 512, y = Math.random() * 512, r = 18 + Math.random() * 50;
       const g = ctx.createRadialGradient(x, y, 2, x, y, r);
-      g.addColorStop(0, i % 2 === 0 ? 'rgba(8,8,8,0.85)' : 'rgba(72,72,72,0.55)');
-      g.addColorStop(1, 'rgba(40,40,40,0)');
+      g.addColorStop(0, i % 2 === 0 ? 'rgba(156,156,156,0.45)' : 'rgba(220,220,220,0.45)');
+      g.addColorStop(1, 'rgba(194,194,194,0)');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     }
-    // Fine metallic brushed streaks
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    // Subtle brushed grain
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
     ctx.lineWidth = 1;
     for (let i = 0; i < 180; i++) {
       const y = Math.random() * 512;
@@ -3187,23 +3312,39 @@
       },
       vertexShader: `
         varying vec2 vUv;
+        varying vec3 vWorldPos;
+        varying vec3 vNormalV;
+        varying vec3 vViewDir;
         void main() {
           vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vNormalV = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
         }
       `,
       fragmentShader: `
         uniform vec3 uColor;
         uniform float uTime;
         varying vec2 vUv;
+        varying vec3 vWorldPos;
+        varying vec3 vNormalV;
+        varying vec3 vViewDir;
         void main() {
-          // Ionized liquid-light ribbon: white-hot top edge, plasma filaments, micro-grid shimmer & floor contact flare
+          // World-space texel-matched laser wall: uniform micro-grid, Fresnel grazing rim & SSS plasma core
+          float worldRun = (vWorldPos.x + vWorldPos.z) * 0.55;
           float topEdge = smoothstep(0.82, 0.99, vUv.y);
-          float botSeam = smoothstep(0.22, 0.0, vUv.y) * 0.78;
-          float filament = 0.78 + 0.22 * sin(vUv.y * 54.0 - uTime * 11.0) * cos(vUv.x * 24.0 + uTime * 6.0);
-          float coreBand = exp(-abs(vUv.y - 0.52) * 5.5) * 0.35;
-          vec3 col = mix(uColor * (0.95 * filament + coreBand), vec3(1.0), topEdge * 0.95 + botSeam * 0.42);
-          float alpha = clamp(0.5 + topEdge * 0.5 + botSeam * 0.38, 0.0, 0.98);
+          float botSeam = smoothstep(0.20, 0.0, vUv.y) * 0.74;
+          float ndotv = abs(dot(normalize(vNormalV), normalize(vViewDir)));
+          float fresnel = pow(1.0 - clamp(ndotv, 0.0, 1.0), 2.1);
+          float sssCore = pow(clamp(ndotv, 0.0, 1.0), 1.4) * exp(-abs(vUv.y - 0.50) * 4.6) * 0.48;
+          float microGrid = 0.86 + 0.14 * sin(vUv.y * 46.0 - uTime * 9.0) * cos(worldRun * 3.8 + uTime * 4.5);
+          float scanPulse = 0.92 + 0.08 * sin(worldRun * 1.15 - uTime * 7.5);
+          vec3 baseCol = uColor * (0.95 * microGrid * scanPulse + sssCore + fresnel * 0.65);
+          vec3 col = mix(baseCol, vec3(1.0), clamp(topEdge * 0.94 + botSeam * 0.38 + fresnel * 0.28, 0.0, 0.98));
+          float alpha = clamp(0.54 + topEdge * 0.46 + botSeam * 0.34 + fresnel * 0.26, 0.0, 0.98);
           gl_FragColor = vec4(col, alpha);
         }
       `
@@ -3996,17 +4137,27 @@
   function buildCycleMesh(colorHex) {
     const group = new THREE.Group();
     const carbonNorm = createCycleCarbonNormalTexture();
+    const carbonRough = createCycleCarbonRoughnessTexture();
+    const carbonMetal = createCycleCarbonMetalnessTexture();
     const clearcoatBlack = new THREE.MeshPhysicalMaterial({
-      color: 0x060a14, metalness: 0.92, roughness: 0.13,
-      normalMap: carbonNorm, normalScale: new THREE.Vector2(0.28, 0.28),
-      clearcoat: 1.0, clearcoatRoughness: 0.06
+      color: 0x080e1c, metalness: 0.90, roughness: 0.18,
+      normalMap: carbonNorm, normalScale: new THREE.Vector2(0.34, 0.34),
+      roughnessMap: carbonRough, metalnessMap: carbonMetal,
+      clearcoat: 1.0, clearcoatRoughness: 0.06, envMapIntensity: 1.35
     });
     const gunmetal = new THREE.MeshPhysicalMaterial({
-      color: 0x162033, metalness: 0.90, roughness: 0.26,
-      normalMap: carbonNorm, normalScale: new THREE.Vector2(0.35, 0.35),
-      clearcoat: 0.45, clearcoatRoughness: 0.18
+      color: 0x18253a, metalness: 0.88, roughness: 0.30,
+      normalMap: carbonNorm, normalScale: new THREE.Vector2(0.40, 0.40),
+      roughnessMap: carbonRough, metalnessMap: carbonMetal,
+      clearcoat: 0.5, clearcoatRoughness: 0.18, envMapIntensity: 1.15
+    });
+    const tireMat = new THREE.MeshPhysicalMaterial({
+      color: 0x070a12, metalness: 0.24, roughness: 0.62,
+      normalMap: createTireTreadNormalTexture(), normalScale: new THREE.Vector2(0.65, 0.65),
+      clearcoat: 0.18, clearcoatRoughness: 0.42, envMapIntensity: 0.65
     });
     const neonMat = new THREE.MeshBasicMaterial({ color: colorHex });
+    const sssTrimMat = createSubsurfaceMaterial(colorHex, { coreColor: 0xffffff, distortion: 0.42, power: 2.3, thickness: 1.05, opacity: 0.96 });
     const whiteCore = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const glowMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false });
 
@@ -4041,23 +4192,29 @@
     screen.position.set(0, 1.02, -0.58);
     screen.rotation.x = 0.38;
 
-    // Cyber-Rider tucked in racing posture + glowing Energy Core on back!
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.95), clearcoatBlack);
+    // Cyber-Rider tucked in racing posture + Fresnel rim + SSS visor & Energy Core on back!
+    const torsoGeo = new THREE.BoxGeometry(0.56, 0.34, 0.95);
+    const torso = new THREE.Mesh(torsoGeo, clearcoatBlack);
     torso.position.set(0, 1.18, 0.22); torso.rotation.x = 0.22;
-    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 12), clearcoatBlack);
+    const torsoRim = new THREE.Mesh(torsoGeo, fresnelRimMat);
+    torsoRim.position.copy(torso.position); torsoRim.rotation.copy(torso.rotation); torsoRim.scale.set(1.06, 1.08, 1.04);
+    const helmetGeo = new THREE.SphereGeometry(0.26, 14, 12);
+    const helmet = new THREE.Mesh(helmetGeo, clearcoatBlack);
     helmet.position.set(0, 1.38, -0.18);
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.28), whiteCore);
+    const helmetRim = new THREE.Mesh(helmetGeo, fresnelRimMat);
+    helmetRim.position.copy(helmet.position); helmetRim.scale.setScalar(1.07);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.28), createSubsurfaceMaterial(colorHex, { coreColor: 0xffffff, distortion: 0.35, power: 2.2, thickness: 1.25, opacity: 0.95 }));
     visor.position.set(0, 1.38, -0.34);
-    const backDisc = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.05, 8, 20), neonMat);
+    const backDisc = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.05, 8, 20), sssTrimMat);
     backDisc.rotation.x = Math.PI / 2 + 0.28;
     backDisc.position.set(0, 1.38, 0.36);
 
-    // Full-length sculpted neon energy channels
-    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 2.4), neonMat);
+    // Full-length sculpted SSS neon energy channels
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 2.4), sssTrimMat);
     spine.position.set(0, 1.04, 0.05);
-    const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 2.3), neonMat);
+    const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 2.3), sssTrimMat);
     sideL.position.set(-0.56, 0.62, 0);
-    const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 2.3), neonMat);
+    const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 2.3), sssTrimMat);
     sideR.position.set(0.56, 0.62, 0);
 
     // Oversized Hubless Neon Wheels (glossy outer tire + bright inner plasma rim + additive bloom halo)
@@ -4077,7 +4234,7 @@
     }
 
     const fWheel = new THREE.Group();
-    const fTire = new THREE.Mesh(tireGeom, clearcoatBlack); fTire.rotation.y = Math.PI / 2;
+    const fTire = new THREE.Mesh(tireGeom, tireMat); fTire.rotation.y = Math.PI / 2;
     const fRim = new THREE.Mesh(rimGeom, whiteCore); fRim.rotation.y = Math.PI / 2;
     const fGlow = new THREE.Mesh(haloGeom, glowMat); fGlow.rotation.y = Math.PI / 2;
     fWheel.add(fTire, fRim, fGlow);
@@ -4085,7 +4242,7 @@
     fWheel.position.set(0, 0.58, -1.42);
 
     const rWheel = new THREE.Group();
-    const rTire = new THREE.Mesh(tireGeom, clearcoatBlack); rTire.rotation.y = Math.PI / 2;
+    const rTire = new THREE.Mesh(tireGeom, tireMat); rTire.rotation.y = Math.PI / 2;
     const rRim = new THREE.Mesh(rimGeom, neonMat); rRim.rotation.y = Math.PI / 2;
     const rGlow = new THREE.Mesh(haloGeom, glowMat); rGlow.rotation.y = Math.PI / 2;
     rWheel.add(rTire, rRim, rGlow);
@@ -4104,17 +4261,17 @@
     const discCore = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 6, 16), whiteCore);
     discCore.rotation.x = Math.PI / 2 + 0.28; discCore.position.set(0, 1.39, 0.36);
 
-    const jetGeo = new THREE.ConeGeometry(0.16, 0.9, 8, 1, true);
-    const jetMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-    const jetL = new THREE.Mesh(jetGeo, jetMat); jetL.rotation.x = -Math.PI / 2; jetL.position.set(-0.34, 0.64, 2.05);
-    const jetR = new THREE.Mesh(jetGeo, jetMat); jetR.rotation.x = -Math.PI / 2; jetR.position.set(0.34, 0.64, 2.05);
+    const jetGeo = new THREE.ConeGeometry(0.18, 1.05, 10, 1, true);
+    const jetMat = createPlasmaJetMat(colorHex);
+    const jetL = new THREE.Mesh(jetGeo, jetMat); jetL.rotation.x = -Math.PI / 2; jetL.position.set(-0.34, 0.64, 2.08);
+    const jetR = new THREE.Mesh(jetGeo, jetMat); jetR.rotation.x = -Math.PI / 2; jetR.position.set(0.34, 0.64, 2.08);
 
-    // Rear jet-wall plasma emitter + volumetric headlight cone
-    const emitter = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.96, 0.22), whiteCore);
+    // Rear jet-wall SSS plasma emitter + volumetric GLSL headlight cone
+    const emitter = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.96, 0.22), createSubsurfaceMaterial(colorHex, { coreColor: 0xffffff, distortion: 0.4, power: 2.0, thickness: 1.35, opacity: 0.96 }));
     emitter.position.set(0, 0.82, 1.72);
     const beam = new THREE.Mesh(
-      new THREE.ConeGeometry(2.6, 14, 14, 1, true),
-      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+      new THREE.ConeGeometry(2.6, 14, 16, 1, true),
+      createVolumetricHeadlightMat(colorHex)
     );
     beam.rotation.x = Math.PI / 2; beam.position.set(0, 0.58, -8.5);
 
@@ -4132,7 +4289,7 @@
     group.add(contactAO);
 
     // Real-time mirrored wet-obsidian under-bike reflection (visible beneath y=0 glass floor!)
-    const reflMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false });
+    const reflMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.11, blending: THREE.AdditiveBlending, depthWrite: false });
     const fRefl = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.14, 8, 20), reflMat);
     fRefl.rotation.y = Math.PI / 2; fRefl.position.set(0, -0.58, -1.42);
     const rRefl = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.14, 8, 20), reflMat);
@@ -4244,10 +4401,10 @@
     bDot.rotation.x = -Math.PI / 2; bDot.position.y = 0.28; bDot.renderOrder = 999;
     underDeckBeacon.add(bRing, bArrow, bDot);
 
-    group.add(keel, fairing, noseCap, screen, torso, helmet, visor, backDisc, discCore, armL, armR, armStripL, armStripR, spine, sideL, sideR, fWheel, rWheel, emitter, jetL, jetR, beam, light, fRefl, rRefl, bodyRefl, fpvCockpit, underDeckBeacon);
+    group.add(keel, fairing, noseCap, screen, torso, torsoRim, helmet, helmetRim, visor, backDisc, discCore, armL, armR, armStripL, armStripR, spine, sideL, sideR, fWheel, rWheel, emitter, jetL, jetR, beam, light, fRefl, rRefl, bodyRefl, fpvCockpit, underDeckBeacon);
     group.userData = {
       frontWheel: fWheel, rearWheel: rWheel, light, beam, jetL, jetR,
-      riderParts: [torso, helmet, visor, backDisc, discCore, armL, armR, armStripL, armStripR],
+      riderParts: [torso, torsoRim, helmet, helmetRim, visor, backDisc, discCore, armL, armR, armStripL, armStripR],
       fpvCockpit, fpvDashBar, underDeckBeacon, beaconRingMat, beaconCoreMat
     };
     return group;
@@ -4468,13 +4625,14 @@
     const gridTex = createGridTextures();
     sceneFloorMat = new THREE.MeshPhysicalMaterial({
       color: 0x030712, map: gridTex,
-      normalMap: createFloorNormalTexture(), normalScale: new THREE.Vector2(0.55, 0.55),
+      normalMap: createFloorNormalTexture(), normalScale: new THREE.Vector2(0.25, 0.25),
       roughnessMap: createWetRoughnessTexture(),
       metalnessMap: createFloorMetalnessTexture(),
-      emissive: 0x0c2448, emissiveMap: gridTex, emissiveIntensity: 1.35,
-      metalness: 0.92, roughness: 0.16,
-      clearcoat: 0.85, clearcoatRoughness: 0.08,
-      transparent: true, opacity: 0.86
+      emissive: 0x0c2448, emissiveMap: gridTex, emissiveIntensity: 0.78,
+      metalness: 0.22, roughness: 0.88,
+      clearcoat: 0.0, clearcoatRoughness: 0.85,
+      envMapIntensity: 0.14,
+      transparent: true, opacity: 0.96
     });
     arenaShellGroup = new THREE.Group();
     scene.add(arenaShellGroup);
@@ -5348,7 +5506,7 @@
       sceneFloorMat.emissiveMap = gTex;
       sceneFloorMat.color.setHex(t.floorCol);
       sceneFloorMat.emissive.setHex(t.floorEm);
-      sceneFloorMat.emissiveIntensity = t.floorEmInt;
+      sceneFloorMat.emissiveIntensity = t.floorEmInt * 0.72;
       sceneFloorMat.needsUpdate = true;
     }
     if (sceneWallMat) {
@@ -6501,7 +6659,7 @@
       halo.position.y = 1.05;
       const refl = new THREE.Mesh(
         SHARED_SEG_REFL,
-        new THREE.MeshBasicMaterial({ color: c.color, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: c.color, transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending, depthWrite: false })
       );
       refl.position.y = -0.75;
       g.add(halo, refl);
@@ -7093,8 +7251,18 @@
       const cyc = cycles.find(c => c.slotIdx === slotIdx);
       if (cyc && cyc.alive) queueTurn(cyc, msg.d === -1 ? -1 : 1);
     } else if (msg.t === 'ctrl') {
+      const wasAway = !!lobbySlots[slotIdx].away;
       lobbySlots[slotIdx].boost = !!msg.b;
       lobbySlots[slotIdx].brake = !!msg.k;
+      if (typeof msg.away === 'boolean') {
+        lobbySlots[slotIdx].away = msg.away;
+        if (running && !attractMode && msg.away !== wasAway) {
+          const nm = lobbySlots[slotIdx].name || ('PLAYER ' + (slotIdx + 1));
+          const txt = msg.away ? (nm + ' TABBED OUT — AUTO-PILOT ON') : (nm + ' RETURNED');
+          addFeed(txt, lobbySlots[slotIdx].color);
+          showToast(txt);
+        }
+      }
     } else if (msg.t === 'rematch_req') {
       const nowMs = performance.now();
       if (lobbySlots[slotIdx].lastRematch && nowMs - lobbySlots[slotIdx].lastRematch < 3000) return;
@@ -7228,7 +7396,7 @@
       score = 0; takedowns = 0; clutches = 0; discsGrabbed = 0; peakKmh = 0; matchTime = 0;
       slowMo = 0; shake = 0; paused = false; camBank = 0; wasBurning = false; calloutTimer = 0; bannerTimer = 0; document.getElementById('banner').classList.remove('show', 'danger');
     boostHeld = false; brakeHeld = false; boostHeld2 = false; brakeHeld2 = false; syncTouchToggleUI();
-    lobbySlots.forEach(sl => { sl.boost = false; sl.brake = false; });
+    lobbySlots.forEach(sl => { sl.boost = false; sl.brake = false; sl.away = false; });
       document.getElementById('killfeed').replaceChildren();
       document.getElementById('callout').classList.remove('show');
       document.getElementById('spec-bar').classList.remove('on');
@@ -7378,12 +7546,23 @@
     } else if (msg.t === 'pause') {
       paused = !!msg.val;
       lastHostPong = performance.now();
+      lastHostStateTs = performance.now();
       document.getElementById('pause-btn').textContent = paused ? 'Resume (P)' : 'Pause (P)';
       if (paused || muted) silenceRoundAudio();
       else if (engGain) engGain.gain.value = 0.04 * sfxVol;
-      if (paused) openMenu(true, false, false);
-      else { document.getElementById('overlay').classList.add('hidden'); document.getElementById('hud').classList.remove('menu-mode'); }
+      if (paused) {
+        if (msg.reason === 'host_tab') {
+          showCallout('HOST TABBED OUT — PAUSED', true);
+          showToast('Host tabbed out — match paused safely');
+        }
+        openMenu(true, false, false);
+      } else {
+        document.getElementById('overlay').classList.add('hidden');
+        document.getElementById('hud').classList.remove('menu-mode');
+      }
     } else if (msg.t === 'state' && running) {
+      lastHostPong = performance.now();
+      lastHostStateTs = performance.now();
       if (typeof msg.sc === 'number' && Number.isFinite(msg.sc)) score = Math.max(0, Math.round(msg.sc));
       if (typeof msg.mt === 'number' && Number.isFinite(msg.mt)) matchTime = Math.max(0, msg.mt);
       if (Array.isArray(msg.bp)) {
@@ -7437,6 +7616,11 @@
           const sDir = (Number.isInteger(st[2]) && st[2] >= 0 && st[2] <= 3) ? st[2] : c.dir;
           const dirChanged = c.dir !== sDir;
           const distErr = Math.hypot(sx - c.x, sz - c.z);
+          if (dirChanged && c.alive && c.segments.length > 0) {
+            const curSeg = c.segments[c.segments.length - 1];
+            curSeg.x2 = sx; curSeg.z2 = sz; curSeg.y2 = c.y || 0;
+            updateSegmentMesh(curSeg);
+          }
           if (dirChanged || distErr > 4.5) {
             c.x = sx; c.z = sz;
           } else {
@@ -7445,6 +7629,7 @@
             else { c.z += (sz - c.z) * 0.5; c.x = sx; }
           }
           c.dir = sDir;
+          if (dirChanged && c.alive && !!st[6]) startSegment(c);
           if (typeof st[3] === 'number' && Number.isFinite(st[3])) c.speed = Math.max(0, Math.min(200, st[3]));
           if (typeof st[4] === 'number' && Number.isFinite(st[4])) c.nitro = Math.max(0, Math.min(100, st[4]));
           if (typeof st[5] === 'number' && Number.isFinite(st[5])) c.rubber = Math.max(0, Math.min(10, st[5]));
@@ -8048,8 +8233,8 @@
           netConns.forEach(c => netSendTo(c, { t: 'ping', ts }));
         } else if (netConn && netConn.open) {
           netSendTo(netConn, { t: 'ping', ts });
-          if (lastHostPong > 0 && ts - lastHostPong > 12000) {
-            setNetStatus('Host connection timed out (>12s).', 'err');
+          if (!paused && lastHostPong > 0 && ts - lastHostPong > 25000) {
+            setNetStatus('Host connection timed out (>25s).', 'err');
             disconnectOnline();
           }
         }
@@ -8216,6 +8401,8 @@
     }
 
     if (isGuest) {
+      const hostFresh = lastHostStateTs <= 0 || (performance.now() - lastHostStateTs) <= 350;
+      const wallLim = HALF - 1.2;
       cycles.forEach(c => {
         if (c.alive && gfxMode !== 'clean') {
           if (c.grinding && Math.random() < 0.45) spawnSpark(c.x, c.z, 0x38bdf8);
@@ -8223,8 +8410,11 @@
         }
         if (!c.alive) return;
         const d = DIRS[c.dir];
-        const stepDist = c.speed * dt;
-        c.x += d.x * stepDist; c.z += d.z * stepDist;
+        const stepDist = hostFresh ? (c.speed * dt) : 0;
+        if (stepDist > 0) {
+          c.x = Math.max(-wallLim, Math.min(wallLim, c.x + d.x * stepDist));
+          c.z = Math.max(-wallLim, Math.min(wallLim, c.z + d.z * stepDist));
+        }
         c.bankAngle += (0 - c.bankAngle) * Math.min(1, dt * 10);
         c.mesh.position.set(c.x, c.y || 0, c.z);
         c.mesh.rotation.y = c.dir === 0 ? 0 : c.dir === 1 ? -Math.PI / 2 : c.dir === 2 ? Math.PI : Math.PI / 2;
@@ -8244,7 +8434,8 @@
       if (!c.alive) return;
       c.burningRubber = false;
       if (c.turnQueue.length > 0 && c.distSinceTurn >= 1.9) executeTurn(c, c.turnQueue.shift());
-      if (!c.isPlayer || attractMode) updateAI(c, dt);
+      const guestAway = isOnlineGame() && netRole === 'host' && c.slotIdx > 0 && lobbySlots[c.slotIdx] && lobbySlots[c.slotIdx].away;
+      if (!c.isPlayer || attractMode || guestAway) updateAI(c, dt);
 
       let nearWall = false;
       for (let i = 0; i < cycles.length; i++) {
@@ -8267,8 +8458,8 @@
       if (c.wallCrackCd > 0) c.wallCrackCd = Math.max(0, c.wallCrackCd - dt);
 
       // Skill-based Nitro energy: P1 uses Space/Shift, P2 uses Up/Enter + Down
-      const cBoost = (isOnlineGame() && c.slotIdx > 0) ? lobbySlots[c.slotIdx].boost : (c.playerNum === 2 ? boostHeld2 : boostHeld);
-      const cBrake = (isOnlineGame() && c.slotIdx > 0) ? lobbySlots[c.slotIdx].brake : (c.playerNum === 2 ? brakeHeld2 : brakeHeld);
+      const cBoost = (isOnlineGame() && c.slotIdx > 0) ? (lobbySlots[c.slotIdx] && !lobbySlots[c.slotIdx].away && lobbySlots[c.slotIdx].boost) : (c.playerNum === 2 ? boostHeld2 : boostHeld);
+      const cBrake = (isOnlineGame() && c.slotIdx > 0) ? (lobbySlots[c.slotIdx] && !lobbySlots[c.slotIdx].away && lobbySlots[c.slotIdx].brake) : (c.playerNum === 2 ? brakeHeld2 : brakeHeld);
       const usingNitro = c.isPlayer && !attractMode && cBoost && (c.nitro > 2 || c.overdriveTimer > 0);
       if (usingNitro || c.overdriveTimer > 0) {
         if (c.overdriveTimer <= 0) c.nitro = Math.max(0, c.nitro - dt * 36);
@@ -9330,14 +9521,48 @@
         if (engGain) engGain.gain.value = 0;
         if (grindGain) grindGain.gain.value = 0;
         if (sparkGain) sparkGain.gain.value = 0;
+        if (isOnlineGame() && running && !attractMode) {
+          if (netRole === 'host' && !paused) {
+            paused = true;
+            hostAutoPausedByTab = true;
+            document.getElementById('pause-btn').textContent = 'Resume (P)';
+            netBroadcast({ t: 'pause', val: true, reason: 'host_tab' });
+            openMenu(true, false, false);
+          } else if (netRole === 'guest' && netConn) {
+            boostHeld = false; brakeHeld = false;
+            syncTouchToggleUI();
+            netSendTo(netConn, { t: 'ctrl', b: false, k: false, away: true });
+          }
+        }
       } else {
         handleResize();
-        if (netRole === 'guest') lastHostPong = performance.now();
-        if (netRole === 'host' && netRoomCode && (!netSocket || netSocket.readyState !== WebSocket.OPEN)) {
-          hostOnlineRoom(netRoomCode);
+        lastTime = performance.now();
+        if (netRole === 'guest') {
+          lastHostPong = performance.now();
+          lastHostStateTs = performance.now();
+          if (netConn) netSendTo(netConn, { t: 'ctrl', b: false, k: false, away: false });
+        }
+        if (netRole === 'host') {
+          if (hostAutoPausedByTab && paused) {
+            hostAutoPausedByTab = false;
+            showToast('Welcome back — press P or click Resume to continue');
+          }
+          if (netRoomCode && (!netSocket || netSocket.readyState !== WebSocket.OPEN)) {
+            hostOnlineRoom(netRoomCode);
+          }
         }
       }
     });
+    // Background WebSocket keepalive so hidden tabs never trigger false 25s timeouts
+    setInterval(() => {
+      if (!document.hidden || !isOnlineGame() || netRole === 'none') return;
+      const ts = performance.now();
+      if (netRole === 'host') {
+        netConns.forEach(c => netSendTo(c, { t: 'ping', ts }));
+      } else if (netConn && netConn.open) {
+        netSendTo(netConn, { t: 'ping', ts });
+      }
+    }, 2500);
     document.getElementById('best').textContent = bestScore;
     document.getElementById('wins').textContent = wins;
 
