@@ -1081,7 +1081,44 @@
     background: rgba(244,63,94,0.26); border-color: #f43f5e; color: #fff;
     box-shadow: 0 0 10px rgba(244,63,94,0.35);
   }
-  #online-host-cfg.guest-locked .jug-seg-btn { pointer-events: none; opacity: 0.72; }
+  #online-host-cfg.guest-locked .jug-seg-btn,
+  #online-host-cfg.guest-locked .tc-swatch,
+  #online-host-cfg.guest-locked .tc-swap-btn { pointer-events: none; opacity: 0.72; }
+  .tc-subpanel {
+    display: none; margin-top: 10px; padding: 9px 11px; border-radius: 10px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.10), rgba(15,23,42,0.88));
+    border: 1px solid rgba(56,189,248,0.34);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .tc-subpanel.on { display: block; animation: jugSubIn 0.22s ease-out; }
+  .tc-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 7px; font-size: 10px; font-weight: 800; letter-spacing: 0.14em;
+    color: #7dd3fc; text-transform: uppercase;
+  }
+  .tc-head-right { display: flex; align-items: center; gap: 8px; }
+  .tc-pair-note { font-size: 9.5px; font-weight: 700; color: #cbd5e1; letter-spacing: 0.06em; }
+  .tc-swap-btn {
+    padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(125,211,252,0.45);
+    background: rgba(56,189,248,0.16); color: #e0f2fe; font-size: 9.5px; font-weight: 800;
+    letter-spacing: 0.08em; cursor: pointer; transition: all 0.14s ease; text-transform: uppercase;
+  }
+  .tc-swap-btn:hover { background: rgba(56,189,248,0.32); border-color: #38bdf8; color: #fff; }
+  .tc-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 600px) { .tc-rows { grid-template-columns: 1fr; } }
+  .tc-group { display: flex; flex-direction: column; gap: 5px; }
+  .tc-lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.12em; color: #cbd5e1; text-transform: uppercase; }
+  .tc-swatch-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tc-swatch {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22);
+    background: var(--sw-col, #38bdf8); cursor: pointer; padding: 0;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+  }
+  .tc-swatch:hover { transform: scale(1.14); border-color: rgba(255,255,255,0.85); }
+  .tc-swatch.selected {
+    transform: scale(1.16); border-color: #fff;
+    box-shadow: 0 0 0 2px rgba(15,23,42,0.9), 0 0 12px var(--sw-col, #38bdf8);
+  }
 </style>
 </head>
 <body>
@@ -1406,6 +1443,41 @@
                     <span class="ok-sub">Armored boss vs 3-life Hunters</span>
                   </div>
                 </button>
+              </div>
+              <div class="tc-subpanel" id="sp-team-colors">
+                <div class="tc-head">
+                  <span>TEAM CYCLE COLORS</span>
+                  <div class="tc-head-right">
+                    <span class="tc-pair-note" id="sp-tc-pair-note">CYAN vs AMBER</span>
+                    <button type="button" class="tc-swap-btn" id="sp-tc-swap-btn">⇄ Swap</button>
+                  </div>
+                </div>
+                <div class="tc-rows">
+                  <div class="tc-group">
+                    <span class="tc-lbl" id="sp-tc-lbl-0">Team A Color</span>
+                    <div class="tc-swatch-row" id="sp-tc-row-0">
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="38bdf8" title="Cyan" style="--sw-col:#38bdf8;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="f97316" title="Amber" style="--sw-col:#f97316;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="f43f5e" title="Crimson" style="--sw-col:#f43f5e;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="a855f7" title="Violet" style="--sw-col:#a855f7;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="facc15" title="Gold" style="--sw-col:#facc15;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="10b981" title="Emerald" style="--sw-col:#10b981;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="f8fafc" title="White" style="--sw-col:#f8fafc;"></button>
+                    </div>
+                  </div>
+                  <div class="tc-group">
+                    <span class="tc-lbl" id="sp-tc-lbl-1">Team B Color</span>
+                    <div class="tc-swatch-row" id="sp-tc-row-1">
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="38bdf8" title="Cyan" style="--sw-col:#38bdf8;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="f97316" title="Amber" style="--sw-col:#f97316;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="f43f5e" title="Crimson" style="--sw-col:#f43f5e;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="a855f7" title="Violet" style="--sw-col:#a855f7;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="facc15" title="Gold" style="--sw-col:#facc15;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="10b981" title="Emerald" style="--sw-col:#10b981;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="f8fafc" title="White" style="--sw-col:#f8fafc;"></button>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="jug-subpanel" id="sp-jug-opts">
                 <div class="jug-sub-head">
@@ -1799,6 +1871,41 @@
                     <span class="ok-sub">Armored boss vs 3-life Hunters</span>
                   </div>
                 </button>
+              </div>
+              <div class="tc-subpanel" id="online-team-colors">
+                <div class="tc-head">
+                  <span>TEAM CYCLE COLORS</span>
+                  <div class="tc-head-right">
+                    <span class="tc-pair-note" id="online-tc-pair-note">CYAN vs AMBER</span>
+                    <button type="button" class="tc-swap-btn" id="online-tc-swap-btn">⇄ Swap</button>
+                  </div>
+                </div>
+                <div class="tc-rows">
+                  <div class="tc-group">
+                    <span class="tc-lbl" id="online-tc-lbl-0">Team A Color</span>
+                    <div class="tc-swatch-row" id="online-tc-row-0">
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="38bdf8" title="Cyan" style="--sw-col:#38bdf8;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="f97316" title="Amber" style="--sw-col:#f97316;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="f43f5e" title="Crimson" style="--sw-col:#f43f5e;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="a855f7" title="Violet" style="--sw-col:#a855f7;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="facc15" title="Gold" style="--sw-col:#facc15;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="10b981" title="Emerald" style="--sw-col:#10b981;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="0" data-tc-hex="f8fafc" title="White" style="--sw-col:#f8fafc;"></button>
+                    </div>
+                  </div>
+                  <div class="tc-group">
+                    <span class="tc-lbl" id="online-tc-lbl-1">Team B Color</span>
+                    <div class="tc-swatch-row" id="online-tc-row-1">
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="38bdf8" title="Cyan" style="--sw-col:#38bdf8;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="f97316" title="Amber" style="--sw-col:#f97316;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="f43f5e" title="Crimson" style="--sw-col:#f43f5e;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="a855f7" title="Violet" style="--sw-col:#a855f7;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="facc15" title="Gold" style="--sw-col:#facc15;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="10b981" title="Emerald" style="--sw-col:#10b981;"></button>
+                      <button type="button" class="tc-swatch" data-tc-slot="1" data-tc-hex="f8fafc" title="White" style="--sw-col:#f8fafc;"></button>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="jug-subpanel" id="online-jug-opts">
                 <div class="jug-sub-head">
@@ -2231,8 +2338,32 @@
     overcharge: 'Overcharge',
     juggernaut: 'Juggernaut'
   };
-  const TEAM_COLORS = [0x38bdf8, 0xf97316];
+  const TEAM_COLOR_PALETTE = [
+    { hex: 0x38bdf8, name: 'CYAN', tag: 'CYA' },
+    { hex: 0xf97316, name: 'AMBER', tag: 'AMB' },
+    { hex: 0xf43f5e, name: 'CRIMSON', tag: 'CRM' },
+    { hex: 0xa855f7, name: 'VIOLET', tag: 'VLT' },
+    { hex: 0xfacc15, name: 'GOLD', tag: 'GLD' },
+    { hex: 0x10b981, name: 'EMERALD', tag: 'EMR' },
+    { hex: 0xf8fafc, name: 'WHITE', tag: 'WHT' }
+  ];
+  const VALID_TEAM_HEXES = TEAM_COLOR_PALETTE.map(p => p.hex);
+  function teamColorInfo(hex) {
+    return TEAM_COLOR_PALETTE.find(p => p.hex === hex) || TEAM_COLOR_PALETTE[0];
+  }
+  function hexToCss(hex) {
+    return '#' + (hex & 0xffffff).toString(16).padStart(6, '0');
+  }
+  let TEAM_COLORS = [0x38bdf8, 0xf97316];
+  let JUG_COLORS = [0x38bdf8, 0xf43f5e];
   const TEAM_NAMES = ['CYAN', 'AMBER'];
+  const TEAM_TAGS = ['CYA', 'AMB'];
+  function syncTeamColorNames() {
+    const i0 = teamColorInfo(TEAM_COLORS[0]);
+    const i1 = teamColorInfo(TEAM_COLORS[1]);
+    TEAM_NAMES[0] = i0.name; TEAM_NAMES[1] = i1.name;
+    TEAM_TAGS[0] = i0.tag; TEAM_TAGS[1] = i1.tag;
+  }
   let objGroup = null;
   let objState = null;
   let jugArmorMax = 3;
@@ -2702,6 +2833,17 @@
     if (savedJugArm >= 2 && savedJugArm <= 5) jugArmorMax = savedJugArm;
     const savedJugAsg = localStorage.getItem('gc_obsidian_jug_assign');
     if (savedJugAsg && VALID_JUG_ASSIGNS.includes(savedJugAsg)) jugAssign = savedJugAsg;
+    try {
+      const savedTc = JSON.parse(localStorage.getItem('gc_obsidian_team_colors') || 'null');
+      if (Array.isArray(savedTc) && savedTc.length === 2 && VALID_TEAM_HEXES.includes(savedTc[0]) && VALID_TEAM_HEXES.includes(savedTc[1]) && savedTc[0] !== savedTc[1]) {
+        TEAM_COLORS = [savedTc[0], savedTc[1]];
+      }
+      const savedJc = JSON.parse(localStorage.getItem('gc_obsidian_jug_colors') || 'null');
+      if (Array.isArray(savedJc) && savedJc.length === 2 && VALID_TEAM_HEXES.includes(savedJc[0]) && VALID_TEAM_HEXES.includes(savedJc[1]) && savedJc[0] !== savedJc[1]) {
+        JUG_COLORS = [savedJc[0], savedJc[1]];
+      }
+    } catch (_) {}
+    syncTeamColorNames();
     const savedRules = localStorage.getItem('gc_obsidian_rules');
     if (['classic', 'powerups', 'storm', 'blitz'].includes(savedRules)) combatRules = savedRules;
     const savedTheme = localStorage.getItem('gc_obsidian_theme');
@@ -5063,7 +5205,7 @@
           initialJug = Math.floor(Math.random() * cycles.length);
         }
       }
-      const jugRing = buildObjectiveBeacon(0xf43f5e, 3.8, 18);
+      const jugRing = buildObjectiveBeacon(JUG_COLORS[1], 3.8, 18);
       objGroup.add(jugRing);
       const jugDuration = (arenaMode === 'open') ? 90 : 300;
       objState = {
@@ -5094,13 +5236,13 @@
       c.wallCrackCd = 0;
       c.maxRubber = isJug ? 6.4 : 3.2;
       c.rubber = Math.min(c.maxRubber, isJug ? 6.4 : 3.2);
-      applyTeamCycleColor(c, isJug ? 0xf43f5e : 0x38bdf8);
+      applyTeamCycleColor(c, isJug ? JUG_COLORS[1] : JUG_COLORS[0]);
       if (c.mesh) c.mesh.scale.set(isJug ? 1.32 : 1, isJug ? 1.32 : 1, isJug ? 1.32 : 1);
       if (isJug) {
-        attachCycleAura(c, 0xf43f5e, 2.9);
+        attachCycleAura(c, JUG_COLORS[1], 2.9);
         c.segments.forEach(seg => { seg.isBoss = true; updateSegmentMesh(seg); });
       } else {
-        attachCycleAura(c, 0x38bdf8, 2.15);
+        attachCycleAura(c, JUG_COLORS[0], 2.15);
       }
     });
     const jc = cycles[newIdx];
@@ -5312,14 +5454,14 @@
     const subEl = document.getElementById('obj-hud-sub');
     if (objState.mode === 'tdm') {
       tagEl.textContent = 'TDM 2v2';
-      mainEl.textContent = 'CYAN ' + objState.scores[0] + ' — ' + objState.scores[1] + ' AMBER';
+      mainEl.textContent = TEAM_NAMES[0] + ' ' + objState.scores[0] + ' — ' + objState.scores[1] + ' ' + TEAM_NAMES[1];
       subEl.textContent = 'FIRST TO ' + objState.target + ' · ' + Math.ceil(Math.max(0, objState.timeLeft)) + 's';
     } else if (objState.mode === 'ctf') {
       tagEl.textContent = 'CTF';
       const f0 = objState.flags[0].carrier >= 0 ? 'TAKEN' : (objState.flags[0].atHome ? 'HOME' : 'DROP');
       const f1 = objState.flags[1].carrier >= 0 ? 'TAKEN' : (objState.flags[1].atHome ? 'HOME' : 'DROP');
-      mainEl.textContent = 'CYAN ' + objState.scores[0] + ' — ' + objState.scores[1] + ' AMBER';
-      subEl.textContent = 'CYA:' + f0 + ' · AMB:' + f1 + ' · ' + Math.ceil(Math.max(0, objState.timeLeft)) + 's';
+      mainEl.textContent = TEAM_NAMES[0] + ' ' + objState.scores[0] + ' — ' + objState.scores[1] + ' ' + TEAM_NAMES[1];
+      subEl.textContent = TEAM_TAGS[0] + ':' + f0 + ' · ' + TEAM_TAGS[1] + ':' + f1 + ' · ' + Math.ceil(Math.max(0, objState.timeLeft)) + 's';
     } else if (objState.mode === 'koth') {
       tagEl.textContent = 'KING OF GRID';
       let bestI = 0;
@@ -5393,7 +5535,7 @@
       if (jc && jc.alive) {
         objState.jugRing.position.set(jc.x, jc.y || 0, jc.z);
         if (objState.jugRing.userData.outerRing) objState.jugRing.userData.outerRing.rotation.z = nowT * 1.5;
-        if (Math.random() < 0.5) spawnSpark(jc.x, jc.z, 0xf43f5e);
+        if (Math.random() < 0.5) spawnSpark(jc.x, jc.z, JUG_COLORS[1]);
       }
     }
 
@@ -5420,11 +5562,11 @@
         const aliveI = cycles.findIndex(c => c.team === t && c.alive);
         return aliveI >= 0 ? aliveI : Math.max(0, cycles.findIndex(c => c.team === t));
       };
-      if (objState.scores[0] >= objState.target) return { winnerTeam: 0, winnerIdx: pickTeamWinIdx(0), winnerText: 'CYAN TEAM VICTORY!' };
-      if (objState.scores[1] >= objState.target) return { winnerTeam: 1, winnerIdx: pickTeamWinIdx(1), winnerText: 'AMBER TEAM VICTORY!' };
+      if (objState.scores[0] >= objState.target) return { winnerTeam: 0, winnerIdx: pickTeamWinIdx(0), winnerText: TEAM_NAMES[0] + ' TEAM VICTORY!' };
+      if (objState.scores[1] >= objState.target) return { winnerTeam: 1, winnerIdx: pickTeamWinIdx(1), winnerText: TEAM_NAMES[1] + ' TEAM VICTORY!' };
       if (objState.timeLeft <= 0) {
-        if (objState.scores[0] > objState.scores[1]) return { winnerTeam: 0, winnerIdx: 0, winnerText: 'CYAN TEAM WINS ON TIME!' };
-        if (objState.scores[1] > objState.scores[0]) return { winnerTeam: 1, winnerIdx: 1, winnerText: 'AMBER TEAM WINS ON TIME!' };
+        if (objState.scores[0] > objState.scores[1]) return { winnerTeam: 0, winnerIdx: 0, winnerText: TEAM_NAMES[0] + ' TEAM WINS ON TIME!' };
+        if (objState.scores[1] > objState.scores[0]) return { winnerTeam: 1, winnerIdx: 1, winnerText: TEAM_NAMES[1] + ' TEAM WINS ON TIME!' };
         return { winnerTeam: -1, winnerIdx: -1, winnerText: 'TDM GRID DRAW' };
       }
     } else if (objState.mode === 'ctf') {
@@ -5484,11 +5626,11 @@
         const aliveI = cycles.findIndex(c => c.team === t && c.alive);
         return aliveI >= 0 ? aliveI : Math.max(0, cycles.findIndex(c => c.team === t));
       };
-      if (objState.scores[0] >= objState.target) return { winnerTeam: 0, winnerIdx: pickCtfWinIdx(0), winnerText: 'CYAN TEAM CAPTURE VICTORY!' };
-      if (objState.scores[1] >= objState.target) return { winnerTeam: 1, winnerIdx: pickCtfWinIdx(1), winnerText: 'AMBER TEAM CAPTURE VICTORY!' };
+      if (objState.scores[0] >= objState.target) return { winnerTeam: 0, winnerIdx: pickCtfWinIdx(0), winnerText: TEAM_NAMES[0] + ' TEAM CAPTURE VICTORY!' };
+      if (objState.scores[1] >= objState.target) return { winnerTeam: 1, winnerIdx: pickCtfWinIdx(1), winnerText: TEAM_NAMES[1] + ' TEAM CAPTURE VICTORY!' };
       if (objState.timeLeft <= 0) {
-        if (objState.scores[0] > objState.scores[1]) return { winnerTeam: 0, winnerIdx: 0, winnerText: 'CYAN TEAM WINS CTF!' };
-        if (objState.scores[1] > objState.scores[0]) return { winnerTeam: 1, winnerIdx: 1, winnerText: 'AMBER TEAM WINS CTF!' };
+        if (objState.scores[0] > objState.scores[1]) return { winnerTeam: 0, winnerIdx: 0, winnerText: TEAM_NAMES[0] + ' TEAM WINS CTF!' };
+        if (objState.scores[1] > objState.scores[0]) return { winnerTeam: 1, winnerIdx: 1, winnerText: TEAM_NAMES[1] + ' TEAM WINS CTF!' };
         return { winnerTeam: -1, winnerIdx: -1, winnerText: 'CTF GRID DRAW' };
       }
     } else if (objState.mode === 'koth') {
@@ -5967,7 +6109,7 @@
       cfg: {
         obj: objectiveMode, arena: arenaMode, rules: combatRules, spawn: spawnPattern, theme: arenaTheme,
         speed: speedMult, trail: trailMode, ai: aiDiff, series: seriesTarget,
-        jArm: jugArmorMax, jAsg: jugAssign
+        jArm: jugArmorMax, jAsg: jugAssign, tc: TEAM_COLORS.slice(0, 2), jc: JUG_COLORS.slice(0, 2)
       }
     });
   }
@@ -6344,6 +6486,12 @@
         }
         if (typeof msg.cfg.jArm === 'number' && msg.cfg.jArm >= 2 && msg.cfg.jArm <= 5) jugArmorMax = Math.round(msg.cfg.jArm);
         if (VALID_JUG_ASSIGNS.includes(msg.cfg.jAsg)) jugAssign = msg.cfg.jAsg;
+        if (Array.isArray(msg.cfg.tc) && msg.cfg.tc.length === 2 && VALID_TEAM_HEXES.includes(msg.cfg.tc[0]) && VALID_TEAM_HEXES.includes(msg.cfg.tc[1]) && msg.cfg.tc[0] !== msg.cfg.tc[1]) {
+          TEAM_COLORS = [msg.cfg.tc[0], msg.cfg.tc[1]]; syncTeamColorNames();
+        }
+        if (Array.isArray(msg.cfg.jc) && msg.cfg.jc.length === 2 && VALID_TEAM_HEXES.includes(msg.cfg.jc[0]) && VALID_TEAM_HEXES.includes(msg.cfg.jc[1]) && msg.cfg.jc[0] !== msg.cfg.jc[1]) {
+          JUG_COLORS = [msg.cfg.jc[0], msg.cfg.jc[1]];
+        }
         if (validArenas.includes(msg.cfg.arena)) {
           arenaMode = msg.cfg.arena;
           const el = document.getElementById('arena-select'); if (el) el.value = arenaMode;
@@ -6403,6 +6551,12 @@
       trailMode = validTrails.includes(msg.trail) ? msg.trail : 'forever';
       objectiveMode = VALID_OBJ_MODES.includes(msg.obj) ? msg.obj : 'survival';
       if (typeof msg.jArm === 'number' && msg.jArm >= 2 && msg.jArm <= 5) jugArmorMax = Math.round(msg.jArm);
+      if (Array.isArray(msg.tc) && msg.tc.length === 2 && VALID_TEAM_HEXES.includes(msg.tc[0]) && VALID_TEAM_HEXES.includes(msg.tc[1]) && msg.tc[0] !== msg.tc[1]) {
+        TEAM_COLORS = [msg.tc[0], msg.tc[1]]; syncTeamColorNames();
+      }
+      if (Array.isArray(msg.jc) && msg.jc.length === 2 && VALID_TEAM_HEXES.includes(msg.jc[0]) && VALID_TEAM_HEXES.includes(msg.jc[1]) && msg.jc[0] !== msg.jc[1]) {
+        JUG_COLORS = [msg.jc[0], msg.jc[1]];
+      }
       combatRules = validRules.includes(msg.rules) ? msg.rules : 'classic';
       if (validSpawns.includes(msg.spawn)) spawnPattern = msg.spawn;
       if (validThemes.includes(msg.theme)) applyArenaTheme(msg.theme);
@@ -6728,7 +6882,7 @@
           tag.style.color = hex;
           const teamPrefix = (objState && objState.mode === 'juggernaut')
             ? (c.isJuggernaut ? '[BOSS] ' : '[HNT ♥' + Math.max(0, c.lives || 0) + '] ')
-            : (c.team >= 0 ? '[' + (c.team === 0 ? 'CYA' : 'AMB') + '] ' : '');
+            : (c.team >= 0 ? '[' + (TEAM_TAGS[c.team] || 'TM') + '] ' : '');
           tag.textContent = teamPrefix + c.id;
           frag.appendChild(tag);
         }
@@ -6834,6 +6988,7 @@
         t: 'start', mode: gameMode, obj: objectiveMode, arena: arenaMode, trail: trailMode, speed: speedMult, series: seriesTarget,
         rules: combatRules, theme: arenaTheme, spawn: spawnPattern,
         jArm: jugArmorMax, jugIdx: (objState && objState.mode === 'juggernaut') ? objState.jugIdx : -1,
+        tc: TEAM_COLORS.slice(0, 2), jc: JUG_COLORS.slice(0, 2),
         teams: cycles.map(c => c.team >= 0 ? c.team : -1),
         colors: cycles.map(c => c.color), ids: cycles.map(c => c.id),
         slots: cycles.map(c => c.slotIdx),
@@ -8208,12 +8363,12 @@
     if (objState) {
       if (objState.mode === 'ctf') {
         objState.bases.forEach((b, i) => {
-          ctx.strokeStyle = i === 0 ? '#38bdf8' : '#f97316';
+          ctx.strokeStyle = hexToCss(TEAM_COLORS[i] || 0x38bdf8);
           ctx.lineWidth = 1.6;
           ctx.strokeRect((b.x + HALF) * scale - 4, (b.z + HALF) * scale - 4, 8, 8);
         });
         objState.flags.forEach((fl, i) => {
-          ctx.fillStyle = i === 0 ? '#38bdf8' : '#f97316';
+          ctx.fillStyle = hexToCss(TEAM_COLORS[i] || 0x38bdf8);
           ctx.beginPath(); ctx.arc((fl.x + HALF) * scale, (fl.z + HALF) * scale, 3.6, 0, Math.PI * 2); ctx.fill();
         });
       } else if (objState.mode === 'koth') {
@@ -8227,7 +8382,7 @@
         ctx.beginPath(); ctx.arc((objState.cx + HALF) * scale, (objState.cz + HALF) * scale, 4.2, 0, Math.PI * 2); ctx.fill();
       } else if (objState.mode === 'juggernaut' && cycles[objState.jugIdx] && cycles[objState.jugIdx].alive) {
         const jc = cycles[objState.jugIdx];
-        ctx.strokeStyle = '#f43f5e';
+        ctx.strokeStyle = hexToCss(JUG_COLORS[1]);
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc((jc.x + HALF) * scale, (jc.z + HALF) * scale, 5.2, 0, Math.PI * 2); ctx.stroke();
       }
@@ -8609,6 +8764,26 @@
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       setTxt('sp-rail-0', spCycleNice);
       const isJugSel = objVal === 'juggernaut';
+      const isAnyTeamSel = objVal === 'tdm' || objVal === 'ctf' || isJugSel;
+      const activePair = isJugSel ? JUG_COLORS : TEAM_COLORS;
+      const c0Info = teamColorInfo(activePair[0]);
+      const c1Info = teamColorInfo(activePair[1]);
+      const pairNote = isJugSel
+        ? ('HUNTERS: ' + c0Info.name + ' · BOSS: ' + c1Info.name)
+        : (c0Info.name + ' vs ' + c1Info.name);
+      ['sp', 'online'].forEach(pfx => {
+        const panel = document.getElementById(pfx + '-team-colors');
+        if (panel) panel.classList.toggle('on', isAnyTeamSel);
+        setTxt(pfx + '-tc-pair-note', pairNote);
+        setTxt(pfx + '-tc-lbl-0', isJugSel ? 'Hunters Team Color' : 'Team A Color');
+        setTxt(pfx + '-tc-lbl-1', isJugSel ? 'Juggernaut Boss Color' : 'Team B Color');
+        [0, 1].forEach(slot => {
+          const targetHex = (activePair[slot] & 0xffffff).toString(16).padStart(6, '0');
+          document.querySelectorAll('#' + pfx + '-tc-row-' + slot + ' .tc-swatch').forEach(sw => {
+            sw.classList.toggle('selected', sw.dataset.tcHex === targetHex);
+          });
+        });
+      });
       const jugTimerSec = (arenaVal === 'open') ? 90 : 300;
       const jugTimerStr = 'Hunters: 3 Lives · Survive ' + jugTimerSec + 's';
       const spJugEl = document.getElementById('sp-jug-opts');
@@ -8986,6 +9161,55 @@
     document.querySelectorAll('#online-jug-armor-seg .jug-seg-btn').forEach(b => b.addEventListener('click', () => { if (netRole !== 'guest') setJugArmor(b.dataset.jugArmor, true); }));
     document.querySelectorAll('#sp-jug-assign-seg .jug-seg-btn').forEach(b => b.addEventListener('click', () => setJugAssign(b.dataset.jugAssign, false)));
     document.querySelectorAll('#online-jug-assign-seg .jug-seg-btn').forEach(b => b.addEventListener('click', () => { if (netRole !== 'guest') setJugAssign(b.dataset.jugAssign, true); }));
+    function setTeamColorSlot(slot, hexVal, broadcast) {
+      if (!VALID_TEAM_HEXES.includes(hexVal)) return;
+      playUiClick(760);
+      const isJug = objectiveMode === 'juggernaut';
+      const arr = isJug ? JUG_COLORS : TEAM_COLORS;
+      const other = slot === 0 ? 1 : 0;
+      if (arr[other] === hexVal) {
+        arr[other] = arr[slot];
+      }
+      arr[slot] = hexVal;
+      if (!isJug) {
+        syncTeamColorNames();
+        try { localStorage.setItem('gc_obsidian_team_colors', JSON.stringify(TEAM_COLORS)); } catch (_) {}
+      } else {
+        try { localStorage.setItem('gc_obsidian_jug_colors', JSON.stringify(JUG_COLORS)); } catch (_) {}
+      }
+      syncMenuSummaries();
+      if (broadcast && netRole === 'host') broadcastRoster();
+    }
+    function swapTeamColors(broadcast) {
+      playUiClick(820);
+      const isJug = objectiveMode === 'juggernaut';
+      const arr = isJug ? JUG_COLORS : TEAM_COLORS;
+      const tmp = arr[0]; arr[0] = arr[1]; arr[1] = tmp;
+      if (!isJug) {
+        syncTeamColorNames();
+        try { localStorage.setItem('gc_obsidian_team_colors', JSON.stringify(TEAM_COLORS)); } catch (_) {}
+      } else {
+        try { localStorage.setItem('gc_obsidian_jug_colors', JSON.stringify(JUG_COLORS)); } catch (_) {}
+      }
+      syncMenuSummaries();
+      if (broadcast && netRole === 'host') broadcastRoster();
+    }
+    ['sp', 'online'].forEach(pfx => {
+      const isOn = pfx === 'online';
+      document.querySelectorAll('#' + pfx + '-team-colors .tc-swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          if (isOn && netRole === 'guest') return;
+          setTeamColorSlot(Number(sw.dataset.tcSlot) === 1 ? 1 : 0, parseInt(sw.dataset.tcHex, 16), isOn);
+        });
+      });
+      const swapBtn = document.getElementById(pfx + '-tc-swap-btn');
+      if (swapBtn) {
+        swapBtn.addEventListener('click', () => {
+          if (isOn && netRole === 'guest') return;
+          swapTeamColors(isOn);
+        });
+      }
+    });
 
     // Promoted Combat Add-On Cards (Stacks on top of any Game Mode)
     document.querySelectorAll('#rules-cards .rule-mini-card').forEach(card => {
