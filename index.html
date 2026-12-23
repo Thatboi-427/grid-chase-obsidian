@@ -1052,6 +1052,36 @@
   @media (max-width: 768px) {
     .guide-grid { grid-template-columns: 1fr; }
   }
+  .jug-subpanel {
+    display: none; margin-top: 10px; padding: 9px 11px; border-radius: 10px;
+    background: linear-gradient(135deg, rgba(244,63,94,0.12), rgba(15,23,42,0.86));
+    border: 1px solid rgba(244,63,94,0.38);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .jug-subpanel.on { display: block; animation: jugSubIn 0.22s ease-out; }
+  @keyframes jugSubIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .jug-sub-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 7px; font-size: 10px; font-weight: 800; letter-spacing: 0.14em;
+    color: #fda4af; text-transform: uppercase;
+  }
+  .jug-sub-meta { font-size: 9.5px; font-weight: 600; color: #94a3b8; letter-spacing: 0.04em; text-transform: none; }
+  .jug-sub-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 600px) { .jug-sub-rows { grid-template-columns: 1fr; } }
+  .jug-sub-group { display: flex; flex-direction: column; gap: 4px; }
+  .jug-sub-lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.12em; color: #cbd5e1; text-transform: uppercase; }
+  .jug-seg-row { display: flex; gap: 4px; }
+  .jug-seg-btn {
+    flex: 1; padding: 5px 6px; border-radius: 7px; border: 1px solid rgba(148,163,184,0.28);
+    background: rgba(15,23,42,0.78); color: #cbd5e1; font-size: 10.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s ease; text-align: center;
+  }
+  .jug-seg-btn:hover { border-color: rgba(244,63,94,0.65); color: #fff; }
+  .jug-seg-btn.selected {
+    background: rgba(244,63,94,0.26); border-color: #f43f5e; color: #fff;
+    box-shadow: 0 0 10px rgba(244,63,94,0.35);
+  }
+  #online-host-cfg.guest-locked .jug-seg-btn { pointer-events: none; opacity: 0.72; }
 </style>
 </head>
 <body>
@@ -1371,11 +1401,36 @@
                 <button type="button" class="ok-card obj-mode-card" data-obj="juggernaut" style="--ok-accent:#f43f5e;--stagger:5;">
                   <span class="ok-lock">SET</span>
                   <div class="ok-inner">
-                    <span class="ok-mode-glyph">⛨ 1v3 BOSS</span>
+                    <span class="ok-mode-glyph">⛨ 1v3 BOSS RAID</span>
                     <span class="ok-title">Juggernaut</span>
-                    <span class="ok-sub">Armored boss vs 3 hunters</span>
+                    <span class="ok-sub">Armored boss vs 3-life Hunters</span>
                   </div>
                 </button>
+              </div>
+              <div class="jug-subpanel" id="sp-jug-opts">
+                <div class="jug-sub-head">
+                  <span>⛨ JUGGERNAUT BOSS RULES</span>
+                  <span class="jug-sub-meta" id="sp-jug-timer-note">Hunters: 3 Lives · Survive 90s</span>
+                </div>
+                <div class="jug-sub-rows">
+                  <div class="jug-sub-group">
+                    <span class="jug-sub-lbl">Boss Armor Charges</span>
+                    <div class="jug-seg-row" id="sp-jug-armor-seg">
+                      <button type="button" class="jug-seg-btn" data-jug-armor="2">2</button>
+                      <button type="button" class="jug-seg-btn selected" data-jug-armor="3">3</button>
+                      <button type="button" class="jug-seg-btn" data-jug-armor="4">4</button>
+                      <button type="button" class="jug-seg-btn" data-jug-armor="5">5</button>
+                    </div>
+                  </div>
+                  <div class="jug-sub-group">
+                    <span class="jug-sub-lbl">Boss Assignment</span>
+                    <div class="jug-seg-row" id="sp-jug-assign-seg">
+                      <button type="button" class="jug-seg-btn selected" data-jug-assign="random">Random</button>
+                      <button type="button" class="jug-seg-btn" data-jug-assign="p1">You</button>
+                      <button type="button" class="jug-seg-btn" data-jug-assign="rotate">Rotate</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1739,11 +1794,36 @@
                 <button type="button" class="ok-card oa-pill" data-obj="juggernaut" style="--ok-accent:#f43f5e;--stagger:5;">
                   <span class="ok-lock">SET</span>
                   <div class="ok-inner">
-                    <span class="ok-mode-glyph">⛨ 1v3 BOSS</span>
+                    <span class="ok-mode-glyph">⛨ 1v3 BOSS RAID</span>
                     <span class="ok-title">Juggernaut</span>
-                    <span class="ok-sub">Armored boss vs 3 hunters</span>
+                    <span class="ok-sub">Armored boss vs 3-life Hunters</span>
                   </div>
                 </button>
+              </div>
+              <div class="jug-subpanel" id="online-jug-opts">
+                <div class="jug-sub-head">
+                  <span>⛨ JUGGERNAUT BOSS RULES</span>
+                  <span class="jug-sub-meta" id="online-jug-timer-note">Hunters: 3 Lives · Survive 90s</span>
+                </div>
+                <div class="jug-sub-rows">
+                  <div class="jug-sub-group">
+                    <span class="jug-sub-lbl">Boss Armor Charges</span>
+                    <div class="jug-seg-row" id="online-jug-armor-seg">
+                      <button type="button" class="jug-seg-btn" data-jug-armor="2">2</button>
+                      <button type="button" class="jug-seg-btn selected" data-jug-armor="3">3</button>
+                      <button type="button" class="jug-seg-btn" data-jug-armor="4">4</button>
+                      <button type="button" class="jug-seg-btn" data-jug-armor="5">5</button>
+                    </div>
+                  </div>
+                  <div class="jug-sub-group">
+                    <span class="jug-sub-lbl">Boss Assignment</span>
+                    <div class="jug-seg-row" id="online-jug-assign-seg">
+                      <button type="button" class="jug-seg-btn selected" data-jug-assign="random">Random</button>
+                      <button type="button" class="jug-seg-btn" data-jug-assign="p1">Host</button>
+                      <button type="button" class="jug-seg-btn" data-jug-assign="rotate">Rotate</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -2155,6 +2235,10 @@
   const TEAM_NAMES = ['CYAN', 'AMBER'];
   let objGroup = null;
   let objState = null;
+  let jugArmorMax = 3;
+  let jugAssign = 'random';
+  let jugRotateIdx = 0;
+  const VALID_JUG_ASSIGNS = ['random', 'p1', 'rotate'];
   const RESPAWN_DELAY = 2.8;
   let lastRespawnTickInt = -1;
   let arenaHalf = HALF, stormActive = false, stormWarned = false, stormWallGroup = null;
@@ -2614,6 +2698,10 @@
     if (savedName) playerName = sanitizeCallsign(savedName, 'PLAYER 1');
     const savedObj = localStorage.getItem('gc_obsidian_obj_mode');
     if (savedObj && VALID_OBJ_MODES.includes(savedObj)) objectiveMode = savedObj;
+    const savedJugArm = parseInt(localStorage.getItem('gc_obsidian_jug_armor'), 10);
+    if (savedJugArm >= 2 && savedJugArm <= 5) jugArmorMax = savedJugArm;
+    const savedJugAsg = localStorage.getItem('gc_obsidian_jug_assign');
+    if (savedJugAsg && VALID_JUG_ASSIGNS.includes(savedJugAsg)) jugAssign = savedJugAsg;
     const savedRules = localStorage.getItem('gc_obsidian_rules');
     if (['classic', 'powerups', 'storm', 'blitz'].includes(savedRules)) combatRules = savedRules;
     const savedTheme = localStorage.getItem('gc_obsidian_theme');
@@ -4683,12 +4771,12 @@
       const r1 = document.getElementById('respawn-p1'), n1 = document.getElementById('respawn-p1-num');
       const r2 = document.getElementById('respawn-p2'), n2 = document.getElementById('respawn-p2-num');
       if (r1 && n1) {
-        const show1 = !!(c1 && !c1.alive && !c1.disconnected && c1.respawnTimer > 0);
+        const show1 = !!(c1 && !c1.alive && !c1.disconnected && !c1.eliminated && c1.respawnTimer > 0);
         r1.classList.toggle('on', show1);
         if (show1) n1.textContent = c1.respawnTimer.toFixed(1) + 's';
       }
       if (r2 && n2) {
-        const show2 = !!(c2 && !c2.alive && !c2.disconnected && c2.respawnTimer > 0);
+        const show2 = !!(c2 && !c2.alive && !c2.disconnected && !c2.eliminated && c2.respawnTimer > 0);
         r2.classList.toggle('on', show2);
         if (show2) n2.textContent = c2.respawnTimer.toFixed(1) + 's';
       }
@@ -4699,7 +4787,7 @@
     if (r2) r2.classList.remove('on');
     const rEl = document.getElementById('respawn-hud');
     if (!rEl) return;
-    if (myCyc && !myCyc.alive && !myCyc.disconnected) {
+    if (myCyc && !myCyc.alive && !myCyc.disconnected && !myCyc.eliminated && (myCyc.respawnTimer || 0) > 0) {
       const rem = Math.max(0, myCyc.respawnTimer || 0);
       rEl.classList.add('on');
       const numEl = document.getElementById('respawn-num');
@@ -4860,10 +4948,10 @@
     playTone(620, 0.16, 'triangle', 0.09, 980);
   }
 
-  function initObjectiveMode(isGuestSync, teamOverrides) {
+  function initObjectiveMode(isGuestSync, teamOverrides, jugIdxOverride) {
     clearObjectiveVisuals();
     if (attractMode || objectiveMode === 'survival') {
-      cycles.forEach(c => { c.team = -1; c.respawnTimer = 0; c.isJuggernaut = false; c.jugArmor = 0; c.mesh.scale.set(1, 1, 1); });
+      cycles.forEach(c => { c.team = -1; c.respawnTimer = 0; c.isJuggernaut = false; c.jugArmor = 0; c.lives = 0; c.eliminated = false; c.wallCrackCd = 0; c.mesh.scale.set(1, 1, 1); });
       return;
     }
     objGroup = new THREE.Group();
@@ -4874,6 +4962,9 @@
       c.respawnTimer = 0;
       c.isJuggernaut = false;
       c.jugArmor = 0;
+      c.lives = 0;
+      c.eliminated = false;
+      c.wallCrackCd = 0;
       c.mesh.scale.set(1, 1, 1);
       if (isTeamMode) {
         c.team = (Array.isArray(teamOverrides) && Number.isInteger(teamOverrides[i])) ? teamOverrides[i] : (i % 2);
@@ -4934,14 +5025,30 @@
         points: cycles.map(() => 0), target: 35, coreMesh
       };
     } else if (objectiveMode === 'juggernaut') {
-      const initialJug = cycles.length > 1 ? 1 : 0;
-      const jugRing = buildObjectiveBeacon(0xf43f5e, 3.6, 16);
+      let initialJug = 0;
+      if (isGuestSync && Number.isInteger(jugIdxOverride) && jugIdxOverride >= 0 && jugIdxOverride < cycles.length) {
+        initialJug = jugIdxOverride;
+      } else if (cycles.length > 1) {
+        if (jugAssign === 'p1') initialJug = 0;
+        else if (jugAssign === 'rotate') {
+          initialJug = jugRotateIdx % cycles.length;
+          jugRotateIdx = (jugRotateIdx + 1) % cycles.length;
+        } else {
+          initialJug = Math.floor(Math.random() * cycles.length);
+        }
+      }
+      const jugRing = buildObjectiveBeacon(0xf43f5e, 3.8, 18);
       objGroup.add(jugRing);
+      const jugDuration = (arenaMode === 'open') ? 90 : 300;
       objState = {
-        mode: 'juggernaut', jugIdx: initialJug, armor: 2,
-        points: cycles.map(() => 0), target: 30, jugRing
+        mode: 'juggernaut', jugIdx: initialJug, armor: jugArmorMax, maxArmor: jugArmorMax,
+        timeLeft: jugDuration, bossDead: false, jugRing
       };
       applyJuggernautRole(initialJug, true);
+      const jc0 = cycles[initialJug];
+      if (jc0 && !attractMode) {
+        showCallout(jc0.id + ' IS THE JUGGERNAUT! (⛨' + jugArmorMax + ')', true);
+      }
     }
     updateObjectiveHud();
   }
@@ -4949,18 +5056,24 @@
   function applyJuggernautRole(newIdx, silent) {
     if (!objState || objState.mode !== 'juggernaut') return;
     objState.jugIdx = newIdx;
-    objState.armor = 2;
+    const maxArm = objState.maxArmor || jugArmorMax || 3;
+    objState.armor = maxArm;
     cycles.forEach((c, i) => {
       const isJug = i === newIdx;
       c.isJuggernaut = isJug;
-      c.jugArmor = isJug ? 2 : 0;
+      c.team = isJug ? 1 : 0;
+      c.jugArmor = isJug ? maxArm : 0;
+      c.lives = isJug ? 1 : 3;
+      c.eliminated = false;
+      c.wallCrackCd = 0;
       c.maxRubber = isJug ? 6.4 : 3.2;
       c.rubber = Math.min(c.maxRubber, isJug ? 6.4 : 3.2);
       if (c.mesh) c.mesh.scale.set(isJug ? 1.32 : 1, isJug ? 1.32 : 1, isJug ? 1.32 : 1);
-      if (isJug) attachCycleAura(c, 0xf43f5e, 2.8);
-      else if (c.mesh && c.mesh.userData.objAura) {
-        c.mesh.remove(c.mesh.userData.objAura);
-        c.mesh.userData.objAura = null;
+      if (isJug) {
+        attachCycleAura(c, 0xf43f5e, 2.9);
+        c.segments.forEach(seg => { seg.isBoss = true; updateSegmentMesh(seg); });
+      } else {
+        attachCycleAura(c, 0x38bdf8, 2.15);
       }
     });
     const jc = cycles[newIdx];
@@ -4970,6 +5083,68 @@
       if (isOnlineGame() && netRole === 'host') {
         netBroadcast({ t: 'obj_ev', msg, col: 0xf43f5e, x: Math.round(jc.x), y: Math.round(jc.y || 0), z: Math.round(jc.z), ring: 1 });
       }
+    }
+  }
+
+  function playBossShatterSfx(withWallBreak) {
+    if (withWallBreak) {
+      playTone(1380, 0.14, 'sawtooth', 0.11, 420);
+      playTone(960, 0.22, 'triangle', 0.09, 240);
+    }
+    playTone(145, 0.42, 'sawtooth', 0.15, 42);
+    playTone(72, 0.48, 'sine', 0.16, 28);
+  }
+
+  function triggerBossWallBreak(owner, segIdx, bx, by, bz) {
+    if (owner && Array.isArray(owner.segments) && segIdx >= 0 && segIdx < owner.segments.length) {
+      const broken = owner.segments.splice(segIdx, 1)[0];
+      if (broken) {
+        const mx = (broken.x1 + broken.x2) * 0.5;
+        const mz = (broken.z1 + broken.z2) * 0.5;
+        if (broken.mesh) dissolvingWalls.push({ mesh: broken.mesh, life: 0.22 });
+        spawnShatter(bx, bz, owner.color || 0x38bdf8);
+        for (let k = 0; k < 14; k++) {
+          const t = Math.random();
+          const sx = broken.x1 + (broken.x2 - broken.x1) * t;
+          const sz = broken.z1 + (broken.z2 - broken.z1) * t;
+          const m = new THREE.Mesh(
+            SHARED_SHARD_GEO,
+            new THREE.MeshBasicMaterial({ color: k % 2 === 0 ? 0xffffff : (owner.color || 0x38bdf8), blending: THREE.AdditiveBlending })
+          );
+          m.position.set(sx, (by || 0) + 0.9, sz);
+          scene.add(m);
+          const a = Math.random() * Math.PI * 2, sp = 10 + Math.random() * 22;
+          shards.push({ mesh: m, vx: Math.cos(a) * sp, vy: 5 + Math.random() * 11, vz: Math.sin(a) * sp, life: 0.95 });
+        }
+        spawnCelebrationRing(mx, mz, owner.color || 0x38bdf8, by || 0);
+      }
+    } else {
+      spawnShatter(bx, bz, 0x38bdf8);
+    }
+    shake = Math.max(shake, 0.72);
+    haptic([30, 20, 45]);
+  }
+
+  function triggerBossEmpBlast(bx, by, bz, bossCycle, withWallBreak) {
+    spawnCelebrationRing(bx, bz, 0xf43f5e, by || 0);
+    spawnCelebrationRing(bx, bz, 0xfacc15, (by || 0) + 0.35);
+    const empRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.4, 3.2, 36),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    empRing.rotation.x = -Math.PI / 2;
+    empRing.position.set(bx, (by || 0) + 0.3, bz);
+    scene.add(empRing);
+    rings.push({ mesh: empRing, scale: 1.6, life: 0.85 });
+    playBossShatterSfx(withWallBreak);
+    shake = Math.max(shake, 0.6);
+    if (bossCycle && !(isOnlineGame() && netRole === 'guest')) {
+      cycles.forEach(o => {
+        if (o !== bossCycle && o.alive && Math.abs((o.y || 0) - (by || 0)) < 5 && Math.hypot(o.x - bx, o.z - bz) < 26) {
+          o.empTimer = Math.max(o.empTimer || 0, 1.8);
+          for (let k = 0; k < 6; k++) spawnSpark(o.x, o.z, 0x38bdf8);
+        }
+      });
     }
   }
 
@@ -5064,11 +5239,38 @@
       }
     } else if (objState.mode === 'juggernaut') {
       if (vIdx === objState.jugIdx) {
-        const nextJug = (kIdx >= 0 && cycles[kIdx] && cycles[kIdx].alive)
-          ? kIdx
-          : cycles.findIndex((c, i) => i !== vIdx && c.alive);
-        if (kIdx >= 0) objState.points[kIdx] = Math.min(objState.target, (objState.points[kIdx] || 0) + 5);
-        if (nextJug >= 0) applyJuggernautRole(nextJug, false);
+        objState.bossDead = true;
+        victim.eliminated = true;
+        victim.respawnTimer = 0;
+        const msg = 'JUGGERNAUT SHATTERED! HUNTERS WIN!';
+        triggerObjEventVfx(msg, 0x38bdf8, victim.x, victim.y || 0, victim.z, true);
+        if (isOnlineGame() && netRole === 'host') {
+          netBroadcast({ t: 'obj_ev', msg, col: 0x38bdf8, x: Math.round(victim.x), y: Math.round(victim.y || 0), z: Math.round(victim.z), ring: 1 });
+        }
+      } else {
+        victim.lives = Math.max(0, (victim.lives || 0) - 1);
+        if (victim.lives <= 0) {
+          victim.eliminated = true;
+          victim.respawnTimer = 0;
+          const eMsg = victim.id + ' OUT OF LIVES!';
+          triggerObjEventVfx(eMsg, 0xf43f5e, victim.x, victim.y || 0, victim.z, false);
+          if (isOnlineGame() && netRole === 'host') {
+            netBroadcast({ t: 'obj_ev', msg: eMsg, col: 0xf43f5e, x: Math.round(victim.x), y: Math.round(victim.y || 0), z: Math.round(victim.z), ring: 0 });
+          }
+        } else {
+          victim.respawnTimer = RESPAWN_DELAY;
+        }
+        // Clean Takedown Armor Regeneration for the Juggernaut (+1 charge up to maxArmor)
+        if (kIdx === objState.jugIdx && cycles[kIdx] && cycles[kIdx].alive && objState.armor < objState.maxArmor) {
+          objState.armor = Math.min(objState.maxArmor, objState.armor + 1);
+          cycles[kIdx].jugArmor = objState.armor;
+          const rMsg = 'CLEAN TAKEDOWN! BOSS +1 ARMOR (⛨' + objState.armor + '/' + objState.maxArmor + ')';
+          triggerObjEventVfx(rMsg, 0xfacc15, cycles[kIdx].x, cycles[kIdx].y || 0, cycles[kIdx].z, true);
+          playTone(580, 0.14, 'triangle', 0.1, 1080);
+          if (isOnlineGame() && netRole === 'host') {
+            netBroadcast({ t: 'obj_ev', msg: rMsg, col: 0xfacc15, x: Math.round(cycles[kIdx].x), y: Math.round(cycles[kIdx].y || 0), z: Math.round(cycles[kIdx].z), ring: 1 });
+          }
+        }
       }
     }
   }
@@ -5106,12 +5308,16 @@
       mainEl.textContent = 'CORE: ' + carName;
       subEl.textContent = 'LEAD ' + Math.floor(objState.points[bestI] || 0) + '/' + objState.target;
     } else if (objState.mode === 'juggernaut') {
-      tagEl.textContent = 'JUGGERNAUT';
+      tagEl.textContent = 'JUGGERNAUT 1v3';
       const jName = cycles[objState.jugIdx] ? cycles[objState.jugIdx].id : 'BOSS';
-      let bestI = 0;
-      objState.points.forEach((pt, i) => { if (pt > objState.points[bestI]) bestI = i; });
-      mainEl.textContent = 'BOSS: ' + jName + ' (⛨' + objState.armor + ')';
-      subEl.textContent = 'LEAD ' + Math.floor(objState.points[bestI] || 0) + '/' + objState.target;
+      const maxArm = objState.maxArmor || jugArmorMax || 3;
+      let totalHunterLives = 0;
+      cycles.forEach((c, i) => { if (i !== objState.jugIdx && !c.disconnected && !c.eliminated) totalHunterLives += Math.max(0, c.lives || 0); });
+      const tSec = Math.ceil(Math.max(0, objState.timeLeft || 0));
+      const mm = Math.floor(tSec / 60);
+      const ss = String(tSec % 60).padStart(2, '0');
+      mainEl.textContent = 'BOSS ' + jName + ' · ⛨' + objState.armor + '/' + maxArm;
+      subEl.textContent = 'HUNTERS ♥' + totalHunterLives + ' · ' + mm + ':' + ss;
     }
   }
 
@@ -5175,7 +5381,7 @@
     }
 
     cycles.forEach((c, idx) => {
-      if (!c.alive && !c.disconnected) {
+      if (!c.alive && !c.disconnected && !c.eliminated) {
         c.respawnTimer = (c.respawnTimer || RESPAWN_DELAY) - dt;
         if (c.respawnTimer <= 0) respawnObjectiveCycle(c, idx);
       }
@@ -5314,14 +5520,20 @@
       }
     } else if (objState.mode === 'juggernaut') {
       const ji = objState.jugIdx;
-      if (cycles[ji] && cycles[ji].alive) {
-        objState.points[ji] = Math.min(objState.target, (objState.points[ji] || 0) + dt * 1.5);
-        if (cycles[ji].playerNum === 1) score += Math.round(dt * 45);
+      const bossCyc = cycles[ji];
+      if (objState.bossDead || !bossCyc || (!bossCyc.alive && bossCyc.eliminated)) {
+        const winHunter = cycles.findIndex((c, i) => i !== ji && c.alive);
+        const fallbackHunter = cycles.findIndex((c, i) => i !== ji);
+        return { winnerTeam: 0, winnerIdx: winHunter >= 0 ? winHunter : Math.max(0, fallbackHunter), winnerText: 'HUNTERS DEFEATED THE JUGGERNAUT!' };
       }
-      for (let ci = 0; ci < cycles.length; ci++) {
-        if ((objState.points[ci] || 0) >= objState.target) {
-          return { winnerTeam: -1, winnerIdx: ci, winnerText: cycles[ci].id + ' — JUGGERNAUT CHAMPION!' };
-        }
+      objState.timeLeft = Math.max(0, (objState.timeLeft || 0) - dt);
+      if (bossCyc.playerNum === 1) score += Math.round(dt * 45);
+      const huntersRemain = cycles.some((c, i) => i !== ji && !c.disconnected && !c.eliminated);
+      if (!huntersRemain) {
+        return { winnerTeam: 1, winnerIdx: ji, winnerText: bossCyc.id + ' — HUNTERS WIPED OUT!' };
+      }
+      if (objState.timeLeft <= 0) {
+        return { winnerTeam: 1, winnerIdx: ji, winnerText: bossCyc.id + ' — SURVIVED THE RAID!' };
       }
     }
 
@@ -5355,8 +5567,9 @@
     }
     if (objState.mode === 'juggernaut') {
       return {
-        m: 'juggernaut', jug: objState.jugIdx, arm: objState.armor,
-        p: objState.points.map(v => Math.round(v * 10) / 10)
+        m: 'juggernaut', jug: objState.jugIdx, arm: objState.armor, mArm: objState.maxArmor || jugArmorMax,
+        t: Math.round(objState.timeLeft || 0),
+        lv: cycles.map(c => c.eliminated ? 0 : (c.lives || 0))
       };
     }
     return undefined;
@@ -5392,9 +5605,22 @@
       if (typeof o.cz === 'number') objState.cz = o.cz;
       if (Array.isArray(o.p)) objState.points = o.p.slice(0, 4);
     } else if (o.m === 'juggernaut') {
+      if (typeof o.mArm === 'number' && o.mArm >= 2 && o.mArm <= 5) objState.maxArmor = o.mArm;
       if (Number.isInteger(o.jug) && (o.jug !== objState.jugIdx || (cycles[o.jug] && !cycles[o.jug].isJuggernaut))) applyJuggernautRole(o.jug, true);
-      if (typeof o.arm === 'number') objState.armor = o.arm;
-      if (Array.isArray(o.p)) objState.points = o.p.slice(0, 4);
+      if (typeof o.arm === 'number') {
+        objState.armor = o.arm;
+        if (cycles[objState.jugIdx]) cycles[objState.jugIdx].jugArmor = o.arm;
+      }
+      if (typeof o.t === 'number') objState.timeLeft = o.t;
+      if (Array.isArray(o.lv)) {
+        o.lv.slice(0, cycles.length).forEach((lv, i) => {
+          if (typeof lv === 'number' && cycles[i]) {
+            cycles[i].lives = Math.max(0, lv | 0);
+            cycles[i].eliminated = (lv <= 0);
+            if (cycles[i].eliminated) cycles[i].respawnTimer = 0;
+          }
+        });
+      }
     }
     updateObjectiveHud();
   }
@@ -5462,7 +5688,7 @@
     const cy = c.y || 0;
     g.position.set(c.x, cy, c.z);
     scene.add(g); wallMeshes.push(g);
-    c.segments.push({ x1: c.x, z1: c.z, x2: c.x, z2: c.z, y1: cy, y2: cy, yMid: cy, mesh: g });
+    c.segments.push({ x1: c.x, z1: c.z, x2: c.x, z2: c.z, y1: cy, y2: cy, yMid: cy, isBoss: !!c.isJuggernaut, mesh: g });
   }
 
   function updateSegmentMesh(seg) {
@@ -5470,8 +5696,10 @@
     const dx = seg.x2 - seg.x1, dz = seg.z2 - seg.z1;
     const len = Math.max(0.12, Math.hypot(dx, dz) + 0.26);
     seg.yMid = ((seg.y1 || 0) + (seg.y2 || 0)) * 0.5;
-    if (Math.abs(dx) >= Math.abs(dz)) seg.mesh.scale.set(len / 0.1, 1, 2.2);
-    else seg.mesh.scale.set(2.2, 1, len / 0.1);
+    const wScale = seg.isBoss ? 4.6 : 2.2;
+    const hScale = seg.isBoss ? 1.24 : 1;
+    if (Math.abs(dx) >= Math.abs(dz)) seg.mesh.scale.set(len / 0.1, hScale, wScale);
+    else seg.mesh.scale.set(wScale, hScale, len / 0.1);
     seg.mesh.position.set((seg.x1 + seg.x2) / 2, seg.yMid, (seg.z1 + seg.z2) / 2);
   }
 
@@ -5711,7 +5939,8 @@
       t: 'roster', slots: summary, maxS: maxOnlineSlots(), aiFill: fillEmptyWithAI,
       cfg: {
         obj: objectiveMode, arena: arenaMode, rules: combatRules, spawn: spawnPattern, theme: arenaTheme,
-        speed: speedMult, trail: trailMode, ai: aiDiff, series: seriesTarget
+        speed: speedMult, trail: trailMode, ai: aiDiff, series: seriesTarget,
+        jArm: jugArmorMax, jAsg: jugAssign
       }
     });
   }
@@ -6086,6 +6315,8 @@
           objectiveMode = msg.cfg.obj;
           const el = document.getElementById('objective-select'); if (el) el.value = objectiveMode;
         }
+        if (typeof msg.cfg.jArm === 'number' && msg.cfg.jArm >= 2 && msg.cfg.jArm <= 5) jugArmorMax = Math.round(msg.cfg.jArm);
+        if (VALID_JUG_ASSIGNS.includes(msg.cfg.jAsg)) jugAssign = msg.cfg.jAsg;
         if (validArenas.includes(msg.cfg.arena)) {
           arenaMode = msg.cfg.arena;
           const el = document.getElementById('arena-select'); if (el) el.value = arenaMode;
@@ -6144,6 +6375,7 @@
       arenaMode = validArenas.includes(msg.arena) ? msg.arena : 'open';
       trailMode = validTrails.includes(msg.trail) ? msg.trail : 'forever';
       objectiveMode = VALID_OBJ_MODES.includes(msg.obj) ? msg.obj : 'survival';
+      if (typeof msg.jArm === 'number' && msg.jArm >= 2 && msg.jArm <= 5) jugArmorMax = Math.round(msg.jArm);
       combatRules = validRules.includes(msg.rules) ? msg.rules : 'classic';
       if (validSpawns.includes(msg.spawn)) spawnPattern = msg.spawn;
       if (validThemes.includes(msg.theme)) applyArenaTheme(msg.theme);
@@ -6174,7 +6406,7 @@
         return c;
       });
       cycles.forEach(c => startSegment(c));
-      initObjectiveMode(true, msg.teams);
+      initObjectiveMode(true, msg.teams, Number.isInteger(msg.jugIdx) ? msg.jugIdx : -1);
       applyGfxMode();
       const me = cycles.find(c => c.slotIdx === mySlot) || cycles[0];
       const d = DIRS[me.dir];
@@ -6234,7 +6466,18 @@
       const c = cycles[msg.idx];
       if (!c.alive) return;
       c.alive = false; c.mesh.visible = false;
-      if (objState) c.respawnTimer = RESPAWN_DELAY;
+      if (objState) {
+        if (objState.mode === 'juggernaut') {
+          if (msg.idx === objState.jugIdx) { c.eliminated = true; c.respawnTimer = 0; }
+          else {
+            c.lives = Math.max(0, (c.lives || 1) - 1);
+            if (c.lives <= 0) { c.eliminated = true; c.respawnTimer = 0; }
+            else c.respawnTimer = RESPAWN_DELAY;
+          }
+        } else {
+          c.respawnTimer = RESPAWN_DELAY;
+        }
+      }
       c.segments.forEach(seg => { if (seg.mesh) dissolvingWalls.push({ mesh: seg.mesh, life: 0.55 }); });
       c.segments = [];
       const sx = (typeof msg.x === 'number' && Number.isFinite(msg.x)) ? msg.x : c.x;
@@ -6274,6 +6517,13 @@
         playTone(880, 0.14, 'triangle', 0.08, 1320);
         haptic(25);
       }
+    } else if (msg.t === 'wall_break') {
+      const own = (Number.isInteger(msg.ownerIdx) && cycles[msg.ownerIdx]) ? cycles[msg.ownerIdx] : null;
+      const wx = Number(msg.x) || 0, wy = Number(msg.y) || 0, wz = Number(msg.z) || 0;
+      triggerBossWallBreak(own, Number.isInteger(msg.segIdx) ? msg.segIdx : -1, wx, wy, wz);
+      triggerBossEmpBlast(wx, wy, wz, null, true);
+    } else if (msg.t === 'boss_emp') {
+      triggerBossEmpBlast(Number(msg.x) || 0, Number(msg.y) || 0, Number(msg.z) || 0, null, false);
     } else if (msg.t === 'obj_ev') {
       const cleanMsg = String(msg.msg || '').replace(/[<>]/g, '').slice(0, 80);
       const col = sanitizeColor(msg.col, 0x38bdf8);
@@ -6449,7 +6699,10 @@
           tag.style.left = sx.toFixed(0) + 'px';
           tag.style.top = sy.toFixed(0) + 'px';
           tag.style.color = hex;
-          tag.textContent = (c.team >= 0 ? '[' + (c.team === 0 ? 'CYA' : 'AMB') + '] ' : '') + c.id;
+          const teamPrefix = (objState && objState.mode === 'juggernaut')
+            ? (c.isJuggernaut ? '[BOSS] ' : '[HNT ♥' + Math.max(0, c.lives || 0) + '] ')
+            : (c.team >= 0 ? '[' + (c.team === 0 ? 'CYA' : 'AMB') + '] ' : '');
+          tag.textContent = teamPrefix + c.id;
           frag.appendChild(tag);
         }
       });
@@ -6553,6 +6806,7 @@
       netBroadcast({
         t: 'start', mode: gameMode, obj: objectiveMode, arena: arenaMode, trail: trailMode, speed: speedMult, series: seriesTarget,
         rules: combatRules, theme: arenaTheme, spawn: spawnPattern,
+        jArm: jugArmorMax, jugIdx: (objState && objState.mode === 'juggernaut') ? objState.jugIdx : -1,
         teams: cycles.map(c => c.team >= 0 ? c.team : -1),
         colors: cycles.map(c => c.color), ids: cycles.map(c => c.id),
         slots: cycles.map(c => c.slotIdx),
@@ -6760,7 +7014,8 @@
   }
 
   function trimTrail(c) {
-    const maxSegs = trailMode === 'short' ? 5 : trailMode === 'long' ? 14 : 9999;
+    let maxSegs = trailMode === 'short' ? 5 : trailMode === 'long' ? 14 : 9999;
+    if (c.isJuggernaut && maxSegs < 9999) maxSegs = Math.round(maxSegs * 1.5);
     while (c.segments.length > maxSegs) {
       const old = c.segments.shift();
       if (old.mesh) scene.remove(old.mesh);
@@ -7104,7 +7359,7 @@
     if (!myCyc.alive && liveSurvivors.length >= 1 && !isSplitScreen()) {
       if (specIdx < 0 || !cycles[specIdx] || !cycles[specIdx].alive) specIdx = cycles.indexOf(liveSurvivors[0]);
       p = cycles[specIdx] || myCyc;
-      if (objState && !myCyc.disconnected) {
+      if (objState && !myCyc.disconnected && !myCyc.eliminated) {
         document.getElementById('spec-bar').classList.remove('on');
       } else {
         document.getElementById('spec-bar').classList.add('on');
@@ -7165,6 +7420,7 @@
       if (c.overdriveTimer > 0) c.overdriveTimer = Math.max(0, c.overdriveTimer - dt);
       if (c.padBoostTimer > 0) c.padBoostTimer = Math.max(0, c.padBoostTimer - dt);
       if (c.portalCd > 0) c.portalCd = Math.max(0, c.portalCd - dt);
+      if (c.wallCrackCd > 0) c.wallCrackCd = Math.max(0, c.wallCrackCd - dt);
 
       // Skill-based Nitro energy: P1 uses Space/Shift, P2 uses Up/Enter + Down
       const cBoost = (isOnlineGame() && c.slotIdx > 0) ? lobbySlots[c.slotIdx].boost : (c.playerNum === 2 ? boostHeld2 : boostHeld);
@@ -7177,10 +7433,10 @@
           spawnSpark(c.x - bd.x * 1.8, c.z - bd.z * 1.8, c.overdriveTimer > 0 ? 0xfacc15 : c.color);
         }
       }
-      else c.nitro = Math.min(100, c.nitro + dt * (nearWall ? 28 : 9));
+      else c.nitro = Math.min(100, c.nitro + dt * (nearWall ? 28 : 9) * (c.isJuggernaut ? 1.4 : 1));
 
       let targetSpeed = c.baseSpeed;
-      if (usingNitro) targetSpeed = 59;
+      if (usingNitro) targetSpeed = c.isJuggernaut ? 66 : 59;
       else if (c.isPlayer && !attractMode && cBrake) targetSpeed = 20;
       if (c.overdriveTimer > 0) targetSpeed = Math.max(targetSpeed, 64) * 1.15;
       if (c.padBoostTimer > 0) targetSpeed = Math.max(targetSpeed, 68) + 8;
@@ -7321,15 +7577,17 @@
           }
         }
       }
+      let hitSegIdx = -1;
       if (!hit) {
         for (let i = 0; i < cycles.length; i++) {
           const o = cycles[i];
-          if (objState && (objState.mode === 'tdm' || objState.mode === 'ctf') && o !== c && c.team >= 0 && o.team === c.team) continue;
+          if (objState && (objState.mode === 'tdm' || objState.mode === 'ctf' || objState.mode === 'juggernaut') && o !== c && c.team >= 0 && o.team === c.team) continue;
           for (let j = 0; j < o.segments.length; j++) {
             if (o === c && j >= o.segments.length - 2) continue;
             const s = o.segments[j];
             if (Math.abs((c.y || 0) - (s.yMid || 0)) > 2.2) continue;
-            if (segmentsIntersect(c.x, c.z, nextX, nextZ, s.x1, s.z1, s.x2, s.z2, 0.6)) {
+            const segPad = s.isBoss ? 0.95 : 0.6;
+            if (segmentsIntersect(c.x, c.z, nextX, nextZ, s.x1, s.z1, s.x2, s.z2, segPad)) {
               if (c.phaseGrace > 0) continue;
               if (c.phaseTimer > 0) {
                 c.phaseTimer = 0;
@@ -7339,7 +7597,7 @@
                 playTone(880, 0.14, 'sine', 0.1, 1320);
                 continue;
               }
-              hit = true; hitOwner = o; break;
+              hit = true; hitOwner = o; hitSegIdx = j; break;
             }
           }
           if (hit) break;
@@ -7353,14 +7611,35 @@
           spawnSpark(c.x, c.z, 0xf43f5e);
           return;
         } else if (objState && objState.mode === 'juggernaut' && c.isJuggernaut && objState.armor > 0) {
-          objState.armor--;
-          c.jugArmor = objState.armor;
-          c.phaseGrace = 0.85;
-          c.rubber = c.maxRubber * 0.7;
-          const msg = 'JUGGERNAUT ARMOR CRACKED! (' + objState.armor + ' LEFT)';
-          triggerObjEventVfx(msg, 0xfacc15, c.x, c.y || 0, c.z, true);
-          if (isOnlineGame() && netRole === 'host') {
-            netBroadcast({ t: 'obj_ev', msg, col: 0xfacc15, x: Math.round(c.x), y: Math.round(c.y || 0), z: Math.round(c.z), ring: 1 });
+          const maxArm = objState.maxArmor || jugArmorMax || 3;
+          if (hitOwner && hitSegIdx >= 0) {
+            // Light-wall collision: shatter that segment + EMP shockwave blast!
+            objState.armor--;
+            c.jugArmor = objState.armor;
+            c.phaseGrace = 0.9;
+            c.rubber = c.maxRubber * 0.72;
+            triggerBossWallBreak(hitOwner, hitSegIdx, nextX, c.y || 0, nextZ);
+            triggerBossEmpBlast(nextX, c.y || 0, nextZ, c, true);
+            const msg = 'WALL SHATTERED! EMP BLAST · ⛨' + objState.armor + '/' + maxArm;
+            triggerObjEventVfx(msg, 0xfacc15, nextX, c.y || 0, nextZ, false);
+            if (isOnlineGame() && netRole === 'host') {
+              netBroadcast({ t: 'wall_break', ownerIdx: cycles.indexOf(hitOwner), segIdx: hitSegIdx, x: Math.round(nextX * 10) / 10, y: Math.round((c.y || 0) * 10) / 10, z: Math.round(nextZ * 10) / 10 });
+              netBroadcast({ t: 'obj_ev', msg, col: 0xfacc15, x: Math.round(nextX), y: Math.round(c.y || 0), z: Math.round(nextZ), ring: 0 });
+            }
+          } else {
+            // Solid arena/pillar/ramp wall: EMP shockwave blast only; player must steer away
+            if (c.wallCrackCd > 0) return;
+            objState.armor--;
+            c.jugArmor = objState.armor;
+            c.wallCrackCd = 0.55;
+            c.rubber = c.maxRubber * 0.75;
+            triggerBossEmpBlast(c.x, c.y || 0, c.z, c, false);
+            const msg = 'ARMOR CRACKED! EMP BLAST · ⛨' + objState.armor + '/' + maxArm;
+            triggerObjEventVfx(msg, 0xfacc15, c.x, c.y || 0, c.z, false);
+            if (isOnlineGame() && netRole === 'host') {
+              netBroadcast({ t: 'boss_emp', x: Math.round(c.x * 10) / 10, y: Math.round((c.y || 0) * 10) / 10, z: Math.round(c.z * 10) / 10 });
+              netBroadcast({ t: 'obj_ev', msg, col: 0xfacc15, x: Math.round(c.x), y: Math.round(c.y || 0), z: Math.round(c.z), ring: 0 });
+            }
           }
           return;
         } else {
@@ -8302,12 +8581,24 @@
 
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       setTxt('sp-rail-0', spCycleNice);
-      setTxt('sp-rail-1', objNice);
+      const isJugSel = objVal === 'juggernaut';
+      const jugTimerSec = (arenaVal === 'open') ? 90 : 300;
+      const jugTimerStr = 'Hunters: 3 Lives · Survive ' + jugTimerSec + 's';
+      const spJugEl = document.getElementById('sp-jug-opts');
+      const onJugEl = document.getElementById('online-jug-opts');
+      if (spJugEl) spJugEl.classList.toggle('on', isJugSel);
+      if (onJugEl) onJugEl.classList.toggle('on', isJugSel);
+      setTxt('sp-jug-timer-note', jugTimerStr);
+      setTxt('online-jug-timer-note', jugTimerStr);
+      document.querySelectorAll('[data-jug-armor]').forEach(b => b.classList.toggle('selected', Number(b.dataset.jugArmor) === jugArmorMax));
+      document.querySelectorAll('[data-jug-assign]').forEach(b => b.classList.toggle('selected', b.dataset.jugAssign === jugAssign));
+      const objNiceRail = isJugSel ? ('Juggernaut · ⛨' + jugArmorMax) : objNice;
+      setTxt('sp-rail-1', objNiceRail);
       setTxt('sp-rail-2', arenaNice);
       setTxt('sp-rail-3', combatNice);
       setTxt('sp-rail-4', spawnNice.split(' ')[0] + ' · ' + aiShort);
 
-      setTxt('ok-rail-0', objNice);
+      setTxt('ok-rail-0', objNiceRail);
       setTxt('ok-rail-1', arenaNice);
       setTxt('ok-rail-2', combatNice);
       setTxt('ok-rail-3', spawnNice);
@@ -8648,6 +8939,26 @@
       objSelInit.value = objectiveMode;
       objSelInit.addEventListener('change', e => selectObjectiveMode(e.target.value, netRole === 'host'));
     }
+    function setJugArmor(val, broadcast) {
+      const n = Math.max(2, Math.min(5, parseInt(val, 10) || 3));
+      playUiClick(740);
+      jugArmorMax = n;
+      try { localStorage.setItem('gc_obsidian_jug_armor', String(jugArmorMax)); } catch (_) {}
+      syncMenuSummaries();
+      if (broadcast && netRole === 'host') broadcastRoster();
+    }
+    function setJugAssign(val, broadcast) {
+      if (!VALID_JUG_ASSIGNS.includes(val)) return;
+      playUiClick(700);
+      jugAssign = val;
+      try { localStorage.setItem('gc_obsidian_jug_assign', jugAssign); } catch (_) {}
+      syncMenuSummaries();
+      if (broadcast && netRole === 'host') broadcastRoster();
+    }
+    document.querySelectorAll('#sp-jug-armor-seg .jug-seg-btn').forEach(b => b.addEventListener('click', () => setJugArmor(b.dataset.jugArmor, false)));
+    document.querySelectorAll('#online-jug-armor-seg .jug-seg-btn').forEach(b => b.addEventListener('click', () => { if (netRole !== 'guest') setJugArmor(b.dataset.jugArmor, true); }));
+    document.querySelectorAll('#sp-jug-assign-seg .jug-seg-btn').forEach(b => b.addEventListener('click', () => setJugAssign(b.dataset.jugAssign, false)));
+    document.querySelectorAll('#online-jug-assign-seg .jug-seg-btn').forEach(b => b.addEventListener('click', () => { if (netRole !== 'guest') setJugAssign(b.dataset.jugAssign, true); }));
 
     // Promoted Combat Add-On Cards (Stacks on top of any Game Mode)
     document.querySelectorAll('#rules-cards .rule-mini-card').forEach(card => {
