@@ -252,7 +252,7 @@
   }
   #overlay.hidden { display: none; }
   .studio-shell {
-    max-width: 680px; width: 100%; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    max-width: 860px; width: 100%; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
     background: rgba(6, 11, 24, 0.78);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(56, 189, 248, 0.42);
@@ -571,6 +571,86 @@
     to { opacity: 1; transform: translateX(0) skewX(0) scale(1); }
   }
   .ok-slide-stage { position: relative; min-height: 112px; }
+  /* Option 1: Split-Pane Cockpit (Left Vertical Live-Summary Stepper + Right Kinetic Picker) */
+  .cockpit-split {
+    display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: 12px; align-items: stretch;
+  }
+  .cockpit-rail {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 8px; border-radius: 12px;
+    background: rgba(4, 9, 20, 0.72); border: 1px solid rgba(56, 189, 248, 0.22);
+  }
+  .cockpit-step.ok-tab-btn {
+    position: relative; display: flex; align-items: center; gap: 9px; width: 100%;
+    padding: 8px 10px 8px 12px; border-radius: 9px; text-align: left;
+    transform: none; overflow: hidden;
+    background: rgba(15, 23, 42, 0.58); border: 1px solid rgba(148, 163, 184, 0.16);
+    color: #cbd5e1; cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .cockpit-step.ok-tab-btn::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px;
+    background: var(--step-accent, #38bdf8); opacity: 0.35; transition: opacity 0.16s ease, width 0.16s ease;
+  }
+  .cockpit-step.ok-tab-btn:hover {
+    background: rgba(20, 32, 58, 0.85); border-color: rgba(56, 189, 248, 0.48); transform: translateX(2px);
+  }
+  .cockpit-step.ok-tab-btn.active {
+    background: linear-gradient(110deg, rgba(14, 34, 68, 0.96), rgba(10, 20, 42, 0.92));
+    border-color: var(--step-accent, #38bdf8);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--step-accent, #38bdf8) 28%, transparent);
+    color: #ffffff;
+  }
+  .cockpit-step.ok-tab-btn.active::before { opacity: 1; width: 4.5px; }
+  .cockpit-step.ok-tab-btn > span { transform: none; display: inline-flex; }
+  .cockpit-num {
+    flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px;
+    align-items: center; justify-content: center; font-size: 10px; font-weight: 900;
+    background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.3); color: #94a3b8;
+  }
+  .cockpit-step.ok-tab-btn.active .cockpit-num {
+    background: var(--step-accent, #38bdf8); border-color: transparent; color: #040814;
+  }
+  .cockpit-meta {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; transform: none !important;
+  }
+  .cockpit-lbl {
+    font-size: 9px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #94a3b8;
+  }
+  .cockpit-step.ok-tab-btn.active .cockpit-lbl { color: #bae6fd; }
+  .cockpit-val {
+    font-size: 11.5px; font-weight: 900; letter-spacing: 0.03em; color: #f8fafc;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cockpit-step.ok-tab-btn.active .cockpit-val { color: #facc15; }
+  .cockpit-chev {
+    flex-shrink: 0; font-size: 13px; font-weight: 900; opacity: 0.35; color: var(--step-accent, #38bdf8);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .cockpit-step.ok-tab-btn.active .cockpit-chev { opacity: 1; transform: translateX(2px); }
+  .cockpit-pane {
+    display: flex; flex-direction: column; gap: 8px; min-width: 0;
+    padding: 10px 12px; border-radius: 12px;
+    background: rgba(5, 11, 24, 0.66); border: 1px solid rgba(56, 189, 248, 0.24);
+  }
+  .cockpit-pane-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-bottom: 7px; border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .cockpit-pane-title-wrap { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .cockpit-pane-step { font-size: 9px; font-weight: 900; letter-spacing: 0.16em; color: #38bdf8; text-transform: uppercase; }
+  .cockpit-pane-title { font-size: 14px; font-weight: 900; letter-spacing: 0.04em; color: #f8fafc; text-transform: uppercase; }
+  .cockpit-pane-arrows { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .cockpit-pane-arrows .ok-arrow-btn {
+    width: auto; min-width: 30px; height: 28px; padding: 0 10px; font-size: 11px; font-weight: 900;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  @media (max-width: 720px) {
+    .cockpit-split { grid-template-columns: 1fr; gap: 8px; }
+    .cockpit-rail { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; padding: 6px; }
+    .cockpit-step.ok-tab-btn { padding: 6px 8px 6px 10px; }
+    .cockpit-chev { display: none; }
+  }
   .ok-slide { display: none; }
   .ok-slide.active { display: block; }
   .ok-slide.anim-next { animation: okSlideNext 0.26s cubic-bezier(0.22, 1.25, 0.36, 1) both; }
@@ -1153,22 +1233,49 @@
             <span class="online-cfg-title" id="sp-deck-title">Solo Match Deck</span>
             <span class="online-cfg-role" id="sp-deck-badge">Live 3D Preview</span>
           </div>
-          <div class="ok-summary-bar">
+          <div class="ok-summary-bar" style="display:none;" aria-hidden="true">
             <div>ACTIVE LOADOUT: <span id="sp-loadout-text">SOLAR GOLD · OPEN GRID · CLASSIC · OFFSET · VETERAN AI</span></div>
           </div>
-          <div class="ok-deck-nav">
-            <button type="button" class="ok-arrow-btn" id="sp-slide-prev" aria-label="Previous setup slide">‹</button>
-            <div class="ok-tab-strip" id="sp-deck-tabs">
-              <button type="button" class="ok-tab-btn active" data-sp-tab="0"><span>01 Cycle</span></button>
-              <button type="button" class="ok-tab-btn" data-sp-tab="1"><span>02 Mode</span></button>
-              <button type="button" class="ok-tab-btn" data-sp-tab="2"><span>03 Arena</span></button>
-              <button type="button" class="ok-tab-btn" data-sp-tab="3"><span>04 Combat</span></button>
-              <button type="button" class="ok-tab-btn" data-sp-tab="4"><span>05 Lanes</span></button>
+          <div class="cockpit-split">
+            <div class="cockpit-rail" id="sp-deck-tabs" role="tablist" aria-label="Solo match setup steps">
+              <button type="button" class="ok-tab-btn cockpit-step active" data-sp-tab="0" style="--step-accent:#facc15;">
+                <span class="cockpit-num">01</span>
+                <span class="cockpit-meta"><span class="cockpit-lbl">Cycle</span><span class="cockpit-val" id="sp-rail-0">Solar Gold</span></span>
+                <span class="cockpit-chev">›</span>
+              </button>
+              <button type="button" class="ok-tab-btn cockpit-step" data-sp-tab="1" style="--step-accent:#38bdf8;">
+                <span class="cockpit-num">02</span>
+                <span class="cockpit-meta"><span class="cockpit-lbl">Game Mode</span><span class="cockpit-val" id="sp-rail-1">Last Cycle</span></span>
+                <span class="cockpit-chev">›</span>
+              </button>
+              <button type="button" class="ok-tab-btn cockpit-step" data-sp-tab="2" style="--step-accent:#a855f7;">
+                <span class="cockpit-num">03</span>
+                <span class="cockpit-meta"><span class="cockpit-lbl">Arena</span><span class="cockpit-val" id="sp-rail-2">Open Grid</span></span>
+                <span class="cockpit-chev">›</span>
+              </button>
+              <button type="button" class="ok-tab-btn cockpit-step" data-sp-tab="3" style="--step-accent:#e879f9;">
+                <span class="cockpit-num">04</span>
+                <span class="cockpit-meta"><span class="cockpit-lbl">Combat Add-On</span><span class="cockpit-val" id="sp-rail-3">+ Classic</span></span>
+                <span class="cockpit-chev">›</span>
+              </button>
+              <button type="button" class="ok-tab-btn cockpit-step" data-sp-tab="4" style="--step-accent:#10b981;">
+                <span class="cockpit-num">05</span>
+                <span class="cockpit-meta"><span class="cockpit-lbl">Lanes &amp; Tune</span><span class="cockpit-val" id="sp-rail-4">Offset · Veteran</span></span>
+                <span class="cockpit-chev">›</span>
+              </button>
             </div>
-            <button type="button" class="ok-arrow-btn" id="sp-slide-next" aria-label="Next setup slide">›</button>
-          </div>
-
-          <div class="ok-slide-stage" id="sp-slide-stage">
+            <div class="cockpit-pane">
+              <div class="cockpit-pane-head">
+                <div class="cockpit-pane-title-wrap">
+                  <span class="cockpit-pane-step" id="sp-pane-step">STEP 1 OF 5</span>
+                  <span class="cockpit-pane-title" id="sp-pane-title">Choose Your Cycle</span>
+                </div>
+                <div class="cockpit-pane-arrows">
+                  <button type="button" class="ok-arrow-btn" id="sp-slide-prev" aria-label="Previous setup slide">‹ Back</button>
+                  <button type="button" class="ok-arrow-btn" id="sp-slide-next" aria-label="Next setup slide">Next ›</button>
+                </div>
+              </div>
+              <div class="ok-slide-stage" id="sp-slide-stage">
             <!-- SLIDE 1: CYCLE LIVERY & SPLIT-SCREEN FORMAT -->
             <div class="ok-slide active" data-sp-slide="0">
               <div id="split-submode-wrap" style="display:none;margin-bottom:9px;">
@@ -1462,6 +1569,8 @@
                 </div>
               </div>
             </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1540,22 +1649,49 @@
             <span class="online-cfg-title">Online Match Deck</span>
             <span class="online-cfg-role" id="online-cfg-role-badge">Host Controls</span>
           </div>
-          <div class="ok-summary-bar" id="ok-summary-bar">
+          <div class="ok-summary-bar" id="ok-summary-bar" style="display:none;" aria-hidden="true">
             <div>ACTIVE LOADOUT: <span id="ok-loadout-text">OPEN GRID · CLASSIC · OFFSET · 4P + AI FILL</span></div>
           </div>
-          <div class="ok-deck-nav">
-            <button type="button" class="ok-arrow-btn" id="ok-slide-prev" aria-label="Previous slide">‹</button>
-            <div class="ok-tab-strip" id="ok-deck-tabs">
-              <button type="button" class="ok-tab-btn active" data-ok-tab="0"><span>01 Mode</span></button>
-              <button type="button" class="ok-tab-btn" data-ok-tab="1"><span>02 Arena</span></button>
-              <button type="button" class="ok-tab-btn" data-ok-tab="2"><span>03 Combat</span></button>
-              <button type="button" class="ok-tab-btn" data-ok-tab="3"><span>04 Lanes</span></button>
-              <button type="button" class="ok-tab-btn" data-ok-tab="4"><span>05 Room</span></button>
+          <div class="cockpit-split">
+            <div class="cockpit-rail" id="ok-deck-tabs" role="tablist" aria-label="Online match setup steps">
+              <button type="button" class="ok-tab-btn cockpit-step active" data-ok-tab="0" style="--step-accent:#38bdf8;">
+                <span class="cockpit-num">01</span>
+                <span class="cockpit-meta"><span class="cockpit-lbl">Game Mode</span><span class="cockpit-val" id="ok-rail-0">Last Cycle</span></span>
+                <span class="cockpit-chev">›</span>
+              </button>
+              <button type="button" class="ok-tab-btn cockpit-step" data-ok-tab="1" style="--step-accent:#a855f7;">
+                <span class="cockpit-num">02</span>
+                <span class="cockpit-meta"><span class="cockpit-lbl">Arena</span><span class="cockpit-val" id="ok-rail-1">Open Grid</span></span>
+                <span class="cockpit-chev">›</span>
+              </button>
+              <button type="button" class="ok-tab-btn cockpit-step" data-ok-tab="2" style="--step-accent:#e879f9;">
+                <span class="cockpit-num">03</span>
+                <span class="cockpit-meta"><span class="cockpit-lbl">Combat Add-On</span><span class="cockpit-val" id="ok-rail-2">+ Classic</span></span>
+                <span class="cockpit-chev">›</span>
+              </button>
+              <button type="button" class="ok-tab-btn cockpit-step" data-ok-tab="3" style="--step-accent:#10b981;">
+                <span class="cockpit-num">04</span>
+                <span class="cockpit-meta"><span class="cockpit-lbl">Start Lanes</span><span class="cockpit-val" id="ok-rail-3">Offset Duel</span></span>
+                <span class="cockpit-chev">›</span>
+              </button>
+              <button type="button" class="ok-tab-btn cockpit-step" data-ok-tab="4" style="--step-accent:#facc15;">
+                <span class="cockpit-num">05</span>
+                <span class="cockpit-meta"><span class="cockpit-lbl">Room &amp; Tune</span><span class="cockpit-val" id="ok-rail-4">4P + AI Fill</span></span>
+                <span class="cockpit-chev">›</span>
+              </button>
             </div>
-            <button type="button" class="ok-arrow-btn" id="ok-slide-next" aria-label="Next slide">›</button>
-          </div>
-
-          <div class="ok-slide-stage" id="ok-slide-stage">
+            <div class="cockpit-pane">
+              <div class="cockpit-pane-head">
+                <div class="cockpit-pane-title-wrap">
+                  <span class="cockpit-pane-step" id="ok-pane-step">STEP 1 OF 5</span>
+                  <span class="cockpit-pane-title" id="ok-pane-title">Select Game Mode</span>
+                </div>
+                <div class="cockpit-pane-arrows">
+                  <button type="button" class="ok-arrow-btn" id="ok-slide-prev" aria-label="Previous slide">‹ Back</button>
+                  <button type="button" class="ok-arrow-btn" id="ok-slide-next" aria-label="Next slide">Next ›</button>
+                </div>
+              </div>
+              <div class="ok-slide-stage" id="ok-slide-stage">
             <!-- SLIDE 1: GAME MODE (CORE OBJECTIVE) -->
             <div class="ok-slide active" data-ok-slide="0">
               <div class="ok-mini-label">Game Mode (Objective · Stacks with Combat Add-On)</div>
@@ -1818,6 +1954,8 @@
                     <button type="button" class="oa-pill" data-series="5">First to 5</button>
                   </div>
                 </div>
+              </div>
+            </div>
               </div>
             </div>
           </div>
@@ -8153,6 +8291,28 @@
 
       document.querySelectorAll('#online-size-cards .ok-card').forEach(b => b.classList.toggle('selected', b.dataset.roomSize === onlineMode));
       document.querySelectorAll('#online-fill-cards .ok-card').forEach(b => b.classList.toggle('selected', b.dataset.aiFill === (fillEmptyWithAI ? 'on' : 'off')));
+      // Populate Split-Pane Cockpit Left-Rail Live Values (Solo/2P & Online)
+      const objNice = OBJ_MODE_LABELS[objVal] || 'Last Cycle';
+      const arenaNice = ARENA_LABELS[arenaVal] || 'Open Grid';
+      const combatNice = '+ ' + ({ classic: 'Classic', powerups: 'Power-Up Orbs', storm: 'Sudden Storm', blitz: 'Hyper Blitz' }[rulesVal] || 'Classic');
+      const spawnNice = { offset: 'Offset Duel', classic: 'Classic Cross', parallel: 'Parallel Sprint' }[spawnVal] || 'Offset Duel';
+      const aiShort = { rookie: 'Rookie', veteran: 'Veteran', apex: 'Apex' }[aiVal] || 'Veteran';
+      const roomNice = (onlineMode === 'online_1v1' ? '1v1 Duel' : '4P Arena') + (fillEmptyWithAI ? ' + AI' : ' PvP');
+      const spCycleNice = isSplit ? (modeVal === 'split_1v1' ? '2P 1v1 · ' + livName : '2P+AI · ' + livName) : livName;
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('sp-rail-0', spCycleNice);
+      setTxt('sp-rail-1', objNice);
+      setTxt('sp-rail-2', arenaNice);
+      setTxt('sp-rail-3', combatNice);
+      setTxt('sp-rail-4', spawnNice.split(' ')[0] + ' · ' + aiShort);
+
+      setTxt('ok-rail-0', objNice);
+      setTxt('ok-rail-1', arenaNice);
+      setTxt('ok-rail-2', combatNice);
+      setTxt('ok-rail-3', spawnNice);
+      setTxt('ok-rail-4', roomNice);
+
       const oLoadout = document.getElementById('ok-loadout-text');
       if (oLoadout) {
         const oLbl = (OBJ_MODE_LABELS[objVal] || 'Last Cycle').toUpperCase();
@@ -8364,6 +8524,11 @@
         }
       });
       spTabs.forEach((tb, i) => tb.classList.toggle('active', i === spSlideIdx));
+      const spTitles = ['Choose Your Cycle', 'Select Game Mode', 'Pick Arena', 'Combat Add-On & Theme', 'Start Lanes & Tuning'];
+      const stEl = document.getElementById('sp-pane-step');
+      const ttEl = document.getElementById('sp-pane-title');
+      if (stEl) stEl.textContent = 'STEP ' + (spSlideIdx + 1) + ' OF ' + total;
+      if (ttEl) ttEl.textContent = spTitles[spSlideIdx] || 'Match Setup';
     }
     spTabs.forEach(tb => {
       tb.addEventListener('click', () => {
@@ -8396,6 +8561,11 @@
         }
       });
       okTabs.forEach((tb, i) => tb.classList.toggle('active', i === okSlideIdx));
+      const okTitles = ['Select Game Mode', 'Pick Arena', 'Combat Add-On', 'Start Lanes', 'Room Capacity & Tuning'];
+      const stEl = document.getElementById('ok-pane-step');
+      const ttEl = document.getElementById('ok-pane-title');
+      if (stEl) stEl.textContent = 'STEP ' + (okSlideIdx + 1) + ' OF ' + total;
+      if (ttEl) ttEl.textContent = okTitles[okSlideIdx] || 'Online Setup';
     }
     okTabs.forEach(tb => {
       tb.addEventListener('click', () => {
