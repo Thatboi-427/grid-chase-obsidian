@@ -3021,6 +3021,7 @@
         `
       });
       const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat);
+      quad.frustumCulled = false;
       postScene.add(quad);
     } else {
       postMat.uniforms.tDiffuse.value = postSceneRT.texture;
@@ -9118,41 +9119,50 @@
       try {
         const c = document.getElementById('viewport');
         const w = c.clientWidth, h = c.clientHeight;
+        const dpr = renderer.getPixelRatio ? renderer.getPixelRatio() : 1;
+        if (postSupported && gfxMode !== 'clean' && w >= 2 && h >= 2) {
+          const expectRW = Math.max(2, Math.floor(w * dpr));
+          const expectRH = Math.max(2, Math.floor(h * dpr));
+          if (!postSceneRT || postSceneRT.width !== expectRW || postSceneRT.height !== expectRH) {
+            initPostProcessing(w, h);
+          }
+        }
         const usePost = postSupported && postSceneRT && postMat && gfxMode !== 'clean' && w >= 2 && h >= 2;
-        const rw = usePost ? postSceneRT.width : w;
-        const rh = usePost ? postSceneRT.height : h;
         if (usePost) {
           postMat.uniforms.uCameraNear.value = camera.near;
           postMat.uniforms.uCameraFar.value = camera.far;
           renderer.setRenderTarget(postSceneRT);
         }
+        // NOTE: Three.js r128 setViewport/setScissor ALWAYS multiply by pixelRatio internally,
+        // so always pass CSS pixels (w, h) to match both postSceneRT (w*dpr x h*dpr) and screen canvas.
         if (isSplitScreen() && !attractMode && camera2 && w >= 2 && h >= 2) {
-          const halfW = Math.floor(rw / 2);
+          const halfW = Math.floor(w / 2);
           renderer.setScissorTest(true);
           // Left Viewport: Player 1
-          camera.aspect = halfW / rh;
+          camera.aspect = halfW / h;
           camera.updateProjectionMatrix();
-          renderer.setViewport(0, 0, halfW, rh);
-          renderer.setScissor(0, 0, halfW, rh);
+          renderer.setViewport(0, 0, halfW, h);
+          renderer.setScissor(0, 0, halfW, h);
           renderer.render(scene, camera);
           // Right Viewport: Player 2
-          camera2.aspect = (rw - halfW) / rh;
+          camera2.aspect = (w - halfW) / h;
           camera2.updateProjectionMatrix();
-          renderer.setViewport(halfW, 0, rw - halfW, rh);
-          renderer.setScissor(halfW, 0, rw - halfW, rh);
+          renderer.setViewport(halfW, 0, w - halfW, h);
+          renderer.setScissor(halfW, 0, w - halfW, h);
           renderer.render(scene, camera2);
           renderer.setScissorTest(false);
         } else {
           renderer.setScissorTest(false);
           if (w >= 2 && h >= 2) {
-            camera.aspect = rw / rh;
+            camera.aspect = w / h;
             camera.updateProjectionMatrix();
-            renderer.setViewport(0, 0, rw, rh);
+            renderer.setViewport(0, 0, w, h);
           }
           renderer.render(scene, camera);
         }
         if (usePost) {
           renderer.setRenderTarget(null);
+          renderer.setScissorTest(false);
           renderer.setViewport(0, 0, w, h);
           renderer.render(postScene, postCam);
         }
